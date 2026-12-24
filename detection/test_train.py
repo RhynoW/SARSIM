@@ -45,3 +45,11 @@ def test_rate_schedule(): assert t.rate(0, 10000) < .01 and t.rate(499, 10000) >
 
 def test_photometric_range_and_order():
     x = torch.arange(256, dtype=torch.uint8).repeat(256, 1)[None].repeat(8, 1, 1); y = t.photometric(x, torch.Generator().manual_seed(0)); assert y.shape == (8, 3, 256, 256) and 0 <= y.min() and y.max() <= 1 and (y[:, 0, :, 200:].mean((1, 2)) > y[:, 0, :, :50].mean((1, 2))).all()
+
+
+def test_main_loss_ignores_denoising_queries(monkeypatch):
+    import transformers.loss.loss_d_fine as L; got = {}
+    monkeypatch.setattr(L, "DFineForObjectDetectionLoss", lambda logits, labels, device, boxes, *a, **k: got.update(l=logits, b=boxes, m=k["denoising_meta_values"]))
+    l, b, m = torch.arange(2 * 498.).view(2, 498, 1), torch.rand(2, 498, 4), dict(dn_num_split=[198, 300])
+    t.loss_without_leak(l, None, None, b, denoising_meta_values=m); assert got["l"].shape == (2, 300, 1) and got["l"][0, 0, 0] == 198 and torch.equal(got["b"], b[:, 198:]) and got["m"] is m
+    t.loss_without_leak(l[:, 198:], None, None, b[:, 198:]); assert got["l"].shape == (2, 300, 1)     # 評估時沒有去噪查詢

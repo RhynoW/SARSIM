@@ -90,12 +90,20 @@ def photometric(x, g):
 
 
 # ---------- 模型 ----------
+def loss_without_leak(logits, labels, device, boxes, *a, denoising_meta_values=None, **k):
+    """transformers 5.5.0 的 D-FINE 主損失沒有排除去噪查詢（由答案加雜訊而來），答案會配對到它們，
+    真正的查詢因此全被當成背景、信心趨近 0。輔助層沒有這個問題，總損失仍會下降，不易察覺。這裡只留真正的查詢。"""
+    from transformers.loss.loss_d_fine import DFineForObjectDetectionLoss as F
+    if denoising_meta_values is not None: n = denoising_meta_values["dn_num_split"][0]; logits, boxes = logits[:, n:], boxes[:, n:]
+    return F(logits, labels, device, boxes, *a, denoising_meta_values=denoising_meta_values, **k)
+
+
 def model(size):
     from transformers import DFineForObjectDetection as M
     name, rev = BASE[size]; m = M.from_pretrained(name, revision=rev, id2label={0: "ship"}, label2id={"ship": 0}, ignore_mismatched_sizes=True, freeze_backbone_batch_norms=False)
     for k, p in m.named_parameters():
         if ("class_embed" in k and "denoising" not in k or "enc_score_head" in k) and k.endswith("bias"): torch.nn.init.constant_(p, -math.log(99))   # 起始信心約 1%
-    return m
+    m.loss_function = loss_without_leak; return m
 
 
 def groups(m, lr):
