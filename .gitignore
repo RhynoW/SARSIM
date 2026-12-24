@@ -8,3 +8,4 @@ labeling/labels/**/*.tmp
 labeling/dist/
 detection/cache/
 detection/external/
+detection/runs/
