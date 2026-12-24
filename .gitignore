@@ -9,3 +9,6 @@ labeling/dist/
 detection/cache/
 detection/external/
 detection/runs/
+simulator/external/
+simulator/models/
+simulator/examples/

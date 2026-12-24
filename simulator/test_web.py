@@ -1,0 +1,84 @@
+import io, json, sys, time
+import numpy as np, pytest, trimesh
+from flask import Flask
+from PIL import Image
+import web
+
+FAKE = """import sys,json,numpy as np,trimesh
+from pathlib import Path
+d=Path(sys.argv[1]); assert len(sys.argv)>2
+if '{fail}'=='yes': print('boom: out of memory',file=sys.stderr); sys.exit(3)
+m=trimesh.creation.box((1,.2,.3)); print(json.dumps(dict(text='x',done=.5)),flush=True)
+n=len(sys.argv)-2
+for k in range(n): np.savez(d/f'mesh_{k:02}.npz',v=m.vertices.astype('float32')*(1+k),f=m.faces.astype('int32'),c=np.full((8,3),128,'uint8'))
+print(json.dumps(dict(text='y',done=1,chosen=n-1,candidates=[dict(photo=k,match=[.9]*n,mean=.9,triangles=12,extent=[1,.2,.3]) for k in range(n)])))"""
+
+
+def make(tmp_path, fail="no"):
+    s = tmp_path / "fake.py"; s.write_text(FAKE.replace("{fail}", fail), encoding="utf8"); a = Flask("t"); a.register_blueprint(web.blueprint(tmp_path / "models", [sys.executable, str(s)], tmp_path / "examples")); return a.test_client()
+
+
+def photo(size=(200, 100), kind="PNG"): b = io.BytesIO(); Image.new("RGB", size, (90, 90, 90)).save(b, kind); b.seek(0); return b
+def post(c, *p, name="測試船", **k): return c.post("/api/sim/models", data=dict(k, name=name, photos=[(x, "../../a.png") for x in p]))
+
+
+def wait(c, i):
+    for _ in range(200):
+        m = c.get(f"/api/sim/models/{i}").json
+        if m["state"] in ("ready", "failed"): return m
+        time.sleep(.05)
+    raise AssertionError(m)
+
+
+def test_photo_to_image(tmp_path):
+    c = make(tmp_path); r = post(c, photo(), photo(kind="JPEG")); assert r.status_code == 202; i = r.json["id"]; m = wait(c, i); assert m["state"] == "ready" and m["photos"] == 2 and m["name"] == "測試船"
+    b = c.get(f"/api/sim/models/{i}/mesh.bin").data; nv, nf = np.frombuffer(b[:8], "<u4"); assert (nv, nf) == (8, 12) and len(b) == 8 + 8 * 12 + 12 * 12 + 24
+    assert c.post(f"/api/sim/models/{i}/shots", json={}).status_code == 400                         # 未設尺寸
+    assert c.post(f"/api/sim/models/{i}/pose", json=dict(turn=np.eye(3).tolist(), dims=[60, 12, 18])).json["dims"] == [60, 12, 18]
+    s = c.post(f"/api/sim/models/{i}/shots", json=dict(incidence=40, heading=30)); assert s.status_code == 200, s.json; s = s.json["id"]
+    for k in ("image", "parts"): assert c.get(f"/api/sim/models/{i}/shots/{s}/{k}").data[:4] == b"\x89PNG"
+    j = json.loads(c.get(f"/api/sim/models/{i}/shots/{s}/json").data); assert j["incidence"] == 40 and "模擬" in j["note"]
+    import rasterio
+    with rasterio.io.MemoryFile(c.get(f"/api/sim/models/{i}/shots/{s}/tif").data) as f, f.open() as d: assert list(d.shape) == j["shape"] and "模擬" in d.tags()["NOTE"]
+    v = trimesh.load(io.BytesIO(c.get(f"/api/sim/models/{i}/model.obj").data), file_type="obj"); assert np.allclose(v.extents, (60, 12, 18), atol=.01)
+    assert c.delete(f"/api/sim/models/{i}").status_code == 200 and c.get(f"/api/sim/models/{i}").status_code == 404
+
+
+def test_bad_input_is_rejected(tmp_path):
+    c = make(tmp_path); assert post(c).status_code == 400 and post(c, io.BytesIO(b"not an image")).status_code == 400 and post(c, photo((20, 20))).status_code == 400 and post(c, *[photo() for _ in range(9)]).status_code == 400
+    i = post(c, photo()).json["id"]; wait(c, i); u = f"/api/sim/models/{i}"; E = np.eye(3).tolist()
+    for t, d in (([[2, 0, 0], [0, 1, 0], [0, 0, 1]], [9, 9, 9]), ([[-1, 0, 0], [0, 1, 0], [0, 0, 1]], [9, 9, 9]), ("x", [9, 9, 9]), (E, [0, 9, 9]), (E, [9, 9]), (E, [9, 9, float("nan")]), (E, ["9", 9, 9])): assert c.post(u + "/pose", json=dict(turn=t, dims=d)).status_code == 400
+    c.post(u + "/pose", json=dict(turn=E, dims=[20, 5, 6]))
+    for q in (dict(incidence=5), dict(nope=1), dict(looks=1e9), dict(range_res="1"), dict(draft=6)): assert c.post(u + "/shots", json=q).status_code == 400, q
+    assert c.get("/api/sim/models/..%2f..%2fx").status_code == 404 and c.get(u + "/shots/../../meta.json/image").status_code == 404
+    assert c.post("/api/sim/models", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+
+
+def test_failure_is_reported_and_queue_survives(tmp_path):
+    c = make(tmp_path, "yes"); a = wait(c, post(c, photo()).json["id"]); assert a["state"] == "failed" and "記憶體" in a["text"]; assert wait(c, post(c, photo()).json["id"])["state"] == "failed"
+
+
+def test_interrupted_build_is_marked(tmp_path):
+    d = tmp_path / "models/abcdefabcdef"; d.mkdir(parents=True); (d / "meta.json").write_text(json.dumps(dict(id="abcdefabcdef", name="n", created=1, state="running", photos=1)), encoding="utf8"); assert make(tmp_path).get("/api/sim/models/abcdefabcdef").json["state"] == "failed"
+
+
+def test_known_length_runs_all_the_way_to_an_image(tmp_path):
+    c = make(tmp_path); i = post(c, photo(), length="100", width="25").json["id"]; wait(c, i)
+    for _ in range(200):
+        m = c.get(f"/api/sim/models/{i}").json
+        if m["shots"]: break
+        time.sleep(.05)
+    assert m["dims"] == [100, 25, 30] and c.get(f"/api/sim/models/{i}/shots/{m['shots'][0]['id']}/image").status_code == 200
+    assert post(c, photo(), length="abc").status_code == 400 and post(c, photo(), length="nan").status_code == 400 and post(c, photo(), width="5000").status_code == 400
+
+
+def test_choose_another_photo(tmp_path):
+    c = make(tmp_path); i = post(c, photo(), photo()).json["id"]; assert wait(c, i)["chosen"] == 1; u = f"/api/sim/models/{i}"; big = np.frombuffer(c.get(u + "/mesh.bin").data[8:104], "<f4").max()
+    assert c.post(u + "/choose", json=dict(photo=0)).json["chosen"] == 0 and np.frombuffer(c.get(u + "/mesh.bin").data[8:104], "<f4").max() < big
+    for k in (2, -1, "0", True, None): assert c.post(u + "/choose", json=dict(photo=k)).status_code == 400
+
+
+def test_examples(tmp_path):
+    d = tmp_path / "examples/ship"; d.mkdir(parents=True); (d / "1.png").write_bytes(photo().read()); (d / "example.json").write_text(json.dumps(dict(name="範例", known=[80, None, None])), encoding="utf8"); c = make(tmp_path)
+    assert c.get("/api/sim/examples").json[0]["photos"] == 1 and c.get("/api/sim/examples/ship/1.png").status_code == 200; m = wait(c, c.post("/api/sim/examples/ship").json["id"]); assert m["name"] == "範例" and m["known"][0] == 80
+    assert c.post("/api/sim/examples/none").status_code == 404 and c.get("/api/sim/examples/..%2f..%2fx/1.png").status_code == 404

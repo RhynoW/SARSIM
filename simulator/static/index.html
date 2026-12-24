@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型建立與 SAR 成像模擬</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/simulator/simulator.css">
+</head>
+<body>
+<header><a href="/">← 回影像瀏覽器</a><h1>模型建立與 SAR 成像模擬</h1><p id="message" role="status"></p></header>
+<main>
+  <section id="steps">
+    <details open id="step1"><summary><b>1</b> 照片</summary>
+      <form id="upload">
+        <label>目標名稱<input name="name" maxlength="60" placeholder="例如：散裝貨輪"></label>
+        <label id="drop">選擇或拖曳照片（1–8 張，JPG／PNG／WebP）<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
+        <div id="thumbs"></div>
+        <div class="three"><label>長（m）<input name="length" type="number" min="0.5" max="1000" step="any"></label><label>寬（m）<input name="width" type="number" min="0.5" max="1000" step="any"></label><label>總高（m）<input name="height" type="number" min="0.5" max="1000" step="any"></label></div>
+        <p class="note">知道長度就填，完成後會自動產生第一張 SAR 影像。寬、高可留白，由照片比例推估。</p>
+        <ul class="tips"><li>整個目標都要入鏡，不要被遮住。</li><li>斜前方、略高的角度效果最好。</li><li>多張時，請用同一個目標的不同方向。</li></ul>
+        <button class="main">自動去背並建立模型</button>
+        <p class="note">照片只在這台電腦處理，不會上傳到網路。</p>
+      </form>
+      <div id="examples"></div>
+      <h2>已建立的模型</h2><ul id="models"></ul>
+    </details>
+    <details id="step2"><summary><b>2</b> 尺寸與方向</summary>
+      <fieldset id="pose" disabled>
+        <h2>去背結果與吻合度</h2><div id="cuts"></div><p id="cut-note" class="note"></p>
+        <p class="note">目標應正立，船頭（車頭、機頭）朝紅色箭頭。</p>
+        <div class="row"><button type="button" data-turn="z">水平轉 90°</button><button type="button" data-turn="flip">頭尾對調</button><button type="button" data-turn="x">側翻 90°</button><button type="button" data-turn="y">前翻 90°</button></div>
+        <div class="three"><label>長（m）<input id="L" type="number" min="0.5" max="1000" step="any"></label><label>寬（m）<input id="W" type="number" min="0.5" max="1000" step="any"></label><label>總高（m）<input id="H" type="number" min="0.5" max="1000" step="any"></label></div>
+        <p id="ratio" class="note"></p>
+        <button type="button" id="by-ratio">依長度與照片比例填入寬、高</button>
+        <button type="button" id="save" class="main">套用尺寸</button>
+      </fieldset>
+    </details>
+    <details id="step3"><summary><b>3</b> 雷達成像</summary>
+      <form id="shoot"><fieldset id="radar" disabled>
+        <label>入射角 <output></output><input type="range" name="incidence" min="15" max="60" step="1" value="35" data-unit="°"></label>
+        <label>船頭方向（相對衛星飛行方向，順時針） <output></output><input type="range" name="heading" min="0" max="355" step="5" value="0" data-unit="°"></label>
+        <div class="two"><label>觀測側<select name="look"><option value="right">右視</option><option value="left">左視</option></select></label>
+        <label>解析度<select name="res"><option value="0.25">0.25 m</option><option value="0.5">0.5 m（聚束）</option><option value="1" selected>1 m（聚束）</option><option value="3">3 m（條帶）</option></select></label>
+        <label>背景<select name="surface"></select></label><label>目標材質<select name="material"></select></label>
+        <label>多視數（越多斑點越少）<select name="looks"><option>1</option><option selected>4</option><option>9</option><option>16</option></select></label>
+        <label>吃水深度（m）<input name="draft" type="number" min="0" max="500" step="any" value="0"></label></div>
+        <p class="note">照片拍到水線以下的船殼時，才需要填吃水深度。</p>
+        <button class="main">產生 SAR 影像</button>
+      </fieldset></form>
+    </details>
+  </section>
+  <section id="view">
+    <div class="pane"><h2>三維模型</h2><div id="stage"><p class="empty">先建立或選擇一個模型</p></div><p class="foot"><span id="model-info"></span> <a id="obj" hidden>下載 OBJ</a></p></div>
+    <div class="pane"><h2>模擬 SAR 影像 <span class="tabs" hidden><button type="button" data-kind="image" aria-pressed="true">影像</button><button type="button" data-kind="parts" aria-pressed="false">反射次數</button></span></h2>
+      <div id="sar"><p class="empty">完成步驟 2、3 後會顯示在這裡</p><figure hidden><img alt="模擬 SAR 影像"><figcaption>模擬影像</figcaption></figure><div id="arrows" hidden><span id="range">↓ 遠離雷達</span><span>→ 衛星飛行方向</span></div></div>
+      <p class="foot"><span id="shot-info"></span> <span id="files" hidden><a data-file="image">PNG</a> <a data-file="tif">TIFF（線性強度）</a> <a data-file="json">參數</a></span></p>
+      <p id="legend" class="note" hidden><i class="r"></i>一次反射 <i class="g"></i>二次反射（船側與海面等直角） <i class="b"></i>三次反射</p>
+      <div id="shots"></div></div>
+  </section>
+</main>
+<footer id="note"></footer>
+<script type="module" src="/simulator/simulator.js"></script>
+</body>
+</html>

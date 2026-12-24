@@ -5,6 +5,7 @@ import base64
 import csv
 import io
 import os
+import sys
 from datetime import date
 
 from flask import Flask, Response, abort, jsonify, render_template, request
@@ -29,6 +30,20 @@ CSP = "; ".join([
     "frame-ancestors 'self' https://huggingface.co",
 ])
 DATA_DIR = os.environ.get("ICEYE_DATA_DIR", os.path.join(HERE, "..", "..", "data"))
+
+
+def simulator():
+    """模型建立與 SAR 模擬：只在裝有 TripoSplat 的本機啟用；公開網站沒有這個資料夾。"""
+    folder = os.path.join(HERE, "..", "simulator")
+    if os.environ.get("ICEYE_SIMULATOR", "1") == "0" or not os.path.exists(os.path.join(folder, "web.py")):
+        return None
+    sys.path.insert(0, folder)
+    try:
+        import web
+        return web.blueprint() if web.installed() else None
+    except ImportError as exc:
+        print(f"未啟用 SAR 模擬：{exc}", file=sys.stderr)
+        return None
 
 
 def parse_bbox(text):
@@ -77,7 +92,7 @@ def create_app(catalog=None, viewer=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", simulator="simulator" in app.blueprints)
 
     @app.get("/report")
     def report():
@@ -243,5 +258,10 @@ if __name__ == "__main__":
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    if args.host not in ("127.0.0.1", "localhost"):
+        os.environ["ICEYE_SIMULATOR"] = "0"  # 會寫檔並占用 GPU，不對外開放
     os.environ.setdefault("ICEYE_TILE_CACHE_DIR", os.path.join(HERE, "tile_cache"))
-    create_app().run(host=args.host, port=args.port, threaded=True)
+    app = create_app()
+    if extra := simulator():
+        app.register_blueprint(extra)
+    app.run(host=args.host, port=args.port, threaded=True)

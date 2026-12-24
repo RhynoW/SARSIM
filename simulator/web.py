@@ -1,0 +1,221 @@
+"""模型建立與 SAR 成像模擬的網頁介面（Flask Blueprint）。只供本機使用：需要 GPU、TripoSplat 權重，並會寫入檔案。"""
+import io, json, os, queue, re, shutil, subprocess, sys, threading, time, uuid
+from dataclasses import fields
+from pathlib import Path
+import cv2, numpy as np
+from flask import Blueprint, Response, abort, jsonify, request, send_from_directory
+from PIL import Image, ImageOps, UnidentifiedImageError
+H = Path(__file__).resolve().parent
+sys.path.insert(0, str(H))
+from build_model import installed  # noqa: E402
+from sar import MATERIALS, SURFACES, Shot, composite, picture, simulate  # noqa: E402
+
+MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
+ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
+NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準。"
+
+
+class Store:
+    """每個模型一個資料夾：meta.json、photo_in_XX.png、mesh_XX.npz、shots/。一次只建立一個模型，避免用盡記憶體。"""
+    def __init__(self, folder, builder=None):
+        self.dir, self.lock, self.jobs, self.now = Path(folder), threading.RLock(), queue.Queue(), None; self.builder = builder or [sys.executable, "-X", "utf8", str(H / "build_model.py")]
+        for m in self.all():
+            if m["state"] in ("waiting", "running"): self.update(m["id"], state="failed", text="服務曾重新啟動，請重新建立")
+        threading.Thread(target=self._work, daemon=True).start()
+
+    def path(self, i):
+        if not ID.fullmatch(i) or not (self.dir / i / "meta.json").exists(): abort(404)
+        return self.dir / i
+
+    def meta(self, i):
+        with self.lock: return json.loads((self.path(i) / "meta.json").read_text(encoding="utf8"))
+
+    def write(self, i, m):
+        with self.lock: t = self.dir / i / "meta.tmp"; t.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf8"); os.replace(t, self.dir / i / "meta.json")
+
+    def update(self, i, **k):
+        with self.lock: m = {**self.meta(i), **k}; self.write(i, m); return m
+
+    def all(self): return sorted((self.meta(p.parent.name) for p in self.dir.glob("*/meta.json") if ID.fullmatch(p.parent.name)), key=lambda m: -m["created"]) if self.dir.exists() else []
+
+    def add(self, name, images, known=(None, None, None)):
+        i = uuid.uuid4().hex[:12]; d = self.dir / i; d.mkdir(parents=True)
+        for k, im in enumerate(images): im.save(d / f"photo_in_{k:02}.png")
+        self.write(i, dict(id=i, name=name, created=time.time(), photos=len(images), state="waiting", text="等待中", done=0, turn=np.eye(3, dtype=int).tolist(), dims=None, known=list(known), candidates=[], chosen=0, shots=[])); self.jobs.put(i); return self.meta(i)
+
+    def _work(self):
+        while True:
+            i = self.jobs.get()
+            try: self._build(i)
+            except Exception as e:  # noqa: BLE001  工作執行緒不可因單一模型失敗而停止
+                if (self.dir / i / "meta.json").exists(): self.update(i, state="failed", text=f"建立失敗：{str(e)[:200]}")
+
+    def _build(self, i):
+        d = self.dir / i
+        if not (d / "meta.json").exists(): return
+        self.update(i, state="running", text="啟動中"); last = {}
+        with open(d / "build.log", "w", encoding="utf8") as err:
+            p = subprocess.Popen([*self.builder, str(d), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
+            try:
+                for line in p.stdout:
+                    try: last = json.loads(line); self.update(i, text=last["text"], done=min(last["done"], .99))
+                    except (ValueError, KeyError): pass
+                code = p.wait()
+            finally: timer.cancel()
+        if code or not last.get("candidates"):
+            tail = [x for x in (d / "build.log").read_text(encoding="utf8", errors="replace").splitlines() if x.strip()][-1:]; return self.update(i, state="failed", text="建立失敗：" + ("GPU 記憶體不足，請先關閉其他 GPU 程式" if tail and "out of memory" in tail[0] else tail[0][:200] if tail else "程式中斷"))
+        m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
+        note = "完成"
+        if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
+            e = last["candidates"][last["chosen"]]["extent"]; self.update(i, dims=[round(float(k or m["known"][0] * x / e[0]), 1) for k, x in zip(m["known"], e)])
+            try: self.shoot(i, Shot(range_res=1., azimuth_res=1., looks=4))
+            except ValueError as x: note = f"模型完成，但未能自動成像：{x}"
+        self.update(i, state="ready", text=note, done=1)
+
+    def mesh(self, i, turned=True):
+        m = self.meta(i)
+        if not m["candidates"]: raise ValueError("模型尚未完成")
+        z = np.load(self.path(i) / f"mesh_{m['chosen']:02}.npz"); v = z["v"]; return (v @ np.array(m["turn"], float).T if turned else v), z["f"], z["c"], m
+
+
+    def shoot(self, i, shot):
+        v, f, _, m = self.mesh(i)
+        if not m["dims"]: raise ValueError("請先設定長、寬、高")
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, note=NOTE)
+        for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1])): (d / f"{s}_{name}.png").write_bytes(cv2.imencode(".png", a)[1])
+        (d / f"{s}.tif").write_bytes(tiff(R["power"], info)); (d / f"{s}.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
+        with self.lock:
+            new = [dict(id=s, info=R["info"], created=time.time()), *self.meta(i)["shots"]]
+            for x in new[MAX_SHOTS:]:
+                for p in d.glob(x["id"] + "*"): p.unlink()
+            self.update(i, shots=new[:MAX_SHOTS])
+        return new[0]
+
+
+def turn_of(x):
+    """只接受 90 度的倍數旋轉。"""
+    a = np.array(x) if isinstance(x, list) else np.zeros(0)
+    if a.shape != (3, 3) or a.dtype.kind not in "if" or not np.isin(a, (-1, 0, 1)).all() or (np.abs(a).sum(0) != 1).any() or (np.abs(a).sum(1) != 1).any() or round(np.linalg.det(a)) != 1: raise ValueError("旋轉設定不正確")
+    return a.astype(int).tolist()
+
+
+def dims_of(x):
+    if not isinstance(x, list) or len(x) != 3 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and .5 <= v <= 1000 for v in x): raise ValueError("長、寬、高須介於 0.5 與 1000 公尺")
+    return [round(float(v), 3) for v in x]
+
+
+def known_of(form):
+    """選填的長、寬、高；留白為 None。"""
+    try: v = [float(form[k]) if form.get(k, "").strip() else None for k in ("length", "width", "height")]
+    except ValueError: raise ValueError("長、寬、高須為數字") from None
+    if any(x is not None and not .5 <= x <= 1000 for x in v): raise ValueError("長、寬、高須介於 0.5 與 1000 公尺")
+    return v
+
+
+def photos_of(files):
+    if not 1 <= len(files) <= MAX_PHOTOS: raise ValueError(f"請選 1 到 {MAX_PHOTOS} 張照片")
+    out = []
+    for f in files:
+        b = f.read(MAX_BYTES + 1)
+        if len(b) > MAX_BYTES: raise ValueError("每張照片不可超過 25 MB")
+        try: im = Image.open(io.BytesIO(b), formats=("JPEG", "PNG", "WEBP")); im.load()
+        except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError): raise ValueError("只接受可讀取的 JPG、PNG 或 WebP 照片") from None
+        im = ImageOps.exif_transpose(im); im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB"); im.thumbnail((2048, 2048)); im.info = {}; out.append(im)      # 重新編碼並去除 EXIF（含拍攝位置）
+        if min(im.size) < 64: raise ValueError("照片太小，短邊至少 64 像素")
+    return out
+
+
+def tiff(power, info):
+    from rasterio.io import MemoryFile
+    from rasterio.transform import from_origin
+    import warnings
+    with warnings.catch_warnings(), MemoryFile() as m:
+        warnings.simplefilter("ignore")
+        with m.open(driver="GTiff", height=power.shape[0], width=power.shape[1], count=1, dtype="float32", compress="deflate", transform=from_origin(0, 0, info["pixel"][1], info["pixel"][0])) as d: d.write(power.astype("float32"), 1); d.update_tags(NOTE=NOTE, SIMULATION=json.dumps(info, ensure_ascii=False)); d.set_band_description(1, "simulated relative intensity (linear)")
+        return m.read()
+
+
+def blueprint(folder=H / "models", builder=None, samples=H / "examples"):
+    b, S = Blueprint("simulator", __name__), Store(folder, builder); b.store = S
+
+    @b.before_request
+    def same_site():
+        if request.method != "GET" and request.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"): return jsonify(error="不接受其他網站發出的要求"), 403
+        if request.content_length and request.content_length > MAX_PHOTOS * MAX_BYTES: return jsonify(error="照片總量過大"), 413
+
+    @b.errorhandler(ValueError)
+    def invalid(e): return jsonify(error=str(e)), 400
+
+    @b.get("/simulator")
+    def page(): return send_from_directory(H / "static", "index.html")
+
+    @b.get("/simulator/<path:name>")
+    def asset(name): return send_from_directory(H / "static", name)
+
+    @b.get("/api/sim/options")
+    def options(): return jsonify(note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
+
+    @b.get("/api/sim/models")
+    def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos")} for m in S.all()])
+
+    @b.post("/api/sim/models")
+    def create():
+        im = photos_of(request.files.getlist("photos")); name = " ".join(request.form.get("name", "").split())[:60] or "未命名目標"; return jsonify(S.add(name, im, known_of(request.form))), 202
+
+    @b.get("/api/sim/examples")
+    def examples(): return jsonify([dict(json.loads(p.read_text(encoding="utf8")), id=p.parent.name, photos=len(list(p.parent.glob("*.png")))) for p in sorted(Path(samples).glob("*/example.json"))])
+
+    @b.get("/api/sim/examples/<name>/<int:k>.png")
+    def example_photo(name, k): return send_from_directory(Path(samples), f"{name}/{k}.png")
+
+    @b.post("/api/sim/examples/<name>")
+    def use_example(name):
+        d = {p.parent.name: p.parent for p in Path(samples).glob("*/example.json")}.get(name) or abort(404); e = json.loads((d / "example.json").read_text(encoding="utf8")); return jsonify(S.add(e["name"], [Image.open(p).convert("RGB") for p in sorted(d.glob("*.png"))], e["known"])), 202
+
+    @b.post("/api/sim/models/<i>/choose")
+    def choose(i):
+        k, m = request.get_json().get("photo"), S.meta(i)
+        if k not in [c["photo"] for c in m["candidates"]] or isinstance(k, bool): raise ValueError("沒有這個模型")
+        return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist()))
+
+    @b.get("/api/sim/models/<i>")
+    def one(i): return jsonify(S.meta(i))
+
+    @b.delete("/api/sim/models/<i>")
+    def remove(i):
+        with S.lock:
+            if S.meta(i)["state"] == "running": raise ValueError("建立中的模型無法刪除，請等它結束")
+            shutil.rmtree(S.path(i))
+        return jsonify(ok=True)
+
+    @b.post("/api/sim/models/<i>/pose")
+    def pose(i): j = request.get_json(); return jsonify(S.update(i, turn=turn_of(j.get("turn")), dims=dims_of(j.get("dims"))))
+
+    @b.get("/api/sim/models/<i>/mesh.bin")
+    def mesh_bin(i):
+        v, f, c, _ = S.mesh(i, False); return Response(np.array([len(v), len(f)], "<u4").tobytes() + v.astype("<f4").tobytes() + f.astype("<u4").tobytes() + c.astype("u1").tobytes(), mimetype="application/octet-stream")
+
+    @b.get("/api/sim/models/<i>/model.obj")
+    def obj(i):
+        import trimesh
+        v, f, c, m = S.mesh(i)
+        if not m["dims"]: raise ValueError("請先設定長、寬、高")
+        e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey"); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+
+    @b.get("/api/sim/models/<i>/photo/<int:k>")
+    def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")
+
+    @b.post("/api/sim/models/<i>/shots")
+    def shoot(i):
+        j = request.get_json(); known = {x.name for x in fields(Shot)}
+        if not isinstance(j, dict) or set(j) - known: raise ValueError("含有不認得的參數")
+        return jsonify(S.shoot(i, Shot(**j)))
+
+    @b.get("/api/sim/models/<i>/shots/<s>/<kind>")
+    def shot_file(i, s, kind):
+        names = dict(image=f"{s}_image.png", parts=f"{s}_parts.png", tif=f"{s}.tif", json=f"{s}.json")
+        if not ID.fullmatch(s) or kind not in names: abort(404)
+        return send_from_directory(S.path(i) / "shots", names[kind], as_attachment="download" in request.args, download_name="simulated_" + names[kind])
+
+    return b
