@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEYE 影像瀏覽器操作手冊</title>
+<meta name="claude:search" content="ICEYE Open Data 影像瀏覽器的圖文操作手冊（user manual、quick start guide）。以大字與編號截圖，逐步說明找場景、開啟 SAR 影像、調整明暗、與光學影像比對、查詢像素值、匯出、分享連結與回饋審查意見，並附注意事項與疑難排解。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#14222a,#eef4f6);--soft:light-dark(#e3eff1,#1b2b32);--line:light-dark(#b9c9ce,#3c5059);--link:light-dark(#075a6c,#8fd6e4);--mark:#c4005f;--note:light-dark(#fff0f6,#3a1427)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:4px;overflow-wrap:anywhere}
+h1,h2,h3,p,ol,ul,figure{margin:0}p{overflow-wrap:anywhere}
+h1{font-size:clamp(36px,5.6vw,56px);line-height:1.2;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,40px);line-height:1.3}
+h3{font-size:24px;line-height:1.4}
+img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px}
+.wrap{max-width:1040px;margin:auto;padding-inline:20px}
+header{background:#17252c;color:#fff}
+header .wrap{padding-block:48px 0;display:grid;gap:20px}
+header p{font-size:22px;max-width:34em}
+header a{color:#a5e4f0}
+header .site{font-size:22px;font-weight:700}
+header img{border:0;border-radius:6px 6px 0 0;aspect-ratio:2.1;object-fit:cover;object-position:50% 40%;margin-top:12px}
+nav{background:var(--soft);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px 24px;flex-wrap:wrap;padding-block:14px}
+nav a{padding-block:6px;font-size:18px;font-weight:700}
+section{padding-block:52px;border-bottom:1px solid var(--line)}
+section .wrap{display:grid;gap:22px}
+ol.keys{list-style:none;padding:0;counter-reset:k;display:grid;gap:14px}
+ol.keys li{counter-increment:k;padding-left:54px;position:relative}
+ol.keys li::before{content:counter(k);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--mark);color:#fff;font:700 21px/36px Arial,sans-serif;text-align:center}
+.tip{background:var(--note);padding:16px 20px;border-radius:6px}
+.tip b:first-child{color:light-dark(#a00050,#ff9cc8)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px;align-items:center}
+figcaption{font-size:18px;line-height:1.55;padding-top:8px}
+.go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0;list-style:none}
+.go li{background:var(--soft);padding:16px 18px;border-radius:6px}.go b{display:block;font-size:23px}
+dl{margin:0;display:grid;gap:18px}dt{font-weight:700;font-size:22px}dd{margin:0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}th{white-space:nowrap}
+kbd{font:700 .9em Arial,"Microsoft JhengHei",sans-serif;border:2px solid var(--line);border-radius:5px;padding:1px 8px}
+footer{padding-block:32px;font-size:17px}
+@media(max-width:720px){.three,.pair{grid-template-columns:1fr}.go{grid-template-columns:1fr 1fr}tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}td,th{border:0;padding:2px 0;white-space:normal}}
+@media print{
+@page{size:A4;margin:13mm 13mm 15mm;@bottom-center{content:"ICEYE 影像瀏覽器操作手冊　第 " counter(page) " 頁";font:10pt "Microsoft JhengHei"}}
+@page:first{margin-top:0}
+:root{color-scheme:light}body{font-size:15pt;line-height:1.6;overflow:visible}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wrap{max-width:none;padding-inline:0}nav{display:none}
+header{margin-top:13mm;border-radius:2mm;padding-inline:8mm}header .wrap{padding-top:9mm;gap:4mm}h1{font-size:31pt}header p,header .site{font-size:15pt}header img{margin-top:2mm;aspect-ratio:2.7}
+h2{font-size:25pt}h3,dt{font-size:16pt}figcaption{font-size:12.5pt}
+section{padding-block:0;border:0;break-before:page}section.first{break-before:auto;padding-top:6mm}section#help{break-before:auto;padding-top:9mm}section .wrap{gap:5mm}
+ol.keys{gap:2.5mm}ol.keys li{padding-left:13mm}figure,li,.tip,dl>div,tr{break-inside:avoid}h2,h3{break-after:avoid}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.go{grid-template-columns:repeat(4,minmax(0,1fr))}.go b{font-size:16pt}
+table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width:52mm}footer{font-size:11pt;padding-block:6mm 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>ICEYE 影像瀏覽器操作手冊</h1>
+<p>用瀏覽器就能查看 ICEYE 公開的雷達衛星（SAR）影像，並和光學衛星影像對照。不必安裝軟體，也不必登入。</p>
+<p class="site">網址：<a href="https://rhynowu-iceye-open-data-viewer.hf.space">rhynowu-iceye-open-data-viewer.hf.space</a></p>
+<img src="img/cover.jpg" alt="秘魯卡亞俄港：雷達影像與光學衛星影像混合顯示">
+</div></header>
+<nav aria-label="章節"><div class="wrap">
+<a href="#start">開始之前</a><a href="#screen">認識畫面</a><a href="#find">找場景</a><a href="#open">開啟影像</a><a href="#tone">放大與明暗</a><a href="#optical">光學影像</a><a href="#compare">三種比對</a><a href="#pixel">像素值</a><a href="#export">匯出</a><a href="#share">分享與回饋</a><a href="#care">注意事項</a><a href="#help">遇到問題</a>
+</div></nav>
+<main>
+<section class="first" id="start"><div class="wrap">
+<h2>開始之前</h2>
+<ol class="go"><li><b>1. 找場景</b>輸入地名，點選結果</li><li><b>2. 開啟影像</b>按「開啟影像」</li><li><b>3. 比對</b>按「卷簾」或「雙視窗」</li><li><b>4. 回饋</b>按「複製連結」，附上意見</li></ol>
+<p>建議使用電腦，並以 Chrome 或 Edge 開啟。手機也能看，但畫面較擠。</p>
+<p class="tip"><b>字太小？</b>按住 <kbd>Ctrl</kbd> 再按 <kbd>＋</kbd> 可放大整個網頁，按 <kbd>Ctrl</kbd> 和 <kbd>0</kbd> 還原。Mac 請改按 <kbd>⌘</kbd>。放得很大時，面板會改成一次只顯示一個。</p>
+<p class="tip"><b>第一次開啟較慢是正常的。</b>網站一段時間沒人使用會休眠，若看到啟動中的畫面，請稍候再重新整理。</p>
+</div></section>
+
+<section id="screen"><div class="wrap">
+<h2>認識畫面</h2>
+<figure><img src="img/overview.jpg" alt="首頁，標出工具列、查詢、結果與地圖四個區域"></figure>
+<ol class="keys">
+<li><b>左側工具列</b>：按圖示可展開或收起各個面板。面板不見了，按這裡就會回來。</li>
+<li><b>查詢</b>：輸入地名、日期等條件。結果會自動更新，不必按搜尋鈕。</li>
+<li><b>結果</b>：符合條件的場景，附小圖、拍攝時間和衛星名稱。</li>
+<li><b>地圖</b>：每個圓點是一個場景，也可以直接點選。</li>
+</ol>
+<p class="tip"><b>地圖太窄？</b>按面板右上角的「收折」，把空間讓給地圖。</p>
+</div></section>
+
+<section id="find"><div class="wrap">
+<h2>找到想看的場景</h2>
+<p>以秘魯的卡亞俄港為例：</p>
+<figure><img src="img/search.jpg" alt="在關鍵字輸入卡亞俄，結果出現一個場景"></figure>
+<ol class="keys">
+<li>在「關鍵字」輸入<b>卡亞俄</b>。也可以輸入國家、衛星名稱或場景 ID。</li>
+<li>確認這裡的場景數量。若是 0，請減少條件。</li>
+<li>點選想看的場景。</li>
+</ol>
+<p class="tip"><b>找不到地名？</b>地名只記錄場景附近的聚落，不一定是你熟悉的名稱。可以改用國家名稱，或把地圖移到該地區，再勾選「只查目前地圖範圍」。按「清除條件」可重新開始。</p>
+</div></section>
+
+<section id="open"><div class="wrap">
+<h2>開啟雷達影像</h2>
+<div class="pair"><figure><img src="img/scene_crop.jpg" alt="場景資料面板，標出開啟影像按鈕"></figure>
+<div><ol class="keys"><li>在右側的場景資料中，按<b>「開啟影像」</b>。</li></ol><p style="margin-top:16px">第一次開啟可能要等十幾秒。畫面會先顯示較粗的影像，再逐漸變清楚，這是正常現象。</p></div></div>
+<figure><img src="img/opened.jpg" alt="影像開啟後，標出比對工具列、設定面板與縮放按鈕"></figure>
+<ol class="keys">
+<li><b>比對工具列</b>：切換和光學影像比對的方式。</li>
+<li><b>影像設定</b>：調整明暗、查看像素值、匯出。</li>
+<li><b>放大、縮小</b>：按 ＋ 和 －，或滾動滑鼠滾輪。按住滑鼠左鍵拖曳可以移動地圖。</li>
+</ol>
+</div></section>
+
+<section id="tone"><div class="wrap">
+<h2>放大看細節，調整明暗</h2>
+<p>先放大，直到右側文字變成<b>「目前顯示 GRD」</b>。GRD 是全解析度影像；放大之前看到的是較粗的快視（QLK），<b>明暗調整對快視沒有作用</b>。</p>
+<div class="pair"><figure><img src="img/contrast_panel.jpg" alt="GRD 對比選單與最暗、最亮滑桿"></figure>
+<ol class="keys">
+<li><b>GRD 對比</b>：先從選單挑一種。</li>
+<li><b>最暗</b>：往左拉，暗處變亮。</li>
+<li><b>最亮</b>：往左拉，整體變亮；往右拉，亮處比較不會變成一片白。</li>
+</ol></div>
+<div class="three">
+<figure><img src="img/contrast_auto.jpg" alt="自動對比的港口影像"><figcaption><b>自動</b>：一般情況</figcaption></figure>
+<figure><img src="img/contrast_sea.jpg" alt="海面對比的港口影像，水面紋理較明顯"><figcaption><b>海面</b>：看清楚水面紋理</figcaption></figure>
+<figure><img src="img/contrast_city.jpg" alt="都市對比的港口影像，強反射目標較清楚"><figcaption><b>都市</b>：看清楚強反射目標</figcaption></figure>
+</div>
+<p class="tip"><b>調亂了？</b>把「GRD 對比」選回「自動」就能還原。調整明暗只改變顯示，不會改動原始資料。</p>
+</div></section>
+
+<section id="optical"><div class="wrap">
+<h2>加上光學衛星影像</h2>
+<figure><img src="img/layers.jpg" alt="圖層面板，標出圖層按鈕、底圖選項與最接近 SAR 日期按鈕"></figure>
+<ol class="keys">
+<li>按左側的<b>「圖層」</b>。</li>
+<li>選擇影像來源。建議先用<b>「Esri Wayback（歷史影像）」</b>，不需要金鑰。</li>
+<li>按<b>「最接近 SAR 日期」</b>，選用發布日最接近的版本。</li>
+</ol>
+<p class="tip"><b>發布日不是拍攝日。</b>圖中版本在 2025-05-29 發布，畫面中心的影像卻是 2024-01-29 拍攝，和雷達影像相差 483 天。船舶、貨櫃和工地在這段時間都可能改變，請以工具列上的拍攝日為準。</p>
+</div></section>
+
+<section id="compare"><div class="wrap">
+<h2>三種比對方式</h2>
+<h3>卷簾：拖動分隔線，看同一地點</h3>
+<figure><img src="img/swipe.jpg" alt="卷簾比對，左邊光學、右邊雷達"></figure>
+<ol class="keys">
+<li>按<b>「卷簾」</b>。</li>
+<li>按住圓形把手，左右拖動。左邊是光學影像，右邊是雷達影像。</li>
+<li>這裡顯示兩張影像的拍攝日，以及相差幾天。</li>
+</ol>
+</div></section>
+<section id="dual"><div class="wrap">
+<h3>雙視窗：左右並排，同步移動</h3>
+<figure><img src="img/dual.jpg" alt="雙視窗比對，左邊光學、右邊雷達"></figure>
+<ol class="keys">
+<li>按<b>「雙視窗」</b>。</li>
+<li>左邊是光學影像。</li>
+<li>右邊是雷達影像。移動或縮放任一邊，另一邊會跟著動。滑鼠指著一邊時，另一邊會用黃色圓圈標出相同位置。</li>
+</ol>
+</div></section>
+<section id="blend"><div class="wrap">
+<h3>疊加：把兩張影像混合在一起</h3>
+<figure><img src="img/blend.jpg" alt="濾色混合，雷達亮點疊在光學影像上"></figure>
+<ol class="keys">
+<li>按「疊加」，再從<b>「混合」</b>選單挑一種。圖中是「濾色」，會把雷達的亮點加在光學影像上。</li>
+<li>拖動<b>「SAR 透明度」</b>，往左可讓雷達影像變淡。</li>
+</ol>
+<p class="tip"><b>要恢復原狀</b>，把「混合」選回「一般（疊加）」，再把透明度滑桿拉到最右邊。</p>
+</div></section>
+
+<section id="pixel"><div class="wrap">
+<h2>查詢像素值</h2>
+<figure><img src="img/pixel.jpg" alt="點選影像後，右側顯示像素讀數"></figure>
+<ol class="keys">
+<li>在影像上<b>點一下</b>想查的位置。</li>
+<li>右側會顯示該點的數值。</li>
+</ol>
+<table><tbody>
+<tr><th>經緯度</th><td>點選的位置。</td></tr>
+<tr><th>列、行</th><td>該點在原始影像中的位置。</td></tr>
+<tr><th>DN</th><td>檔案中的原始數值。</td></tr>
+<tr><th>振幅</th><td>由 DN 換算的回波強度。</td></tr>
+<tr><th>σ⁰（dB）</th><td>校正後的後向散射係數。只有確認得到校正資料的場景才會顯示。</td></tr>
+</tbody></table>
+<p class="tip"><b>要讀全解析度的數值，請先放大</b>到右側顯示「目前顯示 GRD」，否則讀到的是快視（QLK）的數值。</p>
+</div></section>
+
+<section id="export"><div class="wrap">
+<h2>框選並匯出</h2>
+<figure><img src="img/export.jpg" alt="框選範圍後出現 GeoTIFF 與 PNG 按鈕"></figure>
+<ol class="keys">
+<li>按<b>「框選匯出」</b>。</li>
+<li>在影像上按住滑鼠左鍵，拖出一個方框再放開。</li>
+<li>選擇檔案格式，檔案會存到瀏覽器的下載資料夾。</li>
+</ol>
+<table><tbody>
+<tr><th>GeoTIFF</th><td>保留原始 DN，適合用 GIS 軟體分析。</td></tr>
+<tr><th>PNG</th><td>保留目前的明暗設定，適合放進簡報或報告。</td></tr>
+</tbody></table>
+<p>匯出檔只有雷達影像，不含光學影像。每邊最多 4,096 像素，超過時請框小一點。</p>
+</div></section>
+
+<section id="share"><div class="wrap">
+<h2>分享畫面，留下審查意見</h2>
+<figure><img src="img/copy.jpg" alt="工具列上的複製連結按鈕"></figure>
+<ol class="keys">
+<li>按<b>「複製連結」</b>，按鈕會短暫顯示「已複製」。</li>
+</ol>
+<p>連結會記住場景、位置、比對方式和明暗設定。對方打開後，就會看到同一個畫面。</p>
+<p>試試看：<a href="https://rhynowu-iceye-open-data-viewer.hf.space/#scene=ICEYE_6MC5KR_20250526T033241Z_4770346_X31_SLEDF&amp;pos=-12.050500,-77.146000,16&amp;base=wayback&amp;release=2025-05-29&amp;view=1&amp;mode=swipe">開啟卡亞俄港的卷簾比對</a></p>
+<h3>留下意見</h3>
+<p>請到 <a href="https://huggingface.co/spaces/RhynoWu/iceye-open-data-viewer/discussions">Community 討論區</a>貼上連結並寫下意見（網址：huggingface.co/spaces/RhynoWu/iceye-open-data-viewer/discussions）。留言需要免費的 Hugging Face 帳號；沒有帳號的話，把連結和意見直接傳給邀請你的人即可。</p>
+<p>意見中請盡量包含：</p>
+<ul><li>複製的連結</li><li>你看到什麼，以及你認為應該是什麼</li><li>判斷的依據，例如現地資料或其他影像</li></ul>
+</div></section>
+
+<section id="care"><div class="wrap">
+<h2>判讀時請注意</h2>
+<dl>
+<div><dt>位置可能有偏移</dt><dd>影像沒有做地形校正。地面高度和場景平均高度每差 100 公尺，位置可能偏移 100 公尺以上，山區可能達數百公尺。</dd></div>
+<div><dt>雷達和光學影像不是同一天拍攝</dt><dd>看到差異時，先查看兩者相差幾天，再判斷是真的變化，還是拍攝時間不同。</dd></div>
+<div><dt>絕對精度尚未驗證</dt><dd>定位和 σ⁰ 的絕對精度都還沒有用地面資料驗證，請不要直接當作測量成果。</dd></div>
+<div><dt>這是階段成果</dt><dd>按左側工具列的「報告」，可以查看測試方法、結果和限制。</dd></div>
+</dl>
+</div></section>
+
+<section id="help"><div class="wrap">
+<h2>遇到問題時</h2>
+<table><tbody>
+<tr><th>面板不見了</th><td>按左側工具列對應的圖示。</td></tr>
+<tr><th>影像一直模糊</th><td>等待幾秒，或稍微移動地圖，讓它重新讀取。</td></tr>
+<tr><th>明暗調整沒反應</th><td>繼續放大，直到顯示「目前顯示 GRD」。</td></tr>
+<tr><th>影像上有極細的直線或橫線</th><td>這是圖塊之間的顯示縫隙，不是資料的一部分，多半在螢幕縮放比例不是整數時出現。</td></tr>
+<tr><th>顯示「請求過多」</th><td>同一個網路的使用者太多。等約半分鐘再試，有時需要幾分鐘。</td></tr>
+<tr><th>結果是 0 個場景</th><td>按「清除條件」，再重新查詢。</td></tr>
+<tr><th>畫面怪怪的</th><td>按 <kbd>F5</kbd> 重新整理。目前的場景和位置會保留。</td></tr>
+</tbody></table>
+<footer>影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。光學影像：Powered by Esri｜Esri, Maxar, Earthstar Geographics, and the GIS User Community。街道圖：© OpenStreetMap contributors。本工具與 ICEYE 無隸屬或背書關係。畫面截於 2026 年 12 月 24 日，介面更新後可能略有不同。</footer>
+</div></section>
+</main>
+</body>
+</html>
