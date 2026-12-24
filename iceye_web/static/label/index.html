@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>船舶標註工具</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/vendor/leaflet.css"><link rel="stylesheet" href="label.css">
+</head>
+<body>
+<main id="home">
+  <h1>船舶標註工具</h1>
+  <form id="who"><label>你的標註代號<input id="name" maxlength="20" pattern="[A-Za-z0-9_\-]+" required placeholder="例如 A 或 B" autocomplete="off"></label><button class="go">開始</button></form>
+  <p id="home-note" role="status">請用固定代號，不要輸入真實姓名。兩位標註者請勿討論同一場景，直到都標完為止。</p>
+  <ul id="tasks"></ul>
+  <section id="transfer" hidden>
+    <p id="sent" role="status"></p>
+    <div class="line"><button id="send" class="go">下載全部標註（寄回用）</button><button id="restore">載入備份檔</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    <p><b>標註只存在這台電腦的這個瀏覽器。</b>請固定用同一個瀏覽器，不要用無痕視窗，也不要清除瀏覽資料。每次休息前請下載一次。</p>
+  </section>
+  <p class="credit"><a id="rules" href="rules.html" target="_blank" rel="noopener">標註規則</a>｜影像：ICEYE Open Data，CC BY 4.0，經灰階與投影處理。</p>
+</main>
+<main id="work" hidden>
+  <div id="map"></div>
+  <aside>
+    <div class="line"><button id="back">回場景清單</button><span id="saved" role="status"></span></div>
+    <h2 id="title"></h2>
+    <p id="progress" role="status"></p><div class="bar"><i id="fill"></i></div>
+    <fieldset id="kinds"><legend>要標的類型</legend>
+      <label><input type="radio" name="kind" value="ship" checked> <b>船</b> <kbd>1</kbd></label>
+      <label><input type="radio" name="kind" value="other"> <b>不是船</b>（浮標、平台、鬼影）<kbd>2</kbd></label>
+      <label><input type="radio" name="kind" value="ignore"> <b>不評分區</b>（密集到分不開）<kbd>3</kbd></label></fieldset>
+    <p id="hint" role="status"></p>
+    <div class="line"><button id="undo">復原上一步</button><button id="cancel" hidden>取消這個框</button></div>
+    <button id="done" class="go">這格標完，下一格 <kbd>N</kbd></button>
+    <div class="line"><button id="prev">上一格</button><button id="skip">先跳過</button><button id="fit">回到這格</button></div>
+    <div id="picked" hidden><p id="size"></p><div class="line"><button id="sure"></button><button id="drop">刪除此框</button></div></div>
+    <label>明暗<select id="tone"><option value="auto">自動</option><option value="sea">海面（看暗的小船）</option><option value="bright">強反射（看船身輪廓）</option></select></label>
+    <details><summary>怎麼標？</summary><ol>
+      <li>點船的一端，再點另一端，畫出船身長度。</li><li>移動滑鼠拉出寬度，再點一下完成。</li><li>點選已有的框，可改為「不確定」或刪除。</li>
+      <li>黃色虛線框內看完後，按「這格標完」。沒有船也要按。</li></ol><p><a href="rules.html" target="_blank" rel="noopener">完整標註規則</a></p></details>
+    <div class="line"><button id="export">下載備份檔</button><a id="viewer" target="_blank" rel="noopener">在瀏覽器中比對</a></div>
+  </aside>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tone-filter" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feComponentTransfer><feFuncR type="linear"/><feFuncG type="linear"/><feFuncB type="linear"/></feComponentTransfer></filter></svg>
+<script src="/static/vendor/leaflet.js"></script><script src="data.js"></script><script src="portable.js"></script><script src="label.js"></script>
+</body>
+</html>

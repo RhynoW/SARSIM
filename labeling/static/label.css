@@ -17,3 +17,6 @@ fieldset{border:1px solid #b9c9ce;border-radius:6px;margin:0;padding:6px 12px 10
 
 aside > * { flex-shrink: 0; } /* 提示換行時不被壓縮 */
 #hint { min-height: 5.2em; } /* 固定高度，按鈕位置不跳動 */
+.leaflet-tile-pane { filter: url(#tone-filter); }
+#transfer { border: 1px solid #b9c9ce; border-radius: 6px; padding: 14px 16px; margin-top: 18px; display: grid; gap: 10px; }
+#sent.due { color: #a40000; font-weight: 700; } .credit { margin-top: 20px; font-size: 16px; color: #44565f; }

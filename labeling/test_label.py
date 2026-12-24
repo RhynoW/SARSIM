@@ -56,3 +56,18 @@ def test_stale_and_bad_documents_are_refused(client):
     for d in (doc(bad), doc(ship(.1, .1, kind="tank")), doc(done=("r9c9",)), {**doc(), "scene": "X"}): assert client.put(u, json={**d, "rev": 1}).status_code == 400
     assert client.put("/api/label/..%2Fx/ICEYE_T", json=doc()).status_code == 404 and client.put("/api/label/A/ICEYE_NO", json=doc()).status_code == 404
     assert client.put(u, json={**doc(), "rev": 1}, headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+
+
+def test_import_checks_and_never_overwrites_local_labels(tmp_path):
+    from import_labels import load
+    t = tmp_path / "tasks.json"; t.write_text(json.dumps([dict(scene="ICEYE_T", title="測試", image=dict(version="v1"), cells=CELLS)]), encoding="utf-8"); s = tmp_path / "labels"; f = tmp_path / "in.json"
+    def send(rev, who="b", version="v1", box=()): f.write_text(json.dumps(dict(who=who, scenes=[{**doc(*box), "rev": rev, "image_version": version}])), encoding="utf-8"); load(f, t, s)
+    saved = lambda who="B": json.loads((s / who / "ICEYE_T.json").read_text(encoding="utf-8"))
+    send(2, box=[ship(.002, .002)]); assert saved()["rev"] == 2 and saved()["who"] == "B"
+    send(1); assert saved()["rev"] == 2  # 舊檔不蓋新檔
+    send(3); assert saved()["rev"] == 3
+    (s / "A").mkdir(); (s / "A/ICEYE_T.json").write_text(json.dumps(doc()), encoding="utf-8")
+    for bad in (dict(who="a"), dict(who="../x"), dict(version="v0")):
+        with pytest.raises(SystemExit): send(9, **bad)
+    with pytest.raises(ValueError): send(9, box=[ship(.1, .1, kind="tank")])
+    assert saved()["rev"] == 3 and "imported" not in saved("A")

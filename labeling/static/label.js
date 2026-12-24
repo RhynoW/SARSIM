@@ -1,14 +1,18 @@
 "use strict";
+document.getElementById("broken")?.remove(); // 離線版：程式能執行，表示已正確解壓縮
 const $ = (id) => document.getElementById(id);
 const COLOR = { ship: "#ff4fa8", other: "#ffd400", ignore: "#49b7ff" };
 const HINT = { ship: "點船身的一端。", other: "點目標的一端。", ignore: "點要略過區域的一邊。" };
+// 影像只有一種灰階（task.image.view，涵蓋三種明暗），明暗由瀏覽器換算；所有標註者因此看到相同的影像
 const TONE = { auto: [0, 1], sea: [-0.05, 0.5], bright: [0.4, 1.25] };
+const portable = window.PORTABLE; // 線上版與離線版：標註存在瀏覽器，見 portable.js
 const map = L.map("map", { doubleClickZoom: false, zoomAnimation: false, fadeAnimation: false, maxZoom: 22, zoomSnap: 0.5 });
 L.control.scale({ imperial: false }).addTo(map);
 let who = "", task, doc, info, tiles, at = 0, drawing = [], picked = null, history = [], saveTimer, saving = false, dirty = false, blocked = false, openNo = 0;
 const boxes = L.layerGroup().addTo(map), draft = L.layerGroup().addTo(map), frame = L.layerGroup().addTo(map);
 
 async function api(url, options) {
+  if (portable) { const p = await portable.api(url, options); if (p) return p; }
   const r = await fetch(url, options), body = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(body.error || `伺服器回應 ${r.status}`), { status: r.status });
   return body;
@@ -19,6 +23,7 @@ const url = (scene) => `/api/label/${encodeURIComponent(who)}/${scene}`;
 async function home() {
   $("work").hidden = true; $("home").hidden = false;
   const list = await api(`/api/label/${encodeURIComponent(who)}/tasks`);
+  portable?.home(who, list, home);
   $("tasks").replaceChildren(...list.map((t) => {
     const b = document.createElement("button"), li = document.createElement("li"), a = document.createElement("b"), n = document.createElement("span"), s = document.createElement("small");
     a.textContent = `${t.order}. ${t.title}`; n.textContent = t.done === t.total ? `完成｜${t.ships} 艘` : `${t.done} / ${t.total} 格`; s.textContent = `${t.time.slice(0, 10)}｜${t.mode}`;
@@ -30,7 +35,7 @@ $("who").onsubmit = (e) => {
   try { localStorage.setItem("label.who", who); } catch { /* 無法記住時不影響使用 */ }
   home().catch((x) => { $("home-note").textContent = "無法載入：" + x.message; });
 };
-try { $("name").value = localStorage.getItem("label.who") || ""; } catch { /* 同上 */ }
+try { $("name").value = localStorage.getItem("label.who") || $("name").value; } catch { /* 同上 */ }
 
 // ---- 開啟場景 ----
 async function open(scene) {
@@ -38,22 +43,27 @@ async function open(scene) {
   $("home-note").textContent = "開啟影像中，第一次約需十幾秒…";
   const [d, i] = await Promise.all([api(url(scene)), api(`/api/scenes/${scene}/image/GRD`)]);
   if (no !== openNo) return;
-  task = d.task; info = i; blocked = dirty = false; drawing = []; picked = null; history = [];
+  if (i.version !== d.task.image.version) throw new Error("影像換算方式已更新，與工作清單不符。請通知管理者重新產生工作清單。");
+  task = d.task; info = d.task.image; blocked = dirty = false; drawing = []; picked = null; history = [];
   doc = d.saved || { scene, rev: 0, boxes: [], cells: {}, started: new Date().toISOString() };
   doc.image_version = info.version; // 記錄座標換算版本，供日後追查
   at = 0; start = last = Date.now(); // 新場景重新計時
   const w = info.bounds; $("home").hidden = true; $("work").hidden = false; $("home-note").textContent = "";
   map.invalidateSize(); tiles?.remove();
-  tiles = L.tileLayer(`/api/scenes/${scene}/image/GRD/{z}/{x}/{y}.png?size=512&v=${info.version}{style}`,
-    { tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 22, maxNativeZoom: info.max_zoom, bounds: [[w[1], w[0]], [w[3], w[2]]], style: tone(), keepBuffer: 1 });
+  const v = info.view, address = portable?.offline ? "{file}" : `/api/scenes/${scene}/image/GRD/{z}/{x}/{y}.png?size=512&v=${info.version}&low=${v.low}&high=${v.high}&calibrated=${+info.calibrated}`;
+  tiles = L.tileLayer(address,
+    { tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 22, maxNativeZoom: v.zoom, bounds: [[w[1], w[0]], [w[3], w[2]]], keepBuffer: 1, file: portable?.offline ? portable.url(scene) : null });
   tiles.on("tileerror", (e) => { const t = e.tile; if (!t.tried) { t.tried = 1; setTimeout(() => { t.src = t.src; }, 3000); } else say("部分影像無法讀取。請移動地圖重試，確認整格影像都出現後再標完。"); });
   $("title").textContent = task.title;
-  $("viewer").href = "/#" + new URLSearchParams({ scene, view: 1, base: "esri" });
+  if (portable?.offline) $("viewer").hidden = true; else $("viewer").href = "/#" + new URLSearchParams({ scene, view: 1, base: "esri" });
   const next = task.cells.findIndex((c) => !doc.cells[c.id]?.done);
-  go(next < 0 ? 0 : next); tiles.addTo(map); paint(); status("");
+  go(next < 0 ? 0 : next); tone(); tiles.addTo(map); paint(); status("");
 }
-const tone = () => { const k = $("tone").value, s = info.high - info.low, [a, b] = TONE[k]; return k === "auto" ? "" : `&low=${(info.low + a * s).toFixed(1)}&high=${(info.low + b * s).toFixed(1)}&calibrated=${+info.calibrated}`; };
-$("tone").onchange = () => { tiles.options.style = tone(); tiles.redraw(); };
+function tone() {
+  const v = info.view, span = info.high - info.low, [a, b] = TONE[$("tone").value].map((k) => (info.low + k * span - v.low) / (v.high - v.low));
+  for (const f of document.querySelectorAll("#tone-filter feFuncR,#tone-filter feFuncG,#tone-filter feFuncB")) { f.setAttribute("slope", 1 / (b - a)); f.setAttribute("intercept", -a / (b - a)); }
+}
+$("tone").onchange = tone;
 
 // ---- 格子 ----
 const area = (c) => L.latLngBounds([c.bounds[1], c.bounds[0]], [c.bounds[3], c.bounds[2]]);
