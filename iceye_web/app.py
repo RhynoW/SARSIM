@@ -1,6 +1,7 @@
 """ICEYE Open Data 查詢網頁服務。執行：python app.py [--port 8000]"""
 
 import argparse
+import base64
 import csv
 import io
 import os
@@ -103,6 +104,14 @@ def create_app(catalog=None, viewer=None):
     def scene_or_404(scene_id):
         return catalog.scenes.get(scene_id) or abort(404)
 
+    @app.get("/api/thumbs")
+    def thumb_batch():
+        """一次取回多張已備妥的縮圖（base64）；缺少的由瀏覽器改用單張網址。"""
+        found = {i: thumbs.ready(i) for i in request.args.getlist("id")[:60]}
+        response = jsonify({i: base64.b64encode(data).decode() for i, data in found.items() if data})
+        response.headers["Cache-Control"] = "public, max-age=86400"
+        return response
+
     @app.get("/api/scenes/<scene_id>/thumb.jpg")
     def thumb(scene_id):
         try:
@@ -161,7 +170,7 @@ def create_app(catalog=None, viewer=None):
     @app.get("/api/scenes/<scene_id>/image/<product>/<int:z>/<int:x>/<int:y>.png")
     def image_tile(scene_id, product, z, x, y):
         data = viewer.tile(scene_or_404(scene_id), product, z, x, y, *limits(), sock=client_socket(), calibrated=calibrated(),
-                           preview=request.args.get("preview") == "1")
+                           preview=request.args.get("preview") == "1", size=request.args.get("size", 256, int))
         # 網址帶有目前版本時內容不會再變，瀏覽器可保留一週；改版後網址不同，不會看到舊圖磚
         lasting = request.args.get("v") == VERSION
         return Response(data, mimetype="image/png", headers={

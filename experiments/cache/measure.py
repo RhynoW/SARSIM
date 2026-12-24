@@ -19,7 +19,7 @@ def rendered(): return json.load(urllib.request.urlopen(U + "/api/cache"))["rend
 def visit(b, link):
     c = b.new_context(viewport={"width": 1400, "height": 900}); g = c.new_page(); g.set_default_timeout(60000)
     d = c.new_cdp_session(g); d.send("Network.enable"); d.send("Network.setBlockedURLs", {"urls": ["*arcgis*", "*openstreetmap*", "*eox*"]})
-    t = time.time(); g.goto(f"{U}/#scene={link}&view=1"); g.wait_for_function("()=>viewer?.state&&Object.values(viewer.grd._tiles).filter(t=>t.current&&t.loaded).length>8"); a = time.time() - t
+    t = time.time(); g.goto(f"{U}/#scene={link}&view=1"); g.wait_for_function("()=>viewer?.state&&Object.values(viewer.grd._tiles).filter(t=>t.current&&t.loaded).length>3"); a = time.time() - t
     try: g.wait_for_function("()=>!viewer.grd.refining()&&Object.values(viewer.grd._tiles).every(t=>t.loaded&&!t.el.src.includes('preview=1'))")
     except Slow:
         print('逾時', time.strftime('%X'), g.evaluate("()=>{const v=viewer.grd,t=Object.values(v._tiles);return {previews:v._previews.size,queue:v._queue.length,active:[...v._active.values()].map(i=>i.src),retries:v._retries.size,coarse:t.filter(x=>x.el.src.includes('preview=1')).length,notLoaded:t.filter(x=>!x.loaded).length,total:t.length,status:document.querySelector('#detail').innerText.slice(0,300)}}"), flush=True); c.close(); return None

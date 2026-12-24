@@ -15,6 +15,11 @@ with sync_playwright() as p:
     idle="()=>base&&!base.isLoading()&&$('#base-status').textContent!=='載入中…'"
     g.goto(B+'/'); g.wait_for_selector('#list button',state='attached')
     if part=='panels':
+        q=c.new_page(); n={'x':0}
+        def flaky(r):
+            n['x']+=1
+            r.fulfill(status=502,body='<html>') if n['x']==1 else r.abort() if n['x']==2 else r.continue_()
+        q.route('**/api/scenes?*',flaky); q.goto(B+'/'); q.wait_for_selector('#list button',state='attached'); ck('list survives brief 502',n['x']==3,n['x']); q.close()
         ck('default',vis()=='filters,results',vis()); w=g.evaluate("map.getSize().x")
         ck('scene disabled',g.is_disabled('#rail [data-panel=detail]'))
         shot(g,'p_default.png')
@@ -74,20 +79,29 @@ with sync_playwright() as p:
             g.fill('[name=q]',n); g.wait_for_function("()=>document.querySelector('#count').textContent.startsWith('1 ')"); g.wait_for_function("n=>document.querySelector('#list button')?.dataset.id.includes(n)",arg=n); g.click('#list button'); g.click('#detail button.primary'); g.wait_for_selector('#detail select')
         tiles="()=>Object.values(viewer.grd._tiles).filter(t=>t.current).map(t=>[t.el.src,t.el.naturalWidth])"
         settle="()=>!viewer.grd.isLoading()&&!viewer.grd.refining()"
+        # 畫面上落在 SAR 範圍內的格點，都要有全解析度圖磚（與圖磚大小無關）
+        cover="""()=>{const o=map.getContainer().getBoundingClientRect(),b=L.latLngBounds(viewer.grd.options.bounds),r=Object.values(viewer.grd._tiles).filter(t=>t.current&&t.el.naturalWidth&&!t.el.src.includes('preview=1')).map(t=>t.el.getBoundingClientRect());let n=0,k=0;
+          for(let x=5;x<o.width;x+=40)for(let y=5;y<o.height;y+=40){if(!b.contains(map.containerPointToLatLng([x,y])))continue;n++;if(r.some(q=>q.left<=o.left+x&&o.left+x<=q.right&&q.top<=o.top+y&&o.top+y<=q.bottom))k++}return [k,n]}"""
+        def full():  # 攔截請求時瀏覽器快取停用，換圖瞬間會重新下載，故容許 3 秒
+            for _ in range(15):
+                k,n=g.evaluate(cover)
+                if k==n and n>50: return True
+                g.wait_for_timeout(200)
+            return False
         pick('10552272'); z=g.evaluate("viewer.grd.options.maxNativeZoom")
         g.evaluate("z=>{const c=map.getCenter();map.setView(c,z-1,{animate:false})}",z)
         for i in range(12):
             g.evaluate(['map.panBy([300,0],{animate:false})','map.setZoom(map.getZoom()-1,{animate:false})','map.panBy([0,-250],{animate:false})','map.setZoom(map.getZoom()+1,{animate:false})'][i%4]+';void 0'); g.wait_for_timeout(120)
-        g.wait_for_timeout(300); g.wait_for_function(settle); x=g.evaluate(tiles); ck('no coarse tile left',len(x)>8 and all('preview=1' not in s and w for s,w in x),f'{len(x)} tiles')
+        g.wait_for_timeout(300); g.wait_for_function(settle); full(); x=g.evaluate(tiles); ck('no coarse tile left',full() and all('preview=1' not in s and w for s,w in x),f'{len(x)} tiles')
         # 每塊全解析度圖磚第一次都失敗，應自動重試而不是停在粗略版
         failed=set()
         def once(rt):
             u=rt.request.url
             if 'preview=1' in u or u in failed: rt.fallback()
             else: failed.add(u); rt.fulfill(status=502,body='')
-        g.route('**/image/GRD/**/*.png*',once); g.evaluate('map.panBy([0,900],{animate:false});void 0'); g.wait_for_timeout(300); g.wait_for_function(settle); g.wait_for_timeout(2000); x=g.evaluate(tiles); ck('failed tiles are retried',len(failed)>5 and all('preview=1' not in s and w for s,w in x),(len(failed),[(s[-50:],w) for s,w in x if 'preview=1' in s or not w])); g.unroute('**/image/GRD/**/*.png*',once)
+        g.route('**/image/GRD/**/*.png*',once); g.evaluate('map.panBy([0,900],{animate:false});void 0'); g.wait_for_timeout(300); g.wait_for_function(settle); g.wait_for_timeout(2000); x=g.evaluate(tiles); ck('failed tiles are retried',len(failed)>1 and full() and all('preview=1' not in s and w for s,w in x),(len(failed),[(s[-50:],w) for s,w in x if 'preview=1' in s or not w])); g.unroute('**/image/GRD/**/*.png*',once)
         g.evaluate('map.panBy([800,300],{animate:false});void 0'); g.wait_for_timeout(80); pick('4770346')
-        g.evaluate("()=>{map.setView(viewer.grd.options.bounds?L.latLngBounds(viewer.grd.options.bounds).getCenter():map.getCenter(),viewer.grd.options.minZoom,{animate:false})}"); g.wait_for_timeout(300); g.wait_for_function(settle); x=g.evaluate("()=>[...document.querySelectorAll('.leaflet-sar-pane img')].map(i=>i.src)"); ck('only new scene shown',len(x)>8 and all('_4770346_' in s for s in x),f'{len(x)} images'); x=g.evaluate(tiles); ck('new scene full resolution',all('preview=1' not in s for s,_ in x),len(x))
+        g.evaluate("()=>{map.setView(viewer.grd.options.bounds?L.latLngBounds(viewer.grd.options.bounds).getCenter():map.getCenter(),viewer.grd.options.minZoom,{animate:false})}"); g.wait_for_timeout(300); g.wait_for_function(settle); full(); x=g.evaluate("()=>[...document.querySelectorAll('.leaflet-sar-pane img')].map(i=>i.src)"); ck('only new scene shown',full() and all('_4770346_' in s for s in x),f'{len(x)} images, covered {g.evaluate(cover)}, others {[s[-90:] for s in x if "_4770346_" not in s][:2]}'); x=g.evaluate(tiles); ck('new scene full resolution',all('preview=1' not in s for s,_ in x),len(x))
     if part=='compare':
         import cv2,numpy as np
         px=lambda:cv2.imdecode(np.frombuffer(g.screenshot(clip=dict(x=330,y=80,width=700,height=780)),'uint8'),1).astype(int)

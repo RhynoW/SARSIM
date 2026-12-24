@@ -33,6 +33,9 @@ class Thumbs:
             with zipfile.ZipFile(pack) as z:
                 self._data = {name[:-4]: z.read(name) for name in z.namelist()}
 
+    def ready(self, scene_id):
+        return self._data.get(scene_id)
+
     def get(self, scene):
         data = self._data.get(scene["id"])
         if data is None and scene["assets"].get("graphic"):

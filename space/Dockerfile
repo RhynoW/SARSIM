@@ -11,4 +11,5 @@ ENV ICEYE_DATA_DIR=/home/user/app/data ICEYE_SYNC_INTERVAL=900 ICEYE_TILE_CACHE_
 WORKDIR /home/user/app/iceye_web
 EXPOSE 7860
 # 單一 worker：圖磚快取與要求合併都在同一程序內
-CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--worker-class", "gthread", "--workers", "1", "--threads", "24", "--timeout", "180", "app:create_app()"]
+# keep-alive：預設 2 秒會與前方代理重用連線衝突，造成零星 502
+CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--worker-class", "gthread", "--workers", "1", "--threads", "24", "--timeout", "180", "--keep-alive", "75", "app:create_app()"]

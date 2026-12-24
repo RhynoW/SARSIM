@@ -17,9 +17,15 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 async function api(url, options) {
-  const response = await fetch(url, options);
+  let response;
+  for (let tries = options?.method ? 0 : 2; ; tries -= 1) { // 只有讀取可安全重試
+    response = await fetch(url, options).catch((e) => { if (tries <= 0 || e.name === "AbortError") throw e; });
+    if (tries <= 0 || (response && ![429, 502, 503, 504].includes(response.status))) break;
+    await new Promise((done) => setTimeout(done, response?.status === 429 ? 15000 : 700));
+    if (options?.signal?.aborted) throw new DOMException("", "AbortError");
+  }
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || `伺服器回應 ${response.status}`);
+  if (!response.ok) throw new Error(body.error || (response.status === 429 ? "目前請求過多，請等約半分鐘再試" : `伺服器回應 ${response.status}`));
   return body;
 }
 const collapse = () => el("button", { type: "button", className: "collapse", textContent: "收折" });
@@ -56,10 +62,41 @@ async function search() {
   }
 }
 
+const thumbImage = (id) => { const x = el("img", { alt: "", width: 52, height: 52 }); x.dataset.scene = id; return x; };
+// 縮圖：捲到附近才載入，並合併成一個請求；公開主機對單一 IP 的請求數有限制
+const thumbs = new Map(), wanted = new Set();
+let thumbTimer;
+const showThumb = (img) => { img.src = thumbs.get(img.dataset.scene); };
+const thumbWatch = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    thumbWatch.unobserve(target);
+    if (thumbs.has(target.dataset.scene)) showThumb(target); else wanted.add(target);
+  }
+  clearTimeout(thumbTimer);
+  if (wanted.size) thumbTimer = setTimeout(loadThumbs, 150);
+}, { root: $("#list"), rootMargin: "600px 0px" });
+async function loadThumbs() {
+  const images = [...wanted].filter((x) => x.isConnected);
+  wanted.clear();
+  for (let i = 0; i < images.length; i += 60) {
+    const part = images.slice(i, i + 60);
+    let data;
+    try { data = await api("/api/thumbs?" + new URLSearchParams(part.map((x) => ["id", x.dataset.scene]))); }
+    catch { return; } // 縮圖只是輔助，失敗時留白
+    for (const img of part) {
+      const id = img.dataset.scene;
+      thumbs.set(id, data[id] ? "data:image/jpeg;base64," + data[id] : `/api/scenes/${encodeURIComponent(id)}/thumb.jpg`);
+      showThumb(img);
+    }
+  }
+}
+
 function renderList() {
+  thumbWatch.disconnect();
   const items = scenes.map((s) => {
     const b = el("button", { type: "button", onclick: () => select(s.id, true) },
-      el("img", { alt: "", loading: "lazy", width: 52, height: 52, src: `/api/scenes/${encodeURIComponent(s.id)}/thumb.jpg` }),
+      thumbImage(s.id),
       el("div", {}, placeName(s), el("span", { textContent: `${time(s)}｜${s.satellite}｜${s.mode}` })));
     b.dataset.id = s.id;
     b.setAttribute("aria-current", s.id === selected);
@@ -67,6 +104,7 @@ function renderList() {
   });
   if (!items.length) items.push(el("li", { className: "empty", textContent: "沒有符合的場景，請放寬條件。" }));
   $("#list").replaceChildren(...items);
+  document.querySelectorAll("#list img").forEach((x) => thumbWatch.observe(x));
 }
 
 function renderMap() {
@@ -184,9 +222,10 @@ const ProgressiveLayer = L.TileLayer.extend({
       const finish = (error) => {
         if (this._active.get(job.tile) !== image) return;
         this._active.delete(job.tile);
-        if (error && !job.retried) { // 暫時性失敗：稍候自動重試一次，不停留在粗略影像
-          job.retried = true;
-          this._retries.set(job.tile, setTimeout(() => { this._retries.delete(job.tile); this._queue.push(job); this._pump(); }, 2500));
+        const wait = [2500, 10000, 25000][job.tries || 0]; // 主機限流約需半分鐘解除
+        if (error && wait) { // 暫時性失敗：稍候自動重試，不停留在粗略影像
+          job.tries = (job.tries || 0) + 1;
+          this._retries.set(job.tile, setTimeout(() => { this._retries.delete(job.tile); this._queue.push(job); this._pump(); }, wait));
           this._pump();
           return;
         }
@@ -245,8 +284,8 @@ async function openViewer(s, link) {
 
   const show = (info, extra) => {
     const [w, so, e, n] = info.bounds;
-    return new ProgressiveLayer(`${base}${info.product}/{z}/{x}/{y}.png?v=${info.version}{style}`, {
-      pane: "sar", bounds: [[so, w], [n, e]], maxZoom: 22, maxNativeZoom: info.max_zoom, style: "", keepBuffer: 1, ...extra,
+    return new ProgressiveLayer(`${base}${info.product}/{z}/{x}/{y}.png?size=512&v=${info.version}{style}`, {
+      pane: "sar", tileSize: 512, zoomOffset: -1, minZoom: 1, bounds: [[so, w], [n, e]], maxZoom: 22, maxNativeZoom: info.max_zoom, style: "", keepBuffer: 1, ...extra,
     }).on("tileerror", () => { if (viewer === v) status.textContent = "部分影像讀取失敗，移動地圖可重試。"; }).addTo(map);
   };
   // GRD 檔頭較慢，與快視同時讀取
@@ -276,7 +315,7 @@ async function openViewer(s, link) {
   const describe = () => { if (viewer === v) status.textContent = `目前顯示 ${active().product}（像素約 ${active().pixel_size.toFixed(2)} 公尺）`
     + (active() === grd && v.grd?.refining() ? "，正在補上全解析度…" : ""); };
   mode.onchange = () => {
-    v.grd.options.minZoom = mode.value === "GRD" ? 0 : grdZoom;
+    v.grd.options.minZoom = mode.value === "GRD" ? 1 : grdZoom;
     v.qlk[mode.value === "GRD" ? "remove" : "addTo"](map);
     v.grd.remove();
     if (mode.value !== "QLK") v.grd.addTo(map);

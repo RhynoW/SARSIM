@@ -30,6 +30,7 @@ from catalog import fetch_json
 
 PRODUCTS = {"QLK": "qlk-cog", "GRD": "grd-cog"}
 TILE = 256
+TILE_SIZES = (256, 512)  # 512 的請求數約為四分之一，公開主機對單一 IP 有流量限制
 EARTH = 20037508.342789244
 EXPORT_BLOCK = 512
 BLOCK = 512  # 與 COG 內部分塊相同
@@ -455,11 +456,11 @@ def _calibration(scene, path):
     return float(factor), f"σ⁰ = {factor:.4e} × 振幅²"
 
 
-def tile_lonlat(z, x, y):
+def tile_lonlat(z, x, y, size=TILE):
     """圖磚各像素中心的經緯度。"""
-    n = 2**z * TILE
-    px = (x * TILE + np.arange(TILE) + 0.5) / n
-    py = (y * TILE + np.arange(TILE) + 0.5) / n
+    n = 2**z * size
+    px = (x * size + np.arange(size) + 0.5) / n
+    py = (y * size + np.arange(size) + 0.5) / n
     lon = px * 360 - 180
     lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * py))))
     return np.meshgrid(lon, lat)
@@ -578,14 +579,14 @@ class Viewer:
 
         return self._once((scene["id"], name), make)
 
-    def tile(self, scene, name, z, x, y, low, high, sock=None, calibrated=None, preview=False):
-        if not 0 <= z <= 24 or not 0 <= x < 2**z or not 0 <= y < 2**z:
+    def tile(self, scene, name, z, x, y, low, high, sock=None, calibrated=None, preview=False, size=TILE):
+        if size not in TILE_SIZES or not 0 <= z <= 24 or not 0 <= x < 2**z or not 0 <= y < 2**z:
             raise ImageError("圖磚編號超出範圍")
         product = self.product(scene, name)
         cal = product.calibration
         low, high = style(product, low, high, calibrated, cal)
 
-        key = (scene["id"], product.name, z, x, y, low, high, cal, preview)
+        key = (scene["id"], product.name, z, x, y, low, high, cal, preview, size)
         with self._lock:
             self.counts["requests"] += 1
 
@@ -604,7 +605,7 @@ class Viewer:
             with self._work:
                 if disconnected(sock):
                     raise Cancelled
-                row, col = product.locator.to_pixel(*tile_lonlat(z, x, y))
+                row, col = product.locator.to_pixel(*tile_lonlat(z, x, y, size))
                 dn, valid = product.sample(row, col, preview=preview)
                 return encode(render(product, dn, valid, low, high, cal))
 
