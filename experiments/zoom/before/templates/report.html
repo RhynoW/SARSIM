@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEYE Open Data 瀏覽器：階段測試報告</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;background:#f3f6f7;color:#18242c;font:16px/1.75 "Segoe UI","Microsoft JhengHei",sans-serif}
+main{max-width:820px;margin:0 auto;padding:32px 20px 64px;background:#fff}
+h1{font-size:27px;line-height:1.35;margin:0 0 4px}h2{font-size:20px;margin:36px 0 8px}
+a{color:#0b6478}.meta,.note{color:#5a6972;font-size:14px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border-bottom:1px solid #d5dde1;padding:7px 10px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{background:#eef3f5}li{margin:5px 0}code{font-size:14px}
+</style></head><body><main>
+<p><a href="/">← 回到瀏覽器</a></p>
+<h1>ICEYE Open Data 瀏覽器：階段測試報告</h1>
+<p class="meta">2026-12-24・階段成果，公開徵求同儕審查</p>
+<p>這個工具在地圖上直接瀏覽 ICEYE 公開 SAR 影像：只讀取畫面需要的部分，不必下載整個檔案，並可查詢像素值、匯出小範圍 GeoTIFF。目前的測試顯示數值與原始檔一致；港區影像與光學參考影像的中位偏差為 12.4 公尺，首次放大到全解析度約需 9–13 秒。<strong>絕對地面精度尚未驗證。</strong></p>
+<p lang="en" class="note">English summary: A browser-based viewer that streams ICEYE Open Data COGs without full downloads. Pixel values and exports match the source files. Over Callao port, 17 hand-picked features differ from one Sentinel-2 reference image by a median of 12.4 m (P95 17.1 m, max 21.1 m). This is a cross-image offset, not absolute geolocation accuracy. First zoom to full resolution takes a median of 9–13 s. Review comments are welcome in the Space’s Community tab.</p>
+
+<h2>1. 像素值與匯出</h2>
+<ul>
+<li>4 景各 3 點：原始值與振幅都和原始 TIFF 相符。其中 3 景可換算 σ⁰，與獨立計算一致。</li>
+<li>匯出的 GeoTIFF 抽查 1,107 個像素，位置與數值全部通過。</li>
+<li>換算方式：振幅 = DN × scale + offset，σ⁰ = 校正係數 × 振幅²。scale 與 offset 逐檔讀取。</li>
+<li>728 景中有 499 景可顯示 σ⁰。Scan 產品未校正；另有 188 景非 Scan 產品未註明振幅映射，因此只顯示 DN 與振幅。</li>
+</ul>
+
+<h2>2. 定位：秘魯卡亞俄港</h2>
+<p>在 ICEYE 場景 4770346（2025-05-26）與 Sentinel-2 影像（2025-04-14，像素 10 公尺）上分別判讀 24 個固定地物，排除 7 個被遮蔽或不明確者，採用 17 個。</p>
+<div class="wrap"><table><tr><th>比較方式（公尺）</th><th>中位數</th><th>P95</th><th>最大</th><th>平均東向</th><th>平均北向</th></tr>
+<tr><td>對照單張參考影像</td><td>12.4</td><td>17.1</td><td>21.1</td><td>+8.9</td><td>−4.4</td></tr>
+<tr><td>扣除參考影像偏差後（事後分析）</td><td>8.5</td><td>15.0</td><td>15.8</td><td>+4.4</td><td>−1.7</td></tr></table></div>
+<ul>
+<li>中位數 12.4 公尺的 95% 信賴區間為 10.0–15.1 公尺。</li>
+<li>參考影像本身與其他日期的 Sentinel-2 相差約 4–12 公尺，所以偏差不能全部歸因於 ICEYE。</li>
+<li>單點判讀不確定度約 10 公尺，與量到的偏差同量級。</li>
+<li>定位採用產品控制點與場景平均高度，沒有地形校正。在兩景測試影像中，高度每差 100 公尺，水平位置偏移約 190–270 公尺，山區誤差會明顯較大。</li>
+</ul>
+
+<h2>3. 載入速度</h2>
+<p>兩景各 15 輪，每輪從無快取開始，視窗 1400×900，在一台個人電腦上執行。沒有失敗或逾時。這些數字不代表本網站的速度。</p>
+<div class="wrap"><table><tr><th>動作（秒）</th><th>Stripmap 中位</th><th>P90</th><th>最大</th><th>Scan 中位</th><th>P90</th><th>最大</th></tr>
+<tr><td>開啟快視</td><td>1.9</td><td>2.1</td><td>2.3</td><td>2.3</td><td>2.4</td><td>2.4</td></tr>
+<tr><td>首次放大到 GRD</td><td>12.5</td><td>16.9</td><td>22.7</td><td>8.9</td><td>12.5</td><td>16.5</td></tr>
+<tr><td>平移一</td><td>2.5</td><td>3.7</td><td>4.7</td><td>4.7</td><td>6.4</td><td>7.3</td></tr>
+<tr><td>平移二</td><td>4.7</td><td>6.4</td><td>13.0</td><td>2.8</td><td>4.5</td><td>5.3</td></tr>
+<tr><td>連續快速平移</td><td>4.7</td><td>6.0</td><td>6.8</td><td>5.4</td><td>7.2</td><td>8.9</td></tr></table></div>
+<p>時間算到該圖層全部載完。首次放大需下載約 20–30 MB，第一塊影像約 3–4 秒出現。</p>
+
+<h2>4. 已知限制</h2>
+<ul>
+<li>地物由單一判讀者（AI 模型）選取與判讀，沒有重複判讀。判讀前已看過兩種影像的全景圖，因此不是盲測。</li>
+<li>自動逐塊比對只有約 10% 區塊合格，各日期結果互相矛盾，未採用。</li>
+<li>測試期間曾出現兩次約 31 秒的停頓，原因未確定；之後 150 次需連網的操作中沒有再出現。</li>
+<li>部分 Scan-wide 產品含有偏離數十公里的錯誤控制點。工具會自動剔除，並在畫面上註明。</li>
+<li>控制點座標代表像素中心或左上角，官方文件未說明；兩種解讀相差半個像素。</li>
+</ul>
+
+<h2>5. 希望審查的問題</h2>
+<ol>
+<li>是否有已知精度的地面控制點，可用來量測絕對定位誤差？</li>
+<li>產品未註明 <code>iceye:amplitude_mapping</code> 時，能否視為線性並計算 σ⁰？</li>
+<li>請獨立判讀部分地物，估計不同判讀者間的差異。</li>
+</ol>
+<p>請在 <a href="https://huggingface.co/spaces/RhynoWu/iceye-open-data-viewer/discussions">Community 討論區</a>留言。程式、判讀圖、讀數與原始量測紀錄都在 <a href="https://huggingface.co/spaces/RhynoWu/iceye-open-data-viewer/tree/main">Files 頁面</a>。</p>
+
+<h2>方法與資料來源</h2>
+<p class="note">程式與實驗由 Claude（Anthropic）執行，並由 Codex（OpenAI）做過一輪架構審查與數值測試；第 2、3 節的實驗尚未經獨立複核。SAR 影像：ICEYE Open Data，CC BY 4.0，經裁切、重採樣與對比調整。光學影像：Contains modified Copernicus Sentinel data 2025–2026。地名比對：Natural Earth。底圖：OpenStreetMap contributors。本專案與 ICEYE 無隸屬或背書關係。</p>
+</main></body></html>

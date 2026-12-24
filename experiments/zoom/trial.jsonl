@@ -1,0 +1,4 @@
+{"version": "new", "scene": "10552272", "run": 0, "utc": "23:24:41", "zoom": {"first": 1.22, "filled": 2.09, "refined": 5.18, "MB": 16.0}, "pan": {"first": 5.22, "filled": 0.04, "refined": 0.72, "MB": 2.2}, "errors": []}
+{"version": "new", "scene": "10574230", "run": 0, "utc": "23:24:53", "zoom": {"first": 1.17, "filled": 1.82, "refined": 5.27, "MB": 13.4}, "pan": {"first": 5.33, "filled": 0.37, "refined": 1.48, "MB": 4.6}, "errors": []}
+{"version": "old", "scene": "10552272", "run": 0, "utc": "23:25:04", "zoom": {"first": 3.79, "filled": 11.75, "refined": 11.75, "MB": 31.7}, "pan": {"first": 13.45, "filled": 2.05, "refined": 2.05, "MB": 6.0}, "errors": []}
+{"version": "old", "scene": "10574230", "run": 0, "utc": "23:25:24", "zoom": {"first": 2.73, "filled": 8.53, "refined": 8.53, "MB": 22.9}, "pan": {"first": 10.27, "filled": 3.89, "refined": 3.89, "MB": 9.3}, "errors": []}

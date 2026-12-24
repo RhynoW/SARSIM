@@ -1,0 +1,170 @@
+[
+ {
+  "run": 0,
+  "scene": "stripmap",
+  "first": [
+   5.11,
+   9.69
+  ],
+  "second": [
+   0.49,
+   0.61
+  ],
+  "after_restart": [
+   6.34,
+   6.47
+  ],
+  "rendered": [
+   58,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 0,
+  "scene": "scan",
+  "first": [
+   8.22,
+   14.89
+  ],
+  "second": [
+   0.49,
+   0.6
+  ],
+  "after_restart": [
+   5.41,
+   5.54
+  ],
+  "rendered": [
+   68,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 1,
+  "scene": "stripmap",
+  "first": [
+   8.55,
+   13.15
+  ],
+  "second": [
+   0.48,
+   0.62
+  ],
+  "after_restart": [
+   6.39,
+   6.52
+  ],
+  "rendered": [
+   58,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 1,
+  "scene": "scan",
+  "first": [
+   4.37,
+   10.22
+  ],
+  "second": [
+   0.48,
+   0.62
+  ],
+  "after_restart": [
+   5.37,
+   5.49
+  ],
+  "rendered": [
+   68,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 2,
+  "scene": "stripmap",
+  "first": [
+   7.7,
+   13.11
+  ],
+  "second": [
+   0.49,
+   0.61
+  ],
+  "after_restart": [
+   4.52,
+   4.62
+  ],
+  "rendered": [
+   58,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 2,
+  "scene": "scan",
+  "first": [
+   9.53,
+   15.58
+  ],
+  "second": [
+   0.49,
+   0.61
+  ],
+  "after_restart": [
+   5.33,
+   5.46
+  ],
+  "rendered": [
+   68,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 3,
+  "scene": "stripmap",
+  "first": [
+   5.42,
+   10.82
+  ],
+  "second": [
+   0.48,
+   0.6
+  ],
+  "after_restart": [
+   4.56,
+   4.7
+  ],
+  "rendered": [
+   58,
+   0,
+   0
+  ]
+ },
+ {
+  "run": 3,
+  "scene": "scan",
+  "first": [
+   6.79,
+   13.43
+  ],
+  "second": [
+   0.48,
+   0.6
+  ],
+  "after_restart": [
+   4.22,
+   4.34
+  ],
+  "rendered": [
+   68,
+   0,
+   0
+  ]
+ }
+]

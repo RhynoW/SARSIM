@@ -1,0 +1,4 @@
+__pycache__/
+.pytest_cache/
+tile_cache/
+synced_items.json

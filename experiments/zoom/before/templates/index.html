@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEYE Open Data 查詢</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>ICEYE Open Data 查詢</h1>
+  <span id="sync-status" role="status"></span>
+  <a class="report" href="/report">測試報告</a>
+  <button id="sync" type="button">同步線上目錄</button>
+</header>
+<main>
+  <form id="filters">
+    <label>關鍵字
+      <input type="search" name="q" placeholder="地名、國家、衛星或場景 ID">
+    </label>
+    <div class="pair">
+      <label>起始日（UTC）<input type="date" name="start"></label>
+      <label>結束日（UTC）<input type="date" name="end"></label>
+    </div>
+    <fieldset><legend>成像模式</legend><div id="modes" class="checks"></div></fieldset>
+    <fieldset><legend>須包含的產品</legend><div id="products" class="checks"></div></fieldset>
+    <label>資料分類<select name="category" id="categories"><option value="">全部</option></select></label>
+    <label>衛星<select name="satellite" id="satellites"><option value="">全部</option></select></label>
+    <label>排序<select name="sort"><option value="newest">最新優先</option><option value="oldest">最舊優先</option></select></label>
+    <label class="check"><input type="checkbox" id="in-view"> 只查目前地圖範圍</label>
+    <button type="reset">清除條件</button>
+  </form>
+  <section id="results" aria-label="查詢結果">
+    <div class="bar">
+      <strong id="count" role="status">載入中…</strong>
+      <span><a id="csv" href="/api/export.csv">匯出 CSV</a> <a id="geojson" href="/api/export.geojson">匯出 GeoJSON</a></span>
+    </div>
+    <ul id="list"></ul>
+  </section>
+  <section id="map-area">
+    <div id="map"></div>
+    <aside id="detail" hidden aria-label="場景詳細資料"></aside>
+  </section>
+</main>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

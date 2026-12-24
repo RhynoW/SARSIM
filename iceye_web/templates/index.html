@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICEYE Open Data 查詢</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/vendor/leaflet.css">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <nav id="rail" aria-label="工具列">
+    <button type="button" data-panel="filters" aria-controls="filters" title="查詢"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>查詢</span></button>
+    <button type="button" data-panel="results" aria-controls="results" title="結果"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>結果</span></button>
+    <button type="button" data-panel="layers" aria-controls="layers" title="圖層"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg><span>圖層</span></button>
+    <button type="button" data-panel="detail" aria-controls="detail" title="場景"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg><span>場景</span></button>
+    <hr>
+    <button type="button" id="sync" title="同步線上目錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/></svg><span>同步</span></button>
+    <a href="/report" title="測試報告"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>報告</span></a>
+  </nav>
+  <form id="filters" data-side>
+    <div class="head"><h1>ICEYE Open Data 查詢</h1><button type="button" class="collapse">收折</button></div>
+    <label>關鍵字
+      <input type="search" name="q" placeholder="地名、國家、衛星或場景 ID">
+    </label>
+    <div class="pair">
+      <label>起始日（UTC）<input type="date" name="start"></label>
+      <label>結束日（UTC）<input type="date" name="end"></label>
+    </div>
+    <fieldset><legend>成像模式</legend><div id="modes" class="checks"></div></fieldset>
+    <fieldset><legend>須包含的產品</legend><div id="products" class="checks"></div></fieldset>
+    <label>資料分類<select name="category" id="categories"><option value="">全部</option></select></label>
+    <label>衛星<select name="satellite" id="satellites"><option value="">全部</option></select></label>
+    <label>排序<select name="sort"><option value="newest">最新優先</option><option value="oldest">最舊優先</option></select></label>
+    <label class="check"><input type="checkbox" id="in-view"> 只查目前地圖範圍</label>
+    <button type="reset">清除條件</button>
+  </form>
+  <section id="results" data-side aria-label="查詢結果">
+    <div class="bar">
+      <strong id="count" role="status">載入中…</strong>
+      <span><a id="csv" href="/api/export.csv">匯出 CSV</a> <a id="geojson" href="/api/export.geojson">匯出 GeoJSON</a></span>
+      <button type="button" class="collapse">收折</button>
+    </div>
+    <ul id="list"></ul>
+  </section>
+  <section id="layers" data-side aria-label="底圖與光學影像" hidden>
+    <div class="head"><h2>底圖與光學影像</h2><button type="button" class="collapse">收折</button></div>
+    <div id="bases" role="radiogroup" aria-label="底圖"></div>
+    <div id="wayback-box" hidden>
+      <label>版本（發布日，換場景時自動選最接近者）<select id="wayback-date"></select></label>
+      <div class="row"><button type="button" id="older">較舊</button><button type="button" id="newer">較新</button><button type="button" id="nearest">最接近 SAR 日期</button></div>
+      <p id="captured" class="note" role="status"></p>
+    </div>
+    <form id="key-box" hidden>
+      <label>金鑰<input type="password" id="key" autocomplete="off"></label>
+      <button>套用</button>
+      <p class="note">金鑰只存在這個瀏覽器，並只傳給 Microsoft。清空後按「套用」可移除。</p>
+    </form>
+    <p id="base-status" class="note" role="status"></p>
+    <p class="note">開啟 SAR 影像後，可用地圖上方的工具列與光學影像比對。匯出檔只含 SAR 影像。</p>
+    <p class="note">底圖由瀏覽器直接向供應者讀取，供應者會看到你的 IP 位址與瀏覽位置。</p>
+  </section>
+  <section id="map-area">
+    <div id="compare" role="toolbar" aria-label="影像比對" hidden></div>
+    <div id="stage">
+      <div id="left-view"><div id="left-map"></div><span id="left-name" class="tag">光學</span><p id="left-status" class="tag" role="status"></p></div>
+      <div id="map"></div><span id="right-name" class="tag">SAR</span>
+      <p id="sync-status" role="status"></p>
+    </div>
+  </section>
+  <aside id="detail" data-side hidden aria-label="場景詳細資料"></aside>
+</main>
+<script src="/static/vendor/leaflet.js"></script>
+<script src="/static/app.js"></script>
+<script src="/static/layers.js"></script>
+</body>
+</html>
