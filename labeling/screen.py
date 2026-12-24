@@ -56,23 +56,31 @@ def landcover(w, s, e, n, width, height):
     return out
 
 
-def screen(f, ocean):
-    p = f["properties"]; g = shape(f["geometry"]); mode = p["成像模式"]; w, s, e, n = g.bounds
-    row = dict(scene=p["場景ID"], time=p["拍攝時間UTC"], mode=mode, category=p["S3資料分類"], lat=round(g.centroid.y, 4), lon=round(g.centroid.x, 4), place=p["最近參考聚落"], country=p["國家或地區（中心落點）"], sea_name=p["海域（中心落點）"])
-    if e - w > 180: return dict(row, error="跨越換日線"), []
+def surface(g, ocean):
+    """場景範圍 g 的海面。回傳 sea、inside（影像內）、離陸地距離（公里）、座標轉換、每格公里數、無資料與海洋來源。偵測器也使用這份遮罩。"""
+    w, s, e, n = g.bounds
     kx = KM * math.cos(math.radians(g.centroid.y)); W, S = (e - w) * kx, (n - s) * KM
     r = max(0.01, max(W, S) / 2500)  # 每格公里數
     pad = COAST + 2 * r; w, e, s, n = w - pad / kx, e + pad / kx, s - pad / KM, n + pad / KM
     cols, rows = round((e - w) * kx / r), round((n - s) * KM / r); T = grid(w, s, e, n, cols, rows)
-    try: cover = landcover(w, s, e, n, cols, rows)
-    except ValueError as error: return dict(row, error=str(error)), []
+    cover = landcover(w, s, e, n, cols, rows)
     near = [ocean.geometries[i] for i in ocean.query(box(w, s, e, n))]
     sea_seed = rasterize([(mapping(x), 1) for x in near], (rows, cols), transform=T, all_touched=False).astype(bool) if near else np.zeros((rows, cols), bool)
     wet = (cover == 80) | ((cover == 0) & sea_seed)  # 無資料處改用 Natural Earth
     # 與海洋重疊的水體才是海；港池、河口因相連而保留，內陸湖排除
     lab, _ = ndimage.label(wet); keep = np.unique(lab[sea_seed & wet]); sea = np.isin(lab, keep[keep > 0])
     inside = rasterize([(mapping(g), 1)], (rows, cols), transform=T).astype(bool)
-    far = ndimage.distance_transform_edt(sea) * r >= COAST if sea.any() and not sea.all() else sea
+    dist = np.full(sea.shape, np.inf) if sea.all() else ndimage.distance_transform_edt(sea) * r
+    return sea, inside, dist, T, r, (cover == 0, sea_seed)
+
+
+def screen(f, ocean):
+    p = f["properties"]; g = shape(f["geometry"]); mode = p["成像模式"]; w, s, e, n = g.bounds
+    row = dict(scene=p["場景ID"], time=p["拍攝時間UTC"], mode=mode, category=p["S3資料分類"], lat=round(g.centroid.y, 4), lon=round(g.centroid.x, 4), place=p["最近參考聚落"], country=p["國家或地區（中心落點）"], sea_name=p["海域（中心落點）"])
+    if e - w > 180: return dict(row, error="跨越換日線"), []
+    try: sea, inside, dist, T, r, (blank, sea_seed) = surface(g, ocean)
+    except ValueError as error: return dict(row, error=str(error)), []
+    rows, cols = sea.shape; far = dist >= COAST
     area = r * r; size = CELL[mode]; step = max(1, round(size / r)); cells = []
     y0, x0 = ((rows % step) // 2, (cols % step) // 2)
     for i, y in enumerate(range(y0, rows - step + 1, step)):
@@ -81,7 +89,7 @@ def screen(f, ocean):
             if inside[q].mean() < .5 or not (sea & inside)[q].any(): continue
             a, b = T * (x, y + step), T * (x + step, y)
             cells.append(dict(id=f"r{i}c{j}", bounds=[round(v, 6) for v in (*a, *b)], zone="外海" if far[q][inside[q]].all() else "近岸", sea=round(float(sea[q][inside[q]].mean()), 3)))
-    row.update(area_km2=round(float(inside.sum()) * area, 1), no_wc=round(float((cover == 0)[inside].mean()), 3), sea_km2=round(float((sea & inside).sum()) * area, 1), sea_share=round(float((sea & inside).sum() / max(1, inside.sum())), 3), offshore_km2=round(float((far & inside).sum()) * area, 1),
+    row.update(area_km2=round(float(inside.sum()) * area, 1), no_wc=round(float(blank[inside].mean()), 3), sea_km2=round(float((sea & inside).sum()) * area, 1), sea_share=round(float((sea & inside).sum() / max(1, inside.sum())), 3), offshore_km2=round(float((far & inside).sum()) * area, 1),
                offshore_cells=sum(c["zone"] == "外海" for c in cells), coastal_cells=sum(c["zone"] == "近岸" for c in cells), ne_sea_share=round(float((sea_seed & inside).sum() / max(1, inside.sum())), 3), ice_risk=abs(g.centroid.y) > 60)
     return row, cells
 

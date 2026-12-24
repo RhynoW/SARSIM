@@ -6,3 +6,4 @@ labeling/ne/
 labeling/labels/**/*.bak
 labeling/labels/**/*.tmp
 labeling/dist/
+detection/cache/

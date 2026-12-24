@@ -1,0 +1,194 @@
+[
+ {
+  "scene": "ICEYE_SWD4D2_20250101T011453Z_4435006_X13_SM",
+  "group": "G115",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "埃爾穆波利",
+  "offshore_km2": "1632.8"
+ },
+ {
+  "scene": "ICEYE_WST0V2_20251107T205538Z_6950196_X47_SLP1L",
+  "group": "G324",
+  "mode": "spotlight",
+  "category": "spot-precise",
+  "place": "莆田市",
+  "offshore_km2": "8.3"
+ },
+ {
+  "scene": "ICEYE_9Q8ZHU_20251111T135712Z_7025759_X49_SLED",
+  "group": "G250",
+  "mode": "spotlight",
+  "category": "dwell",
+  "place": "舊金山",
+  "offshore_km2": "12.8"
+ },
+ {
+  "scene": "ICEYE_ETH0SK_20260223T021332Z_8955624_X53_SM",
+  "group": "G220",
+  "mode": "stripmap",
+  "category": "stacks",
+  "place": "聖克魯斯省",
+  "offshore_km2": "1305.9"
+ },
+ {
+  "scene": "ICEYE_SR4R1X_20260818T102226Z_10335520_X49_SM",
+  "group": "G069",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "薩萊諾",
+  "offshore_km2": "1323.7"
+ },
+ {
+  "scene": "ICEYE_SW6P47_20260817T204811Z_10331977_X31_SLEA",
+  "group": "G114",
+  "mode": "spotlight",
+  "category": "spot-extended-area",
+  "place": "伊拉克利翁",
+  "offshore_km2": "147.6"
+ },
+ {
+  "scene": "ICEYE_QZUTFE_20260817T135316Z_10330065_X42_SM",
+  "group": "G126",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "索龍",
+  "offshore_km2": "2376.7"
+ },
+ {
+  "scene": "ICEYE_X3HNMN_20250304T003944Z_4514224_X42_SM",
+  "group": "G386",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "帕利基尔",
+  "offshore_km2": "3060.5"
+ },
+ {
+  "scene": "ICEYE_WECNW2_20260817T173159Z_10330649_X55_SLED",
+  "group": "G118",
+  "mode": "spotlight",
+  "category": "dwell",
+  "place": "香港",
+  "offshore_km2": "4.0"
+ },
+ {
+  "scene": "ICEYE_B39UN2_20260805T102003Z_10252548_X50_SLEA",
+  "group": "G164",
+  "mode": "spotlight",
+  "category": "spot-extended-area",
+  "place": "乌纳拉斯卡",
+  "offshore_km2": "64.0"
+ },
+ {
+  "scene": "ICEYE_DQ664T_20251110T151212Z_7008738_X46_SLF1L",
+  "group": "G273",
+  "mode": "spotlight",
+  "category": "spot-fine",
+  "place": "小鷹鎮",
+  "offshore_km2": "15.8"
+ },
+ {
+  "scene": "ICEYE_QQWD8C_20260227T180041Z_9016664_X56_SM",
+  "group": "G157",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "日惹市",
+  "offshore_km2": "805.6"
+ },
+ {
+  "scene": "ICEYE_SPEPX2_20260904T104548Z_10444542_X61_SLEA",
+  "group": "G059",
+  "mode": "spotlight",
+  "category": "spot-extended-area",
+  "place": "尼姆",
+  "offshore_km2": "11.3"
+ },
+ {
+  "scene": "ICEYE_9Q5CSY_20260827T084640Z_10397575_X53_SM",
+  "group": "G085",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "洛杉磯",
+  "offshore_km2": "46.4"
+ },
+ {
+  "scene": "ICEYE_KZT57R_20251111T221214Z_7037808_X52_SLED",
+  "group": "G242",
+  "mode": "spotlight",
+  "category": "dwell",
+  "place": "拉穆鎮",
+  "offshore_km2": "8.7"
+ },
+ {
+  "scene": "ICEYE_E9WNPV_20251108T215251Z_6972664_X2_SLED",
+  "group": "G303",
+  "mode": "spotlight",
+  "category": "dwell",
+  "place": "柯那克里",
+  "offshore_km2": "16.3"
+ },
+ {
+  "scene": "ICEYE_9Q4JP2_20260314T104154Z_9239184_X38_SLEDP",
+  "group": "G215",
+  "mode": "spotlight",
+  "category": "dwell-precise",
+  "place": "聖瑪麗亞",
+  "offshore_km2": "4.6"
+ },
+ {
+  "scene": "ICEYE_SXK972_20260904T205830Z_10447458_X46_SLEDP",
+  "group": "G047",
+  "mode": "spotlight",
+  "category": "dwell-precise",
+  "place": "伊斯坦堡",
+  "offshore_km2": "11.6"
+ },
+ {
+  "scene": "ICEYE_THSEQ3_20251109T094514Z_6981518_X52_SLH",
+  "group": "G293",
+  "mode": "spotlight",
+  "category": "spot",
+  "place": "杜哈",
+  "offshore_km2": "14.4"
+ },
+ {
+  "scene": "ICEYE_TKMZRE_20251108T204251Z_6969756_X55_SLP2L",
+  "group": "G306",
+  "mode": "spotlight",
+  "category": "spot-precise",
+  "place": "土爾巴特",
+  "offshore_km2": "9.9"
+ },
+ {
+  "scene": "ICEYE_W22PB8_20260204T041724Z_8730847_X44_SLF2L",
+  "group": "G078",
+  "mode": "spotlight",
+  "category": "spot-fine",
+  "place": "巴生市",
+  "offshore_km2": "25.2"
+ },
+ {
+  "scene": "ICEYE_SFN9UN_20251104T200059Z_6901127_X44_SLEDF",
+  "group": "G342",
+  "mode": "spotlight",
+  "category": "dwell-fine",
+  "place": "吉布地市",
+  "offshore_km2": "8.2"
+ },
+ {
+  "scene": "ICEYE_WSJRQF_20251109T051055Z_6979493_X47_SLP3L",
+  "group": "G299",
+  "mode": "spotlight",
+  "category": "spot-precise",
+  "place": "朴子市",
+  "offshore_km2": "6.9"
+ },
+ {
+  "scene": "ICEYE_WF5X8H_20250304T021445Z_4514518_X42_SM",
+  "group": "G384",
+  "mode": "stripmap",
+  "category": "stripmap",
+  "place": "獨魯萬",
+  "offshore_km2": "2958.0"
+ }
+]
