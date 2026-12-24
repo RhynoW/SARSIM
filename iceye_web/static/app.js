@@ -255,7 +255,7 @@ function closeViewer() {
   if (!viewer) return;
   viewer.stopDrawing();
   viewer.compare?.close();
-  for (const x of [viewer.qlk, viewer.grd, viewer.box, viewer.marker]) if (x) x.remove();
+  for (const x of [viewer.qlk, viewer.grd, viewer.box, viewer.marker, viewer.seaMark]) if (x) x.remove();
   viewer = null;
   $("#compare").hidden = true;
   map.fire("viewchange");
@@ -355,18 +355,25 @@ async function openViewer(s, link) {
     x.exact.onchange = () => setRange(low.exact.value === "" ? NaN : +low.exact.value, high.exact.value === "" ? NaN : +high.exact.value);
   }
 
-  const reading = el("p", { className: "note", textContent: "點選影像可查詢像素值。" });
+  const reading = el("p", { className: "note lines", textContent: "點選影像可查詢像素值。" });
   reading.setAttribute("role", "status");
   // 面板收折時，把讀數顯示在地圖下方
   const read = (text) => { reading.textContent = text; $("#sync-status").textContent = $("#detail").hidden ? text : ""; };
   const exports = el("div", { className: "assets" });
   let drawing = false, pointNo = 0;
 
+  const seaText = (r) => {
+    if (r.sea_error) return "\n海面位置：修正參數暫時無法讀取，請再點一次。";
+    if (!r.sea) return "";
+    return r.sea.shift_m < 10 ? `\n若為海面目標：位置修正不到 10 公尺。`
+      : `\n若為海面目標，實際約在 ${r.sea.lat.toFixed(6)}, ${r.sea.lon.toFixed(6)}（相距 ${r.sea.shift_m.toFixed(0)} 公尺）。\n白點是地圖上的正確位置；影像本身沒有移動，所以白點可能落在影像的陸地上。`;
+  };
   v.query = async (latlng) => {
     if (drawing) return;
     const p = latlng.wrap(), info = active(), no = ++pointNo;
     v.marker ??= L.circleMarker(p, { radius: 6, color: PICK, weight: 2, fill: false, interactive: false });
     v.marker.setLatLng(latlng).addTo(map);
+    v.seaMark?.remove();
     read("讀取像素中…");
     try {
       const r = await api(`${base}${info.product}/point?lon=${p.lng}&lat=${p.lat}`);
@@ -374,7 +381,12 @@ async function openViewer(s, link) {
       read(!r.inside ? "此處不在影像內。"
         : `${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}｜${info.product} 第 ${r.row} 列、第 ${r.col} 行｜DN ${r.dn}`
           + (r.amplitude === null ? "" : `｜振幅 ${r.amplitude.toPrecision(5)}`)
-          + (r.sigma0_db === null ? "" : `｜σ⁰ ${r.sigma0_db.toFixed(2)} dB`) + (r.at_limit ? "（達編碼上限，實際值可能更高）" : ""));
+          + (r.sigma0_db === null ? "" : `｜σ⁰ ${r.sigma0_db.toFixed(2)} dB`) + (r.at_limit ? "（達編碼上限，實際值可能更高）" : "") + seaText(r));
+      if (r.sea?.shift_m >= 10) {
+        const lng = r.sea.lon + 360 * Math.round((latlng.lng - r.sea.lon) / 360), at = [r.sea.lat, lng]; // 與點選處落在同一圈地圖
+        v.seaMark = L.layerGroup([L.polyline([latlng, at], { color: PICK, weight: 2, dashArray: "4 5", interactive: false }),
+          L.circleMarker(at, { radius: 6, color: PICK, weight: 2, fillColor: "#fff", fillOpacity: 1, interactive: false })]).addTo(map);
+      }
     } catch (error) { if (viewer === v && no === pointNo) read("查詢失敗：" + error.message); }
   };
 
@@ -460,7 +472,7 @@ async function openViewer(s, link) {
     reading, draw, exports,
     ...(grd.calibration_pending ? [el("button", { type: "button", textContent: "重新讀取校正資料", onclick: () => openViewer(s) })] : []),
     el("details", {}, el("summary", { textContent: "詳細資訊" }), el("div", { className: "id", textContent: s.id }),
-      note(`定位使用場景平均高度 ${grd.reference_height.toFixed(0)} 公尺，未做地形校正；地面高度每差 100 公尺，位置可能偏移 100 公尺以上。`),
+      note(`定位使用場景平均高度 ${grd.reference_height.toFixed(0)} 公尺，未做地形校正；地面高度每差 100 公尺，位置可能偏移 100 公尺以上。點選影像時會另列海面目標的修正位置；影像、匯出檔與陸地目標不修正。`),
       note("GRD 校正：" + grd.calibration_note + (grd.calibrated ? "。未扣除雜訊，絕對輻射精度未經本工具驗證。" : "")),
       ...(grd.rejected_gcps ? [note(`已排除 ${grd.rejected_gcps} 個異常的產品控制點。`)] : [])));
 }

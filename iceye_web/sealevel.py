@@ -1,0 +1,75 @@
+"""海面目標的位置修正。
+
+影像以整景平均高度定位；海面較低（或較高）時，顯示位置會沿距離方向偏移 高度差 / tan(入射角)。
+sealevel.npz 由 build_sealevel.py 產生：0.5 度 EGM96 大地水準面高，以及已知沒有海面的場景。
+
+獨立於 imagery.py：該檔內容決定圖磚版本，改動會使快取與標註工作清單失效。"""
+import math
+import os
+import threading
+from collections import OrderedDict
+
+import numpy as np
+
+from imagery import product_properties
+
+_DATA = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sealevel.npz"))
+_GRID = _DATA["geoid_cm"].astype("float32") / 100  # 列：北緯 90 → 南緯 90；行：西經 180 → 東經 180
+INLAND = frozenset(_DATA["inland"].tolist())
+
+
+def geoid(lon, lat):
+    """當地平均海面的橢球高（公尺）。內插誤差通常小於 1 公尺，海溝附近可達數公尺。"""
+    y, x = (90 - lat) * 2, ((lon + 180) % 360) * 2
+    i, j = min(int(y), _GRID.shape[0] - 2), min(int(x), _GRID.shape[1] - 2)
+    a, b = y - i, x - j
+    g = _GRID[i:i + 2, j:j + 2]
+    return float((g[0, 0] * (1 - b) + g[0, 1] * b) * (1 - a) + (g[1, 0] * (1 - b) + g[1, 1] * b) * a)
+
+
+def ground_shift(height, near, far, fraction):
+    """高於海面 height 公尺定位時，海面目標應往雷達方向移動的地面距離（公尺）。fraction 為列的相對位置，0 是近距離。"""
+    angle = near + (far - near) * np.clip(fraction, 0, 1)
+    return height / np.tan(np.radians(angle))
+
+
+class SeaLevel:
+    """查詢海面修正後的經緯度；每景的入射角只讀一次。"""
+
+    def __init__(self, keep=500):
+        self._angles, self._lock, self._keep = OrderedDict(), threading.Lock(), keep
+
+    def angles(self, scene, product):
+        with self._lock:
+            if scene["id"] in self._angles:
+                self._angles.move_to_end(scene["id"])
+                return self._angles[scene["id"]]
+        if "grd-json" not in scene["assets"]:
+            found = None
+        else:
+            path = product.path if product.name == "GRD" else scene["assets"].get("grd-cog", "")
+            p = product_properties(scene, path)  # 讀取失敗會拋出例外，不記住，下次再試
+            near, far = p.get("iceye:incidence_angle_near"), p.get("iceye:incidence_angle_far")
+            usable = p.get("iceye:orientation") == "shadows-down" and near and far and 5 < near <= far < 80
+            found = (float(near), float(far)) if usable else None
+        with self._lock:
+            self._angles[scene["id"]] = found
+            while len(self._angles) > self._keep:
+                self._angles.popitem(last=False)
+        return found
+
+    def at(self, scene, product, lon, lat):
+        """把影像上顯示的位置換成海面目標的位置。內陸場景或缺少參數時回傳 None。"""
+        if scene["id"] in INLAND:
+            return None
+        angles = self.angles(scene, product)
+        if not angles:
+            return None
+        locator = product.locator
+        row, col = (float(v) for v in locator.to_pixel(lon, lat))
+        height = locator.gcp_height - geoid(lon, lat)
+        distance = float(ground_shift(height, *angles, row / product.shape[0]))
+        a, b = locator.to_lonlat(np.array([row, row + 1]), np.array([col, col]))
+        step = math.hypot((a[1] - a[0]) * 111320 * math.cos(math.radians(lat)), (b[1] - b[0]) * 110574)  # 一列的地面距離
+        x, y = (float(v) for v in locator.to_lonlat(row - distance / step, col))
+        return {"lon": (x + 180) % 360 - 180, "lat": y, "shift_m": round(abs(distance), 1), "height_m": round(height, 1)}

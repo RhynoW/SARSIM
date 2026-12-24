@@ -1,4 +1,4 @@
-"""瀏覽器測試：python check_ui.py <panels|optical|fallback|mobile|race|compare|dual|design|share> [網址] [截圖資料夾]。會連到真實影像服務。"""
+"""瀏覽器測試：python check_ui.py <panels|optical|fallback|mobile|race|compare|dual|design|share|sea> [網址] [截圖資料夾]。會連到真實影像服務。"""
 import sys,json,time
 from playwright.sync_api import sync_playwright
 B=sys.argv[2] if len(sys.argv)>2 else 'http://127.0.0.1:8000'; part=sys.argv[1]
@@ -34,6 +34,19 @@ with sync_playwright() as p:
         g.wait_for_timeout(300); g.mouse.click(*g.evaluate("()=>{const r=$('#map').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]}")); g.wait_for_function("()=>/DN \\d/.test($('#sync-status').textContent)"); ck('reading toast',True,g.inner_text('#sync-status'))
         g.click('#rail [data-panel=detail]'); g.click('text=返回場景資料'); g.wait_for_selector('#detail .close'); g.click('#detail .close'); ck('closed disables',g.is_disabled('#rail [data-panel=detail]'))
         g.click('#sync'); g.wait_for_function("()=>/新|同步過|失敗/.test($('#sync-status').textContent)"); ck('sync',True,g.inner_text('#sync-status'))
+    if part=='sea':
+        def openscene(k,lat,lon,z):
+            g.evaluate('localStorage.clear()'); g.goto('about:blank'); g.goto(B+'/'); g.wait_for_selector('#list button',state='attached'); g.fill('[name=q]',k); g.wait_for_function("()=>document.querySelector('#count').textContent.startsWith('1 ')"); g.click('#list button'); g.wait_for_selector('#detail button.primary'); g.click('#detail button.primary'); g.wait_for_selector('#detail select')
+            for i in('filters','results'): g.click(f'#rail [data-panel={i}]')
+            g.evaluate(f"map.setView([{lat},{lon}],{z},{{animate:false}});void 0")
+        def click():
+            g.mouse.click(*g.evaluate("()=>{const r=$('#map').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]}")); g.wait_for_function("()=>/DN \\d|不在影像|失敗/.test($('#detail').textContent)"); g.wait_for_timeout(300); return g.inner_text('#detail .lines')
+        openscene('10397575',33.885,-118.425,13); t=click(); g.wait_for_timeout(4000); shot(g,'sea_la.png'); ck('high scene is corrected','實際約在' in t,t.replace('\n',' / '))
+        d=g.evaluate("()=>{const a=viewer.marker.getLatLng(),b=viewer.seaMark.getLayers()[1].getLatLng();return map.distance(a,b)}"); ck('marker distance',700<d<1000,round(d))
+        g.evaluate("map.panBy([60,0],{animate:false});void 0"); click(); ck('only one sea marker',g.evaluate("()=>{let n=0;map.eachLayer(l=>{if(l instanceof L.CircleMarker&&l.options.fillColor==='#fff'&&l.options.radius===6&&!(l instanceof L.Circle))n++});return n}")==1)
+        g.click('text=返回場景資料'); g.wait_for_selector('#detail .close'); ck('sea marker removed on close',not g.evaluate("()=>{let n=0;map.eachLayer(l=>{if(l.options.dashArray==='4 5')n++});return n}"))
+        openscene('4770346',-12.055,-77.155,15); t=click(); ck('small shift reported','相距 1' in t or '不到 10' in t,t.split('\n')[-1])
+        openscene('6535129',-23.55,-46.63,13); g.evaluate("map.setView(viewer.grd?viewer.grd.options.bounds?L.latLngBounds(viewer.grd.options.bounds).getCenter():map.getCenter():map.getCenter(),14,{animate:false});void 0"); t=click(); ck('inland shows no sea position','海面' not in t and 'DN' in t,t)
     if part=='optical':
         g.fill('[name=q]','4770346'); g.wait_for_function("()=>document.querySelector('#count').textContent.startsWith('1 ')"); g.click('#list button'); g.wait_for_selector('#detail button.primary')
         g.click('#rail [data-panel=filters]'); g.click('#rail [data-panel=results]'); g.click('#rail [data-panel=layers]')

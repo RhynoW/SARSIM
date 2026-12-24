@@ -6,7 +6,7 @@ import argparse, json, math, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
-import cv2, numpy as np, pyproj, rasterio
+import cv2, numpy as np, rasterio
 from rasterio.windows import Window
 from scipy import ndimage
 from shapely.geometry import shape
@@ -15,16 +15,9 @@ sys.path[:0] = [str(H.parent / "iceye_web"), str(H.parent / "labeling")]
 import screen  # noqa: E402
 from catalog import load_local  # noqa: E402
 from imagery import GDAL_OPTIONS, Viewer  # noqa: E402
+from sealevel import geoid, ground_shift  # noqa: E402
 
 VERSION = "cfar-4"
-
-
-def geoid(lon, lat):
-    """大地水準面高（EGM96，公尺），即當地海面的橢球高。第一次使用時下載網格。"""
-    pyproj.network.set_network_enabled(True)
-    f = lambda x, y: -pyproj.Transformer.from_crs("EPSG:4979", "EPSG:4326+5773", always_xy=True).transform(x, y, 0)[2]
-    if not abs(f(0, 0) - 17.2) < 1: raise RuntimeError("無法取得大地水準面網格，海面位置會有數十至數百公尺的誤差")
-    return f(lon, lat)
 
 
 @dataclass(frozen=True)
@@ -123,7 +116,7 @@ class Scene:
 
     def lift(self, row):
         """海面目標應減去的全解析度列數。第一列為近距離。"""
-        a, b = (self.meta[f"iceye:incidence_angle_{k}"] for k in ("near", "far")); return self.height / np.tan(np.radians(a + (b - a) * np.clip(np.asarray(row, float) / self.product.shape[0], 0, 1))) / self.row_m
+        return ground_shift(self.height, *(self.meta[f"iceye:incidence_angle_{k}"] for k in ("near", "far")), np.asarray(row, float) / self.product.shape[0]) / self.row_m
 
     def sea_lonlat(self, y, x):  # 此層像素 → 海面上的實際經緯度
         r, c = self.full(y, x); return self.product.locator.to_lonlat(r - self.lift(r), c)

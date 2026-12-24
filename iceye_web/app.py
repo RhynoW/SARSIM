@@ -13,6 +13,7 @@ from werkzeug.exceptions import HTTPException
 
 from catalog import EXPORTED, Catalog, public
 from imagery import VERSION, Busy, Cancelled, ImageError, Viewer
+from sealevel import SeaLevel
 from thumbs import Thumbs
 from tilecache import TileCache
 
@@ -49,6 +50,7 @@ def create_app(catalog=None, viewer=None):
         viewer = Viewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
 
     thumbs = Thumbs()
+    sea = SeaLevel()
 
     def search():
         a = request.args
@@ -181,7 +183,14 @@ def create_app(catalog=None, viewer=None):
         lon, lat = float(request.args.get("lon", "nan")), float(request.args.get("lat", "nan"))
         if not (-180 <= lon <= 180 and -90 <= lat <= 90):
             raise ValueError("lon、lat 必須是有效經緯度")
-        return jsonify(viewer.point(scene_or_404(scene_id), product, lon, lat))
+        scene = scene_or_404(scene_id)
+        found = viewer.point(scene, product, lon, lat)
+        if found["inside"]:
+            try:
+                found["sea"] = sea.at(scene, viewer.product(scene, product), lon, lat)
+            except (OSError, KeyError, ValueError, TypeError):  # 修正參數讀不到時，像素值仍照常回傳
+                found.update(sea=None, sea_error=True)
+        return jsonify(found)
 
     @app.get("/api/scenes/<scene_id>/image/<product>/export.<kind>")
     def image_export(scene_id, product, kind):

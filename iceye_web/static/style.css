@@ -70,7 +70,7 @@ dt { color:var(--muted); } dd { margin:0; overflow-wrap:anywhere; }
 #detail input[type=range] { display:block; } output { font-weight:400; color:var(--muted); }
 details { margin:10px 0; } summary { cursor:pointer; }
 .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; }
-.note { margin:8px 0; color:var(--muted); font-size:13px; }
+.note { margin:8px 0; color:var(--muted); font-size:13px; } .lines { white-space:pre-line; }
 .drawing { cursor:crosshair; touch-action:none; }
 button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
 .swipe { position:absolute; z-index:900; top:0; bottom:0; width:44px; margin-left:-22px; cursor:ew-resize; touch-action:none; display:flex; align-items:center; justify-content:center; }
