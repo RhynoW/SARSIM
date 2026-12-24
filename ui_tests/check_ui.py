@@ -109,7 +109,7 @@ with sync_playwright() as p:
         for k in('filters','results'): g.evaluate("k=>{document.getElementById(k).hidden=true}",k)
         g.click('#detail button.primary'); g.wait_for_selector('#detail select'); swipe=g.get_by_role('button',name='卷簾'); swipe.click(); ck('hint on street map','目前底圖是街道圖' in g.inner_text('#compare')); g.click('#compare button >> nth=0')
         g.click('#rail [data-panel=layers]'); g.check('[name=base][value=esri]'); g.wait_for_function("()=>baseId==='esri'"); ck('hint cleared','目前底圖是街道圖' not in g.inner_text('#compare'))
-        g.evaluate("map.setView([-12.0525,-77.1480],15,{animate:false});void 0"); ready="()=>!base.isLoading()&&!viewer.qlk.isLoading()&&!viewer.grd.isLoading()&&!viewer.grd.refining()"
+        g.evaluate("map.setView([-12.0525,-77.1480],15,{animate:false});void 0"); ready="()=>!base.isLoading()&&!viewer.qlk.isLoading()&&!viewer.grd.isLoading()&&!viewer.grd.refining()&&!viewer.qlk.refining()"
         g.wait_for_timeout(300); g.wait_for_function(ready); g.evaluate("viewer.grd&&picked.remove();void 0"); g.wait_for_timeout(400); sar=px()
         op=lambda v:g.evaluate("v=>{const o=$('#compare input[type=range]');o.value=v;o.oninput()}",v)
         op(0); g.wait_for_timeout(200); opt=px(); op(1); g.wait_for_timeout(200)
