@@ -12,7 +12,7 @@ from flask import Flask, Response, abort, jsonify, render_template, request
 from rasterio.errors import RasterioError
 from werkzeug.exceptions import HTTPException
 
-from catalog import EXPORTED, Catalog, public
+from catalog import EXPORTED, Catalog, find_data_dir, public
 from imagery import VERSION, Busy, Cancelled, ImageError, Viewer
 from sealevel import SeaLevel
 from thumbs import Thumbs
@@ -29,7 +29,7 @@ CSP = "; ".join([
     " https://dev.virtualearth.net https://atlas.microsoft.com",
     "frame-ancestors 'self' https://huggingface.co",
 ])
-DATA_DIR = os.environ.get("ICEYE_DATA_DIR", os.path.join(HERE, "..", "..", "data"))
+DATA_DIR = find_data_dir()
 
 
 def simulator():

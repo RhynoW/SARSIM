@@ -6,9 +6,9 @@ import csv, json, random, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H.parent / "iceye_web"))
-from catalog import load_local  # noqa: E402
+from catalog import find_data_dir, load_local  # noqa: E402
 from imagery import Viewer  # noqa: E402
-DATA = str(H.parents[1] / "data")
+DATA = find_data_dir()
 CAP = 20
 PILOT = [  # 場景編號、顯示名稱、選入原因
     ("6934719", "巴拿馬 巴爾博亞外海", "大船錨地"), ("4770346", "秘魯 卡亞俄外海", "中小型船、晃動散焦"), ("10399690", "新加坡周邊", "條帶模式、船多"),

@@ -15,7 +15,9 @@ from rasterio.windows import from_bounds as window
 from shapely import STRtree, box
 from shapely.geometry import mapping, shape
 warnings.filterwarnings("ignore", category=rasterio.errors.NotGeoreferencedWarning)
-H = Path(__file__).resolve().parent; DATA = H.parents[1] / "data"
+H = Path(__file__).resolve().parent; sys.path.insert(0, str(H.parent / "iceye_web"))
+from catalog import find_data_dir  # noqa: E402
+DATA = Path(find_data_dir())
 WC = "/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{}{:02d}{}{:03d}_Map.tif"
 ENV = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_TIMEOUT="30", GDAL_HTTP_MAX_RETRY="4", GDAL_HTTP_RETRY_DELAY="1")
 CELL = {"spotlight": 1.0, "stripmap": 3.0, "scan": 6.0}  # 標註格邊長（公里）：約為一個螢幕能看清楚 50 m 船的範圍

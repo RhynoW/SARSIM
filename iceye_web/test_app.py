@@ -165,3 +165,17 @@ def test_only_iceye_bucket_is_fetched_without_redirects():
         catalog._open(f"http://127.0.0.1:{server.server_port}/", timeout=5)
     assert error.value.code == 302
     server.shutdown()
+
+
+def test_catalog_folder_order(monkeypatch, tmp_path):
+    """環境變數 > 儲存庫旁有目錄檔的 data > 儲存庫內附的 data。"""
+    import catalog
+    monkeypatch.delenv("ICEYE_DATA_DIR", raising=False)
+    monkeypatch.setattr(catalog, "__file__", str(tmp_path / "repo/iceye_web/catalog.py"))
+    beside = tmp_path / "data"
+    beside.mkdir()
+    assert catalog.find_data_dir() == str(tmp_path / "repo" / "data")  # 旁邊的 data 沒有目錄檔
+    (beside / "iceye_scene_locations.csv").touch()
+    assert catalog.find_data_dir() == str(beside)
+    monkeypatch.setenv("ICEYE_DATA_DIR", "elsewhere")
+    assert catalog.find_data_dir() == "elsewhere"

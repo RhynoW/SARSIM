@@ -6,10 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 import psutil
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H.parents[1] / "iceye_web"))
-from catalog import load_local
+from catalog import find_data_dir, load_local
 users, seconds = int(sys.argv[1]), float(sys.argv[2])
 port, pid = int(sys.argv[3]), int(sys.argv[4])
-S = list(load_local(H.parents[2] / "data").values()); random.Random(7).shuffle(S)
+S = list(load_local(find_data_dir()).values()); random.Random(7).shuffle(S)
 log, lock, stop = [], threading.Lock(), time.time() + seconds
 def get(kind, path):
     t = time.time()

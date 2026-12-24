@@ -72,6 +72,14 @@ def public(scene):
     return {k: v for k, v in scene.items() if not k.startswith("_")}
 
 
+def find_data_dir():
+    """目錄資料夾：環境變數 > 儲存庫旁的 data（可另放完整影像）> 儲存庫內附的 data。"""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    beside = os.path.join(os.path.dirname(repo), "data")
+    has_catalog = os.path.exists(os.path.join(beside, "iceye_scene_locations.csv"))
+    return os.environ.get("ICEYE_DATA_DIR") or (beside if has_catalog else os.path.join(repo, "data"))
+
+
 def load_local(data_dir):
     with open(os.path.join(data_dir, "iceye_footprints.geojson"), encoding="utf-8") as f:
         footprints = {x.get("id"): x["geometry"] for x in json.load(f)["features"]}

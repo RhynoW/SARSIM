@@ -11,6 +11,7 @@
 | 資料夾 | 用途 | 狀態 |
 |---|---|---|
 | `iceye_web/` | 影像瀏覽器：728 個場景的搜尋、瀏覽、取值、匯出，以及與光學影像比對 | 可使用，徵求同儕審查 |
+| `data/` | 場景目錄（CSV）與影像邊界（GeoJSON） | 隨附 |
 | `simulator/` | 照片 → 自動去背 → 3D 模型 → SAR 成像模擬，附 12 級大型艦艇資料 | 可使用，只在本機執行 |
 | `detection/` | 船舶偵測：傳統偵測法（CFAR）、訓練資料清理、D-FINE 模型訓練 | 實驗中，尚無可用的訓練模型 |
 | `labeling/` | 船舶標註工具與標註規則 | 工具完成，尚無標註成果 |
@@ -24,22 +25,16 @@
 
 需要 Git、Python 3.13（開發時使用的版本）與網路連線。以下是 Windows PowerShell 指令。
 
-場景目錄不在這個儲存庫，須另外下載，放在儲存庫**旁邊**的 `data` 資料夾：
-
 ```powershell
-mkdir sarsim-work; cd sarsim-work
 git clone https://github.com/RhynoW/SARSIM.git
-mkdir data
-$src = "https://huggingface.co/spaces/RhynoWu/iceye-open-data-viewer/resolve/main/data"
-curl.exe -L -o data/iceye_scene_locations.csv "$src/iceye_scene_locations.csv"
-curl.exe -L -o data/iceye_footprints.geojson "$src/iceye_footprints.geojson"
-
 cd SARSIM/iceye_web
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-開啟 http://127.0.0.1:8000 。若目錄放在別處，啟動前以環境變數 `ICEYE_DATA_DIR` 指定資料夾。
+開啟 http://127.0.0.1:8000 。
+
+場景目錄隨附在 `data/`（728 景，2026-12-23 整理），更新的場景可用介面左側的「同步」取得。程式依序使用環境變數 `ICEYE_DATA_DIR` 指定的資料夾、儲存庫**旁邊**的 `data` 資料夾（若有目錄檔），最後才是內附的 `data/`。
 
 ## 啟用 SAR 模擬（選用）
 

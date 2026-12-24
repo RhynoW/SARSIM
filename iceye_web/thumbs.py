@@ -46,9 +46,9 @@ class Thumbs:
 
 
 if __name__ == "__main__":
-    from catalog import load_local
+    from catalog import find_data_dir, load_local
 
-    scenes = load_local(os.environ.get("ICEYE_DATA_DIR", os.path.join(HERE, "..", "..", "data")))
+    scenes = load_local(find_data_dir())
     old = Thumbs()._data
 
     def make(scene):
