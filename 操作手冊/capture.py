@@ -48,6 +48,6 @@ with sync_playwright() as p:
     print(g.inner_text(rd)); shot("pixel", [("#spot", "Rm"), (rd, "om")], CR); g.evaluate("$('#spot').remove()")
     dr = btn("框選匯出"); g.click(dr); g.mouse.move(r[0] - 130, r[1] - 100); g.mouse.down(); g.mouse.move(r[0] + 110, r[1] + 90, steps=6); g.mouse.up(); g.wait_for_selector("text=GeoTIFF（原始 DN）"); g.wait_for_timeout(500)
     ex = tag("[...document.querySelectorAll('#detail .assets')].pop()", "ex"); g.evaluate("()=>{const d=document.createElement('i');const m=$('#map').getBoundingClientRect(),a=map.latLngToContainerPoint(viewer.box.getBounds().getNorthWest()),b=map.latLngToContainerPoint(viewer.box.getBounds().getSouthEast());d.id='spot';d.style.cssText=`position:fixed;left:${m.left+a.x}px;top:${m.top+a.y}px;width:${b.x-a.x}px;height:${b.y-a.y}px`;document.body.append(d)}")
-    shot("export", [(dr, "om"), ("#spot", "rt"), (ex, "om")], CR); g.evaluate("$('#spot').remove()")
+    shot("export", [(dr, "om"), ("#spot", "rt"), (ex, "om")], dict(CR, height=CR["height"] + 70)); g.evaluate("$('#spot').remove()")
     shot("copy", [(btn("複製連結"), "Rm")], dict(x=0, y=0, width=760, height=230))
     b.close()
