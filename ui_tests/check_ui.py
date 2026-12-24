@@ -1,4 +1,4 @@
-"""瀏覽器測試：python check_ui.py <panels|optical|fallback|mobile|race|compare|dual|design|share|sea> [網址] [截圖資料夾]。會連到真實影像服務。"""
+"""瀏覽器測試：python check_ui.py <panels|optical|fallback|mobile|race|compare|dual|design|share|sea|manual> [網址] [截圖資料夾]。會連到真實影像服務。"""
 import sys,json,time
 from playwright.sync_api import sync_playwright
 B=sys.argv[2] if len(sys.argv)>2 else 'http://127.0.0.1:8000'; part=sys.argv[1]
@@ -14,6 +14,18 @@ with sync_playwright() as p:
     vis=lambda:g.evaluate("['filters','results','layers','detail'].filter(i=>!document.getElementById(i).hidden).join()")
     idle="()=>base&&!base.isLoading()&&$('#base-status').textContent!=='載入中…'"
     g.goto(B+'/'); g.wait_for_selector('#list button',state='attached')
+    if part=='manual':
+        for w,h in ((1400,900),(1000,560),(390,800)):
+            g.set_viewport_size({'width':w,'height':h}); g.wait_for_timeout(400); shot(g,f'm_{w}.png')
+            k=g.evaluate("()=>{const r=document.querySelector('#rail'),q=[...r.children].at(-1).getBoundingClientRect();return [r.scrollWidth-r.clientWidth,r.scrollHeight-r.clientHeight,q.right<=innerWidth&&q.bottom<=innerHeight]}"); ck(f'rail fits {w}x{h}',k==[0,0,True],k)
+        with c.expect_page() as n: g.click('#rail a[href*=manual]')
+        q=n.value; q.on('pageerror',lambda e:errs.append(str(e))); q.wait_for_load_state('load'); ck('manual opens in new tab','操作手冊' in q.title() and '/static/manual/' in q.url,q.url)
+        for w in (1100,390):
+            q.set_viewport_size({'width':w,'height':900}); q.wait_for_timeout(300)
+            ck(f'manual {w}',q.evaluate("document.documentElement.scrollWidth<=innerWidth&&document.images.length>9&&[...document.images].every(i=>i.naturalWidth)"),q.evaluate('document.images.length'))
+        ck('manual styled',q.evaluate("getComputedStyle(document.querySelector('ol.keys')).listStyleType")=='none'); shot(q,'m_page.png')
+        q.click('nav a[href="#sea"]'); ck('section link',q.evaluate("Math.abs(document.querySelector('#sea').getBoundingClientRect().top)<200"))
+        ck('viewer still open',g.url.startswith(B))
     if part=='panels':
         q=c.new_page(); n={'x':0}
         def flaky(r):
