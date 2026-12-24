@@ -57,20 +57,30 @@ def score(xyz, masks):
     P = points(xyz); return [round(fit(P, torch.tensor(m, dtype=torch.float32, device=P.device))[0], 4) for m in masks]
 
 
+BOWS = ("left", "right", "near", "far")
+
+
 @torch.no_grad()
-def proportions(aligned, masks, limit=1.6):
+def bow_forward(aligned, mask, bow):
+    """已知船頭在照片的哪一側（left、right、near 朝鏡頭、far 背鏡頭），判斷模型的船頭是否朝 +x；不是就該頭尾對調。"""
+    P = points(aligned); _, q = fit(P, torch.tensor(mask, dtype=torch.float32, device=P.device)); a = math.radians(float(q[0])); return {"right": -math.sin(a), "left": math.sin(a), "near": math.cos(a), "far": -math.cos(a)}[bow] > 0
+
+
+@torch.no_grad()
+def proportions(aligned, masks, limit=1.6, fixed_width=False):
     """固定長度，調整寬、高倍率使全部照片的平均 IoU 最大。aligned 須已轉正（長軸沿 x）。回傳 (寬倍率, 高倍率, 每張 IoU)。
-    精度約 10–15%；使用者知道實際尺寸時應以實際尺寸為準。只有一張照片時深度方向無從判斷，不調整。"""
+    精度約 10–15%；使用者知道實際尺寸時應以實際尺寸為準。只有一張照片時深度方向無從判斷，不調整。
+    fixed_width：寬度已知並已套用，只調整高度。"""
     P = points(aligned); T = [torch.tensor(m, dtype=torch.float32, device=P.device) for m in masks]
     def at(w, h, pose=None): F = [fit(P * torch.tensor([1, w, h], device=P.device), m, None if pose is None else pose[k]) for k, m in enumerate(T)]; return [f[0] for f in F], [f[1] for f in F], w, h
     best = at(1., 1.)
     if len(masks) < 2: return 1., 1., [round(s, 4) for s in best[0]]
     base = best; grid = (.7, .84, 1., 1.2, 1.43)      # 拍攝角度會部分掩蓋比例誤差，只做局部調整容易卡住，因此先粗搜並重新找角度
-    top = sorted([base] + [at(a, b) for a in grid for b in grid if (a, b) != (1., 1.)], key=lambda r: -np.mean(r[0]))[:3]; done = []
+    top = sorted([base] + [at(a, b) for a in ((1.,) if fixed_width else grid) for b in grid if (a, b) != (1., 1.)], key=lambda r: -np.mean(r[0]))[:3]; done = []
     for r in top:
         step = 1.1
         while step > 1.012:
-            c = [at(r[2] * a, r[3] * b, r[1]) for a, b in ((step, 1), (1 / step, 1), (1, step), (1, 1 / step), (step, step), (1 / step, 1 / step), (step, 1 / step), (1 / step, step)) if 1 / limit <= r[2] * a <= limit and 1 / limit <= r[3] * b <= limit]; n = max(c, key=lambda q: np.mean(q[0]))
+            c = [at(r[2] * a, r[3] * b, r[1]) for a, b in ((step, 1), (1 / step, 1), (1, step), (1, 1 / step), (step, step), (1 / step, 1 / step), (step, 1 / step), (1 / step, step)) if (a == 1 or not fixed_width) and 1 / limit <= r[2] * a <= limit and 1 / limit <= r[3] * b <= limit]; n = max(c, key=lambda q: np.mean(q[0]))
             if np.mean(n[0]) > np.mean(r[0]) + 1e-4: r = n
             else: step = step ** .5
         done.append(r)

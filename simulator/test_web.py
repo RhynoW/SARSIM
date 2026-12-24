@@ -9,13 +9,13 @@ from pathlib import Path
 d=Path(sys.argv[1]); assert len(sys.argv)>2
 if '{fail}'=='yes': print('boom: out of memory',file=sys.stderr); sys.exit(3)
 m=trimesh.creation.box((1,.2,.3)); print(json.dumps(dict(text='x',done=.5)),flush=True)
-n=len(sys.argv)-2
+A=[a for a in sys.argv[2:] if not a.startswith('--')]; n=len(A); (d/'bow.txt').write_text(''.join(a for a in sys.argv if a.startswith('--')))
 for k in range(n): np.savez(d/f'mesh_{k:02}.npz',v=m.vertices.astype('float32')*(1+k),f=m.faces.astype('int32'),c=np.full((8,3),128,'uint8'))
 print(json.dumps(dict(text='y',done=1,chosen=n-1,candidates=[dict(photo=k,match=[.9]*n,mean=.9,triangles=12,extent=[1,.2,.3]) for k in range(n)])))"""
 
 
 def make(tmp_path, fail="no"):
-    s = tmp_path / "fake.py"; s.write_text(FAKE.replace("{fail}", fail), encoding="utf8"); a = Flask("t"); a.register_blueprint(web.blueprint(tmp_path / "models", [sys.executable, str(s)], tmp_path / "examples")); return a.test_client()
+    s = tmp_path / "fake.py"; s.write_text(FAKE.replace("{fail}", fail), encoding="utf8"); a = Flask("t"); a.register_blueprint(web.blueprint(tmp_path / "models", [sys.executable, str(s)], tmp_path / "examples", tmp_path / "fleet.json")); return a.test_client()
 
 
 def photo(size=(200, 100), kind="PNG"): b = io.BytesIO(); Image.new("RGB", size, (90, 90, 90)).save(b, kind); b.seek(0); return b
@@ -82,3 +82,21 @@ def test_examples(tmp_path):
     d = tmp_path / "examples/ship"; d.mkdir(parents=True); (d / "1.png").write_bytes(photo().read()); (d / "example.json").write_text(json.dumps(dict(name="範例", known=[80, None, None])), encoding="utf8"); c = make(tmp_path)
     assert c.get("/api/sim/examples").json[0]["photos"] == 1 and c.get("/api/sim/examples/ship/1.png").status_code == 200; m = wait(c, c.post("/api/sim/examples/ship").json["id"]); assert m["name"] == "範例" and m["known"][0] == 80
     assert c.post("/api/sim/examples/none").status_code == 404 and c.get("/api/sim/examples/..%2f..%2fx/1.png").status_code == 404
+
+
+def test_fleet(tmp_path):
+    P = dict(file="a.jpg", bow="left", author="A", license="CC BY 4.0", license_url="u", page="p"); K = dict(name="甲級", role="r", dims=[80, 20, None], displacement="1", ships=[]); assert make(tmp_path).get("/api/sim/fleet").json["classes"] == []
+    (tmp_path / "fleet.json").write_text(json.dumps(dict(classes=[dict(K, id="a", photos=[P]), dict(K, id="b", photos=[P, P]), dict(K, id="c", photos=[])])), encoding="utf8"); d = tmp_path / "examples/a"; d.mkdir(parents=True); (d / "1.png").write_bytes(photo().read()); c = make(tmp_path)
+    assert [x["ready"] for x in c.get("/api/sim/fleet").json["classes"]] == [True, False, False]
+    for x, code in (("b", 400), ("c", 400), ("zz", 404)): assert c.post(f"/api/sim/fleet/{x}").status_code == code
+    i = c.post("/api/sim/fleet/a").json["id"]; m = wait(c, i); assert m["known"] == [80, 20, None] and m["credits"][0]["license"] == "CC BY 4.0" and (tmp_path / "models" / i / "bow.txt").read_text() == "--bow=left--wide=0.2500"
+    assert c.get("/api/sim/fleet").json["classes"][0]["model"] == dict(id=i, state="ready"); s = m["shots"][0]["id"]; assert c.get(f"/api/sim/models/{i}/shots/{s}/json").json["photo_credits"][0]["author"] == "A"
+
+
+def test_fleet_file_is_complete():
+    F = json.loads(web.FLEET.read_text(encoding="utf8"))["classes"]; assert len({c["id"] for c in F}) == len(F); H = [s["hull"] for c in F for s in c["ships"]]; assert len(H) == len(set(H))
+    import get_fleet
+    from agree import BOWS
+    for c in F:
+        assert c["source"].startswith("https://") and 100 < c["dims"][0] < 400 and all(s["status"] and s["name"] for s in c["ships"]) and set(c.get("local_photos", [])) <= set(BOWS)
+        for p in c["photos"]: assert p["bow"] in BOWS and p["author"] and p["page"].startswith("https://commons.wikimedia.org/") and get_fleet.FREE.match(p["license"]), p["file"]

@@ -11,7 +11,8 @@
 <header><a href="/">← 回影像瀏覽器</a><h1>模型建立與 SAR 成像模擬</h1><p id="message" role="status"></p></header>
 <main>
   <section id="steps">
-    <details open id="step1"><summary><b>1</b> 照片</summary>
+    <details open id="library"><summary>艦艇庫 <small id="fleet-count"></small></summary><p class="note">解放軍海軍萬噸以上水面艦艇，以艦級建模。照片出自 Wikimedia Commons，遼寧艦為自備照片。同級各艦共用一個模型。</p><div id="fleet"></div><button type="button" id="build-all">建立全部尚未建立的模型</button></details>
+    <details id="step1"><summary><b>1</b> 用自己的照片</summary>
       <form id="upload">
         <label>目標名稱<input name="name" maxlength="60" placeholder="例如：散裝貨輪"></label>
         <label id="drop">選擇或拖曳照片（1–8 張，JPG／PNG／WebP）<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></label>
@@ -23,11 +24,11 @@
         <p class="note">照片只在這台電腦處理，不會上傳到網路。</p>
       </form>
       <div id="examples"></div>
-      <h2>已建立的模型</h2><ul id="models"></ul>
     </details>
+    <details open id="made"><summary>已建立的模型</summary><ul id="models"></ul></details>
     <details id="step2"><summary><b>2</b> 尺寸與方向</summary>
       <fieldset id="pose" disabled>
-        <h2>去背結果與吻合度</h2><div id="cuts"></div><p id="cut-note" class="note"></p>
+        <h2>去背結果與吻合度</h2><div id="cuts"></div><p id="cut-note" class="note"></p><details id="credits" hidden><summary>照片來源與授權</summary><ul></ul></details>
         <p class="note">目標應正立，船頭（車頭、機頭）朝紅色箭頭。</p>
         <div class="row"><button type="button" data-turn="z">水平轉 90°</button><button type="button" data-turn="flip">頭尾對調</button><button type="button" data-turn="x">側翻 90°</button><button type="button" data-turn="y">前翻 90°</button></div>
         <div class="three"><label>長（m）<input id="L" type="number" min="0.5" max="1000" step="any"></label><label>寬（m）<input id="W" type="number" min="0.5" max="1000" step="any"></label><label>總高（m）<input id="H" type="number" min="0.5" max="1000" step="any"></label></div>

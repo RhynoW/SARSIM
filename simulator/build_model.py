@@ -1,7 +1,11 @@
-"""照片 → 三維表面：python build_model.py <輸出資料夾> <照片> [<照片> …]
+"""照片 → 三維表面：python build_model.py <輸出資料夾> [--bow=left,right,…] [--wide=寬/長] [--symmetric=1] [--prefer=k] <照片> [<照片> …]
 
 由網站以獨立程序呼叫，結束時釋放全部 GPU 記憶體。每行輸出一個 JSON 進度。
 TripoSplat 一次只收一張照片，因此每張各建一個模型，再選與全部照片最吻合者（見 main）。
+--bow 標明每張照片的船頭在哪一側（left、right、near、far），模型就會自動轉成船頭朝 +x。
+--wide 是已知的寬長比。只有側面照片時，輪廓看不出寬度，形狀錯誤的模型也會很吻合；因此需要大幅拉伸才符合實際寬度的模型會被扣分。
+--symmetric 表示目標左右對稱（一般艦船是，航艦與兩棲攻擊艦不是），須與 --bow 併用，見 mirror。
+--prefer 是人工檢視後指定採用的照片（從 0 起算）：側面照片多時，輪廓分數分辨不出甲板形狀對錯。
 輸出 mesh_XX.npz（頂點、三角形、顏色；z 向上，長軸沿 x，最長邊為 1）與 photo_XX.png（去背結果）。"""
 import json, os, sys, time
 from pathlib import Path
@@ -10,6 +14,8 @@ H = Path(__file__).resolve().parent; X = H / "external"; CK = X / "ckpts"
 WEIGHTS = {k: CK / v for k, v in dict(ckpt_path="diffusion_models/triposplat_fp16.safetensors", decoder_path="vae/triposplat_vae_decoder_fp16.safetensors", dinov3_path="clip_vision/dino_v3_vit_h.safetensors", flux2_vae_encoder_path="vae/flux2-vae.safetensors", rmbg_path="background_removal/birefnet.safetensors").items()}
 GRID = 256        # 最長邊的格數：小於長度約 0.5% 的構造（細桅杆、欄杆）會消失
 STEPS, GUIDE, SHIFT = 20, 3.0, 3.0
+TRIES = {1: 4, 2: 3}      # 照片少時，每張以不同亂數多試幾次，取最好的一次
+STRETCH = .12      # 拉伸 e 倍扣 0.12 的吻合度
 
 
 def installed(): return (X / "triposplat/triposplat.py").exists() and all(p.exists() for p in WEIGHTS.values())
@@ -62,32 +68,60 @@ def align(v):
     c, s = np.cos(-t), np.sin(-t); v = v @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]); lo, hi = v.min(0), v.max(0); return (v - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]) / (hi - lo).max()
 
 
-def gaussians(photos, out, seed=42):
-    """逐張產生（高斯點, 去背影像）。模型只載入一次。"""
+def mirror(v, f, c, side):
+    """左右對稱的艦船：照片只拍到一側，另一側是猜的。沿中線切開，保留拍到的一側並鏡射。
+    v 須船頭朝 +x；side：拍到右舷為 -1、左舷為 +1。中線由船頭、船尾的中點決定，不受中段假凸塊影響。"""
+    import trimesh
+    from scipy.spatial import cKDTree
+    x, L = v[:, 0], np.ptp(v[:, 0]); mid = lambda m: (v[m].min(0) + v[m].max(0)) / 2; a, b = mid(x < x.min() + .03 * L), mid(x > x.max() - .03 * L); t = -np.arctan2(b[1] - a[1], b[0] - a[0])
+    if abs(t) > np.radians(12): return v, f, c                       # 歪得太多，中線不可信
+    k, s = np.cos(t), np.sin(t); w = (v - [*a[:2], 0]) @ np.array([[k, s, 0], [-s, k, 0], [0, 0, 1]])
+    h = trimesh.intersections.slice_mesh_plane(trimesh.Trimesh(w, f, process=False), [0, side, 0], [0, 0, 0]); n = len(h.vertices)
+    if n < 10: return v, f, c
+    V = np.concatenate([h.vertices, h.vertices * [1, -1, 1]]); F = np.concatenate([h.faces, h.faces[:, ::-1] + n]); _, j = cKDTree(w).query(h.vertices); return V, F, np.concatenate([c[j], c[j]])
+
+
+def sampled(v, f, n=60000):
+    import trimesh
+    return trimesh.sample.sample_surface(trimesh.Trimesh(v, f, process=False), n, seed=0)[0]
+
+
+def gaussians(photos, out, seed=42, prefer=None):
+    """逐張產生（照片編號, 高斯點）；先存好全部去背影像。模型只載入一次。"""
     import torch
     from PIL import Image
     sys.path.insert(0, str(X / "triposplat")); import triposplat as T
     say("載入模型", .02); P = T.TripoSplatPipeline(**{k: str(v) for k, v in WEIGHTS.items()}, device="cuda"); n = len(photos); Q = []
     for k, p in enumerate(photos):
         say(f"自動去背 {k + 1}/{n}", .08 + .07 * k / n); q, _ = cutout(Image.open(p), P.rmbg); q.save(out / f"photo_{k:02}.png"); Q.append(q)
-    for k, q in enumerate(Q):
-        at = lambda f: .15 + .6 * (k + f) / n; g = torch.Generator(device="cuda").manual_seed(seed); C = P.encode_image(q, generator=g)
-        z = P.sample_latent(C, steps=STEPS, guidance_scale=GUIDE, shift=SHIFT, generator=g, callback=lambda i, m: say(f"依照片 {k + 1}/{n} 建立立體形狀", at(i / m))); G = P.decode_latent(z["latent"], num_gaussians=262144)
-        rgb = np.clip(G._features_dc.detach().float().cpu().numpy().reshape(-1, 3) * .28209479 + .5, 0, 1); yield tuple(a.detach().float().cpu().numpy().reshape(len(rgb), -1) for a in (G.get_xyz, G.get_scaling, G._rotation + G.rots_bias[None])) + (G.get_opacity.detach().float().cpu().numpy().reshape(-1), rgb), q
+    tries = [4 if k == prefer else TRIES.get(n, 1) for k in range(n)]; todo = [(k, j) for k in range(n) for j in range(tries[k])]
+    for i, (k, j) in enumerate(todo):
+        at = lambda f: .15 + .6 * (i + f) / len(todo); q = Q[k]; g = torch.Generator(device="cuda").manual_seed(seed + j); C = P.encode_image(q, generator=g)
+        z = P.sample_latent(C, steps=STEPS, guidance_scale=GUIDE, shift=SHIFT, generator=g, callback=lambda s, m: say(f"依照片 {k + 1}/{n} 建立立體形狀" + (f"（第 {j + 1}/{tries[k]} 次）" if tries[k] > 1 else ""), at(s / m))); G = P.decode_latent(z["latent"], num_gaussians=262144)
+        rgb = np.clip(G._features_dc.detach().float().cpu().numpy().reshape(-1, 3) * .28209479 + .5, 0, 1); yield k, tuple(a.detach().float().cpu().numpy().reshape(len(rgb), -1) for a in (G.get_xyz, G.get_scaling, G._rotation + G.rots_bias[None])) + (G.get_opacity.detach().float().cpu().numpy().reshape(-1), rgb)
 
 
 def main():
     """每張照片各建一個模型，以輪廓和全部照片比對，選最吻合者。
     不把多張照片直接合併：TripoSplat 的物體朝向跟著照片走，合併會讓不同朝向互相抵消（實測誤差反而變大）。"""
-    from agree import mask_of, proportions, score
-    out = Path(sys.argv[1]); photos = [Path(p) for p in sys.argv[2:]]; t = time.time()
-    if not photos: sys.exit(__doc__)
-    A = list(gaussians(photos, out)); masks = [mask_of(q) for _, q in A]; R = []; S = [score(a[0][a[3] > .3], masks) for a, _ in A]; best = int(np.argmax([np.mean(s) for s in S]))
-    for k, (a, _) in enumerate(A):
-        say(f"建立表面 {k + 1}/{len(A)}", .75 + .24 * k / len(A)); v, f, c = surface(*a); v = align(v); s = S[k]
-        if k == best: w, h, s = proportions(v, masks); v = v * [1, w, h]      # 只修正選中的模型（約 15 秒）
-        v /= np.ptp(v, axis=0).max()
-        np.savez_compressed(out / f"mesh_{k:02}.npz", v=v.astype("float32"), f=f.astype("int32"), c=(c * 255).astype("uint8")); R.append(dict(photo=k, match=s, mean=round(float(np.mean(s)), 4), triangles=len(f), extent=[round(float(x), 4) for x in np.ptp(v, axis=0)]))
+    from agree import BOWS, bow_forward, mask_of, proportions, score
+    out = Path(sys.argv[1]); rest = sys.argv[2:]; opt = dict(rest.pop(0)[2:].split("=", 1) for _ in range(sum(a.startswith("--") for a in rest))); bows = opt["bow"].split(",") if opt.get("bow") else []; wide = float(opt.get("wide") or 0); prefer = int(opt["prefer"]) if opt.get("prefer") else None; photos = [Path(p) for p in rest]; t = time.time()
+    if not photos or bows and (len(bows) != len(photos) or set(bows) - set(BOWS)) or prefer is not None and not 0 <= prefer < len(photos): sys.exit(__doc__)
+    from PIL import Image
+    A = list(gaussians(photos, out, prefer=prefer)); masks = [mask_of(Image.open(out / f"photo_{k:02}.png")) for k in range(len(photos))]; best_of, R = {}, []
+    for i, (k, a) in enumerate(A):
+        say(f"建立表面並比對照片 {i + 1}/{len(A)}", .75 + .2 * i / len(A)); v, f, c = surface(*a); v = align(v)
+        if bows and not bow_forward(sampled(v, f), masks[k], bows[k]): v = v * [-1, -1, 1]
+        if opt.get("symmetric") and bows and bows[k] in ("left", "right"): v, f, c = mirror(v, f, c, -1 if bows[k] == "right" else 1)      # 船頭在右：看到的是右舷
+        r = wide * np.ptp(v[:, 0]) / np.ptp(v[:, 1]) if wide else 1.      # r < 1：斜拍使船長被低估，寬與高同比偏大；r > 1：側拍看不出寬度，高不受影響
+        v = v * [1, r, min(r, 1.)]; x = abs(np.log(r)); s = score(sampled(v, f), masks); q = float(np.mean(s) - STRETCH * x)
+        if k not in best_of or q > best_of[k][0]: best_of[k] = q, x, s, (v, f, c)
+    rank, X, S, M = zip(*(best_of[k] for k in range(len(photos)))); best = int(np.argmax(rank)) if prefer is None else prefer; say("修正比例", .95)
+    for k, (v, f, c) in enumerate(M):
+        s = S[k]
+        if k == best: w, h, s = proportions(sampled(v, f), masks, fixed_width=wide > 0); v = v * [1, w, h]      # 只修正選中的模型（約 15 秒）
+        v = v / np.ptp(v, axis=0).max()
+        np.savez_compressed(out / f"mesh_{k:02}.npz", v=v.astype("float32"), f=f.astype("int32"), c=(c * 255).astype("uint8")); R.append(dict(photo=k, match=s, mean=round(float(np.mean(s)), 4), stretch=round(float(np.exp(X[k])), 2), rank=round(rank[k], 4), triangles=len(f), extent=[round(float(x), 4) for x in np.ptp(v, axis=0)]))
     print(json.dumps(dict(text="完成", done=1, seconds=round(time.time() - t), candidates=R, chosen=best), ensure_ascii=False), flush=True)
 
 

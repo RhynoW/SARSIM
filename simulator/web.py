@@ -10,6 +10,7 @@ sys.path.insert(0, str(H))
 from build_model import installed  # noqa: E402
 from sar import MATERIALS, SURFACES, Shot, composite, picture, simulate  # noqa: E402
 
+FLEET = H / "fleet.json"
 MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準。"
@@ -38,10 +39,10 @@ class Store:
 
     def all(self): return sorted((self.meta(p.parent.name) for p in self.dir.glob("*/meta.json") if ID.fullmatch(p.parent.name)), key=lambda m: -m["created"]) if self.dir.exists() else []
 
-    def add(self, name, images, known=(None, None, None)):
+    def add(self, name, images, known=(None, None, None), **extra):
         i = uuid.uuid4().hex[:12]; d = self.dir / i; d.mkdir(parents=True)
         for k, im in enumerate(images): im.save(d / f"photo_in_{k:02}.png")
-        self.write(i, dict(id=i, name=name, created=time.time(), photos=len(images), state="waiting", text="等待中", done=0, turn=np.eye(3, dtype=int).tolist(), dims=None, known=list(known), candidates=[], chosen=0, shots=[])); self.jobs.put(i); return self.meta(i)
+        self.write(i, dict(id=i, name=name, created=time.time(), photos=len(images), state="waiting", text="等待中", done=0, turn=np.eye(3, dtype=int).tolist(), dims=None, known=list(known), candidates=[], chosen=0, shots=[], **extra)); self.jobs.put(i); return self.meta(i)
 
     def _work(self):
         while True:
@@ -53,9 +54,9 @@ class Store:
     def _build(self, i):
         d = self.dir / i
         if not (d / "meta.json").exists(): return
-        self.update(i, state="running", text="啟動中"); last = {}
+        m = self.update(i, state="running", text="啟動中"); bow, size = m.get("bow"), m["known"]; last = {}
         with open(d / "build.log", "w", encoding="utf8") as err:
-            p = subprocess.Popen([*self.builder, str(d), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
+            p = subprocess.Popen([*self.builder, str(d), *(["--bow=" + ",".join(bow)] if bow else []), *([f"--wide={size[1] / size[0]:.4f}"] if size[0] and size[1] else []), *(["--symmetric=1"] if m.get("symmetric") else []), *([f"--prefer={m['prefer']}"] if m.get("prefer") is not None else []), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
             try:
                 for line in p.stdout:
                     try: last = json.loads(line); self.update(i, text=last["text"], done=min(last["done"], .99))
@@ -81,7 +82,7 @@ class Store:
     def shoot(self, i, shot):
         v, f, _, m = self.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
-        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, note=NOTE)
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, note=NOTE, **({"photo_credits": m["credits"]} if m.get("credits") else {}))
         for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1])): (d / f"{s}_{name}.png").write_bytes(cv2.imencode(".png", a)[1])
         (d / f"{s}.tif").write_bytes(tiff(R["power"], info)); (d / f"{s}.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
         with self.lock:
@@ -135,7 +136,7 @@ def tiff(power, info):
         return m.read()
 
 
-def blueprint(folder=H / "models", builder=None, samples=H / "examples"):
+def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=FLEET):
     b, S = Blueprint("simulator", __name__), Store(folder, builder); b.store = S
 
     @b.before_request
@@ -156,7 +157,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples"):
     def options(): return jsonify(note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
 
     @b.get("/api/sim/models")
-    def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos")} for m in S.all()])
+    def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos", "fleet")} for m in S.all()])
 
     @b.post("/api/sim/models")
     def create():
@@ -171,6 +172,26 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples"):
     @b.post("/api/sim/examples/<name>")
     def use_example(name):
         d = {p.parent.name: p.parent for p in Path(samples).glob("*/example.json")}.get(name) or abort(404); e = json.loads((d / "example.json").read_text(encoding="utf8")); return jsonify(S.add(e["name"], [Image.open(p).convert("RGB") for p in sorted(d.glob("*.png"))], e["known"])), 202
+
+    def classes(): return json.loads(Path(fleet).read_text(encoding="utf8")) if Path(fleet).exists() else dict(classes=[])
+    def pictures(c): return sorted((Path(samples) / c.get("folder", c["id"])).glob("[1-9].png"))
+
+    @b.get("/api/sim/fleet")
+    def fleet_list():
+        F, M = classes(), {}
+        for m in reversed(S.all()):                            # 新的蓋過舊的；失敗的不算
+            if m.get("fleet") and m["state"] != "failed": M[m["fleet"]] = dict(id=m["id"], state=m["state"])
+        for c in F["classes"]: p = pictures(c); c.update(ready=len(p) > 0 and len(p) == len(c["photos"] or c.get("local_photos", [])), model=M.get(c["id"]), thumb=f"/api/sim/examples/{c.get('folder', c['id'])}/1.png" if p else None)
+        return jsonify(F)
+
+    @b.post("/api/sim/fleet/<name>")
+    def build_class(name):
+        c = next((c for c in classes()["classes"] if c["id"] == name), None) or abort(404); p = pictures(c); bow = [x["bow"] for x in c["photos"]] or c.get("local_photos", [])
+        if not bow: raise ValueError("這個艦級沒有授權明確的照片，請自行上傳")
+        if len(p) != len(bow): raise ValueError("照片尚未下載齊全，請先執行 python simulator/get_fleet.py")
+        with S.lock:
+            old = next((m for m in S.all() if m.get("fleet") == name and m["state"] in ("waiting", "running")), None)      # 連按兩次不重複建立
+            return jsonify(old or S.add(c["name"], [Image.open(x).convert("RGB") for x in p], c["dims"], fleet=name, bow=bow, symmetric=bool(c.get("symmetric")), prefer=c.get("prefer"), credits=[{k: x[k] for k in ("file", "author", "license", "license_url", "page")} for x in c["photos"]])), 202
 
     @b.post("/api/sim/models/<i>/choose")
     def choose(i):

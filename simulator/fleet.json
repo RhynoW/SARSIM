@@ -1,0 +1,814 @@
+{
+ "updated": "2026-12-25",
+ "scope": "滿載排水量 10,000 噸以上的中國人民解放軍海軍水面艦艇，含現役與近期公開亮相者。不含排水量不明或以總噸計的徵用民船與運輸船，以及興建中而未公開亮相者。",
+ "sources": [
+  "https://en.wikipedia.org/wiki/List_of_ships_of_the_People%27s_Liberation_Army_Navy",
+  "http://eng.mod.gov.cn/2025xb/D/S/16448046.html",
+  "http://en.people.cn/n3/2026/1206/c90000-20526438.html",
+  "https://www.zona-militar.com/en/2026/12/07/with-the-unveiling-of-a-new-vessel-the-chinese-navy-increased-its-type-055-destroyer-fleet-to-11/"
+ ],
+ "classes": [
+  {
+   "id": "003",
+   "name": "003 型航空母艦（福建艦）",
+   "role": "戰鬥艦",
+   "dims": [
+    316,
+    76,
+    null
+   ],
+   "displacement": "80,000–85,000",
+   "source": "https://en.wikipedia.org/wiki/Chinese_aircraft_carrier_Fujian",
+   "ships": [
+    {
+     "hull": "18",
+     "name": "福建",
+     "status": "現役"
+    }
+   ],
+   "note": "第 2 張是比例模型的照片：沒有找到授權明確、又拍到全艦的俯視實拍照。",
+   "photos": [
+    {
+     "file": "PLAN CV-18 Fujian 20250911.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2025-09-11",
+     "page": "https://commons.wikimedia.org/wiki/File:PLAN_CV-18_Fujian_20250911.jpg"
+    },
+    {
+     "file": "福建号航母模型 (cropped).jpg",
+     "bow": "left",
+     "author": "EditQ",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+     "date": "2023-07-27",
+     "page": "https://commons.wikimedia.org/wiki/File:%E7%A6%8F%E5%BB%BA%E5%8F%B7%E8%88%AA%E6%AF%8D%E6%A8%A1%E5%9E%8B_(cropped).jpg"
+    }
+   ],
+   "symmetric": false
+  },
+  {
+   "id": "002",
+   "name": "002 型航空母艦（山東艦）",
+   "role": "戰鬥艦",
+   "dims": [
+    305,
+    75,
+    null
+   ],
+   "displacement": "60,000–70,000",
+   "source": "https://en.wikipedia.org/wiki/Chinese_aircraft_carrier_Shandong",
+   "ships": [
+    {
+     "hull": "17",
+     "name": "山東",
+     "status": "現役"
+    }
+   ],
+   "note": "模型取自船體相近的遼寧艦照片（第 5 張），再套用山東艦尺寸：山東艦的授權照片大多是側面，猜出的甲板形狀不對。艦島與甲板細節會有差異。",
+   "photos": [
+    {
+     "file": "PLANS Shandong (CV-17) 20250609.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2025-06-09",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Shandong_(CV-17)_20250609.jpg"
+    },
+    {
+     "file": "PLANS Shandong (CV-17) 20230424.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2023-04-24",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Shandong_(CV-17)_20230424.jpg"
+    },
+    {
+     "file": "PLAN Shandong CV-17 20230406.jpg",
+     "bow": "left",
+     "author": "防衛省統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2023/04/06",
+     "page": "https://commons.wikimedia.org/wiki/File:PLAN_Shandong_CV-17_20230406.jpg"
+    },
+    {
+     "file": "PLANS Liaoning (CV-16) 20221216 - 1.jpg",
+     "bow": "far",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2022-12-15",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Liaoning_(CV-16)_20221216_-_1.jpg"
+    },
+    {
+     "file": "PLANS Liaoning (CV-16) 20210427.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-04-27",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Liaoning_(CV-16)_20210427.jpg"
+    }
+   ],
+   "prefer": 4,
+   "symmetric": false
+  },
+  {
+   "id": "001",
+   "name": "001 型航空母艦（遼寧艦）",
+   "role": "戰鬥艦",
+   "dims": [
+    304.5,
+    75,
+    null
+   ],
+   "displacement": "60,900",
+   "source": "https://en.wikipedia.org/wiki/Chinese_aircraft_carrier_Liaoning",
+   "ships": [
+    {
+     "hull": "16",
+     "name": "遼寧",
+     "status": "現役"
+    }
+   ],
+   "note": "照片由使用者提供，著作權屬原作者，只供本機使用。",
+   "photos": [],
+   "symmetric": false,
+   "folder": "liaoning",
+   "local_photos": [
+    "left",
+    "left",
+    "near",
+    "right"
+   ]
+  },
+  {
+   "id": "076",
+   "name": "076 型兩棲攻擊艦",
+   "role": "戰鬥艦",
+   "dims": [
+    260,
+    52,
+    null
+   ],
+   "displacement": "40,000–50,000",
+   "source": "https://en.wikipedia.org/wiki/Type_076_landing_helicopter_dock",
+   "ships": [
+    {
+     "hull": "51",
+     "name": "四川",
+     "status": "海試，尚未入列"
+    }
+   ],
+   "note": "各來源的長度為 252–263 m、寬度為 43–52 m，此處採含飛行甲板的 260 × 52 m。海軍發言人 2026-12-06 表示即將入列；截至 2026-12-24 未找到入列報導。",
+   "photos": [
+    {
+     "file": "LHD Sichuan.jpg",
+     "bow": "right",
+     "author": "中国新闻社",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2024-12-27",
+     "page": "https://commons.wikimedia.org/wiki/File:LHD_Sichuan.jpg",
+     "erase": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        0.386,
+        0
+       ],
+       [
+        0.386,
+        0.23
+       ],
+       [
+        0.345,
+        0.235
+       ],
+       [
+        0,
+        0.2
+       ]
+      ]
+     ]
+    },
+    {
+     "file": "Sichuanfirsttrial.jpg",
+     "bow": "left",
+     "author": "中国新闻社",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2025-11-16",
+     "page": "https://commons.wikimedia.org/wiki/File:Sichuanfirsttrial.jpg"
+    }
+   ],
+   "symmetric": false
+  },
+  {
+   "id": "075",
+   "name": "075 型兩棲攻擊艦",
+   "role": "戰鬥艦",
+   "dims": [
+    232,
+    36.8,
+    null
+   ],
+   "displacement": "35,000–40,000",
+   "source": "https://en.wikipedia.org/wiki/Type_075_landing_helicopter_dock",
+   "ships": [
+    {
+     "hull": "31",
+     "name": "海南",
+     "status": "現役"
+    },
+    {
+     "hull": "32",
+     "name": "廣西",
+     "status": "現役"
+    },
+    {
+     "hull": "33",
+     "name": "安徽",
+     "status": "現役"
+    },
+    {
+     "hull": "34",
+     "name": "湖北",
+     "status": "現役"
+    }
+   ],
+   "note": "",
+   "photos": [
+    {
+     "file": "PLANS Anhui (LHD-33) 20260525.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2026-05-25",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Anhui_(LHD-33)_20260525.jpg"
+    },
+    {
+     "file": "PLANS Anhui (LHD-33) 20250212.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2025-02-12",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Anhui_(LHD-33)_20250212.jpg"
+    },
+    {
+     "file": "PLANS Anhui (LHD-33) 20250516.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2025-05-16",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Anhui_(LHD-33)_20250516.jpg"
+    },
+    {
+     "file": "Type 075 LHD-33 Anhui.png",
+     "bow": "right",
+     "author": "中国新闻社",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2026-04-25",
+     "page": "https://commons.wikimedia.org/wiki/File:Type_075_LHD-33_Anhui.png"
+    }
+   ],
+   "symmetric": false
+  },
+  {
+   "id": "071",
+   "name": "071 型綜合登陸艦",
+   "role": "戰鬥艦",
+   "dims": [
+    210,
+    28,
+    null
+   ],
+   "displacement": "25,000",
+   "source": "https://en.wikipedia.org/wiki/Type_071_amphibious_transport_dock",
+   "ships": [
+    {
+     "hull": "998",
+     "name": "崑崙山",
+     "status": "現役"
+    },
+    {
+     "hull": "999",
+     "name": "井岡山",
+     "status": "現役"
+    },
+    {
+     "hull": "989",
+     "name": "長白山",
+     "status": "現役"
+    },
+    {
+     "hull": "988",
+     "name": "沂蒙山",
+     "status": "現役"
+    },
+    {
+     "hull": "980",
+     "name": "龍虎山",
+     "status": "現役"
+    },
+    {
+     "hull": "987",
+     "name": "五指山",
+     "status": "現役"
+    },
+    {
+     "hull": "986",
+     "name": "四明山",
+     "status": "現役"
+    },
+    {
+     "hull": "985",
+     "name": "祁連山",
+     "status": "現役"
+    }
+   ],
+   "note": "",
+   "photos": [
+    {
+     "file": "PLANS Wuzhi Mountain (LPD-987)-20260423.png",
+     "bow": "right",
+     "author": "中国新闻社",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2026-04-24",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Wuzhi_Mountain_(LPD-987)-20260423.png"
+    },
+    {
+     "file": "PLANS Jinggangshan (LPD-999) 20150610.jpg",
+     "bow": "right",
+     "author": "日本防衛省·統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2015-06-10",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Jinggangshan_(LPD-999)_20150610.jpg"
+    },
+    {
+     "file": "Yuzhao (Type 071) Class Amphibious Ship.JPG",
+     "bow": "left",
+     "author": "CSR Report RL33153 China Naval Modernization: Implications for U.S. Navy Capabil",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "2014-03-05 19:28:54",
+     "page": "https://commons.wikimedia.org/wiki/File:Yuzhao_(Type_071)_Class_Amphibious_Ship.JPG"
+    },
+    {
+     "file": "PLANS Kunlunshan (LPD-998) 20120506.jpg",
+     "bow": "left",
+     "author": "日本防衛省·統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2012-05-06",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Kunlunshan_(LPD-998)_20120506.jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "055",
+   "name": "055 型驅逐艦",
+   "role": "戰鬥艦",
+   "dims": [
+    180,
+    20,
+    null
+   ],
+   "displacement": "12,000–13,000",
+   "source": "https://en.wikipedia.org/wiki/Type_055_destroyer",
+   "ships": [
+    {
+     "hull": "101",
+     "name": "南昌",
+     "status": "現役"
+    },
+    {
+     "hull": "102",
+     "name": "拉薩",
+     "status": "現役"
+    },
+    {
+     "hull": "103",
+     "name": "鞍山",
+     "status": "現役"
+    },
+    {
+     "hull": "104",
+     "name": "無錫",
+     "status": "現役"
+    },
+    {
+     "hull": "105",
+     "name": "大連",
+     "status": "現役"
+    },
+    {
+     "hull": "106",
+     "name": "延安",
+     "status": "現役"
+    },
+    {
+     "hull": "107",
+     "name": "遵義",
+     "status": "現役"
+    },
+    {
+     "hull": "108",
+     "name": "咸陽",
+     "status": "現役"
+    },
+    {
+     "hull": "109",
+     "name": "東莞",
+     "status": "現役"
+    },
+    {
+     "hull": "110",
+     "name": "安慶",
+     "status": "現役"
+    },
+    {
+     "hull": "183",
+     "name": "珠海",
+     "status": "2026 年珠海航展公開亮相"
+    }
+   ],
+   "note": "183 珠海艦的入列日期未查到。",
+   "photos": [
+    {
+     "file": "PLANS Nanchang (DDG-101) 20210427.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-04-27",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Nanchang_(DDG-101)_20210427.jpg"
+    },
+    {
+     "file": "PLANS Nanchang (DDG-101) 20211217.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-12-17",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Nanchang_(DDG-101)_20211217.jpg"
+    },
+    {
+     "file": "PLANS Nanchang (DDG-101) 20220927.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2022-09-27",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Nanchang_(DDG-101)_20220927.jpg"
+    },
+    {
+     "file": "PLANS Nanchang (DDG-101) 20211021.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-10-21",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Nanchang_(DDG-101)_20211021.jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "901",
+   "name": "901 型綜合補給艦",
+   "role": "輔助艦",
+   "dims": [
+    240,
+    31,
+    null
+   ],
+   "displacement": "45,000–48,000",
+   "source": "https://en.wikipedia.org/wiki/Type_901_fast_combat_support_ship",
+   "ships": [
+    {
+     "hull": "901",
+     "name": "呼倫湖（原 965）",
+     "status": "現役"
+    },
+    {
+     "hull": "905",
+     "name": "查干湖（原 967）",
+     "status": "現役"
+    }
+   ],
+   "note": "",
+   "photos": [
+    {
+     "file": "PLANS Hulun Lake (AOE-965) 20190726.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2019-07-26",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Hulun_Lake_(AOE-965)_20190726.jpg"
+    },
+    {
+     "file": "PLANS Hulun Lake (AOE-965) 20210427.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-04-27",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Hulun_Lake_(AOE-965)_20210427.jpg"
+    },
+    {
+     "file": "PLANS Hulun Lake (AOE-901) 20211217.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-12-17",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Hulun_Lake_(AOE-901)_20211217.jpg"
+    },
+    {
+     "file": "PLANS Hulun Lake (AOE-965) 20190611.jpg",
+     "bow": "right",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2019-06-11",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Hulun_Lake_(AOE-965)_20190611.jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "903",
+   "name": "903 / 903A 型綜合補給艦",
+   "role": "輔助艦",
+   "dims": [
+    178.5,
+    24.8,
+    null
+   ],
+   "displacement": "23,400–25,000",
+   "source": "https://en.wikipedia.org/wiki/Type_903_replenishment_ship",
+   "ships": [
+    {
+     "hull": "886",
+     "name": "千島湖",
+     "status": "現役"
+    },
+    {
+     "hull": "887",
+     "name": "微山湖",
+     "status": "現役"
+    },
+    {
+     "hull": "889",
+     "name": "太湖",
+     "status": "現役"
+    },
+    {
+     "hull": "890",
+     "name": "巢湖",
+     "status": "現役"
+    },
+    {
+     "hull": "902",
+     "name": "東平湖（原 960）",
+     "status": "現役"
+    },
+    {
+     "hull": "903",
+     "name": "可可西里湖（原 968）",
+     "status": "現役"
+    },
+    {
+     "hull": "904",
+     "name": "高郵湖（原 966）",
+     "status": "現役"
+    },
+    {
+     "hull": "906",
+     "name": "洪湖（原 963）",
+     "status": "現役"
+    },
+    {
+     "hull": "907",
+     "name": "駱馬湖（原 964）",
+     "status": "現役"
+    },
+    {
+     "hull": "892",
+     "name": "艦名未查到",
+     "status": "現役"
+    },
+    {
+     "hull": "893",
+     "name": "艦名未查到",
+     "status": "現役"
+    }
+   ],
+   "note": "903 與 903A 外形相近，共用一個模型。",
+   "photos": [
+    {
+     "file": "People's Liberation Army (Navy) ship PLA(N) Qiandaohu (AO 886) (foreground) and Republic of Korea Navy ship ROKS Wang Geon (DDH 978) steam in close formation during Rim o.jpg",
+     "bow": "right",
+     "author": "U.S. Navy photo by Mass Communication Specialist 1st Class Shannon Renfroe",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "2014-07-25 23:51:28",
+     "page": "https://commons.wikimedia.org/wiki/File:People%27s_Liberation_Army_(Navy)_ship_PLA(N)_Qiandaohu_(AO_886)_(foreground)_and_Republic_of_Korea_Navy_ship_ROKS_Wang_Geon_(DDH_978)_steam_in_close_formation_during_Rim_o.jpg"
+    },
+    {
+     "file": "PLANS Gaoyou Lake (AFS-966) 20211113.jpg",
+     "bow": "left",
+     "author": "日本防衛省・統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2021-11-13",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Gaoyou_Lake_(AFS-966)_20211113.jpg"
+    },
+    {
+     "file": "PLANS Tai Lake (AOR-889) 20150911.jpg",
+     "bow": "right",
+     "author": "防衛省·統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2015-09-11",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Tai_Lake_(AOR-889)_20150911.jpg"
+    },
+    {
+     "file": "PLANS Qiandaohu (AO-886).jpg",
+     "bow": "right",
+     "author": "日本防衛省·統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2014-12-12",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Qiandaohu_(AO-886).jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "908",
+   "name": "908 型綜合補給艦（青海湖）",
+   "role": "輔助艦",
+   "dims": [
+    178.9,
+    25.3,
+    null
+   ],
+   "displacement": "37,600",
+   "source": "https://en.wikipedia.org/wiki/Chinese_replenishment_ship_Qinghaihu",
+   "ships": [
+    {
+     "hull": "885",
+     "name": "青海湖（原 953 南倉）",
+     "status": "現役"
+    }
+   ],
+   "note": "只用一張 1997 年的照片，可能與現況不同。另一張 2003 年照片是碼頭超廣角，會使高度嚴重高估，因此不採用。",
+   "photos": [
+    {
+     "file": "Defense.gov News Photo 970309-N-8421M-002.jpg",
+     "bow": "right",
+     "author": "Petty Officer 3rd Class David Mercil, U.S. Navy",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "Taken on 9 March 199",
+     "page": "https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_970309-N-8421M-002.jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "920",
+   "name": "920 型醫院船",
+   "role": "輔助艦",
+   "dims": [
+    178,
+    24,
+    null
+   ],
+   "displacement": "14,300–25,760",
+   "source": "https://en.wikipedia.org/wiki/Type_920_hospital_ship",
+   "ships": [
+    {
+     "hull": "866",
+     "name": "岱山島（和平方舟）",
+     "status": "現役"
+    },
+    {
+     "hull": "867",
+     "name": "絲路方舟",
+     "status": "現役"
+    },
+    {
+     "hull": "868",
+     "name": "吉祥方舟",
+     "status": "現役"
+    }
+   ],
+   "note": "排水量與寬度各來源不一致：寬度有 24 與 25 m 兩種說法。",
+   "photos": [
+    {
+     "file": "Forty Ships and Submarines Steam in Close Formation During RIMPAC - Peace Ark (866) 160728-N-SI773-3207.jpg",
+     "bow": "left",
+     "author": "Petty Officer 1st Class Ace Rheaume",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "Taken on 28 July 201",
+     "page": "https://commons.wikimedia.org/wiki/File:Forty_Ships_and_Submarines_Steam_in_Close_Formation_During_RIMPAC_-_Peace_Ark_(866)_160728-N-SI773-3207.jpg"
+    },
+    {
+     "file": "Forty Ships and Submarines Steam in Close Formation During RIMPAC - Peace Ark (866) 160728-N-SI773-2686.jpg",
+     "bow": "right",
+     "author": "Petty Officer 1st Class Ace Rheaume",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "Taken on 28 July 201",
+     "page": "https://commons.wikimedia.org/wiki/File:Forty_Ships_and_Submarines_Steam_in_Close_Formation_During_RIMPAC_-_Peace_Ark_(866)_160728-N-SI773-2686.jpg"
+    },
+    {
+     "file": "People's Liberation Army (Navy) ship PLA(N) Peace Ark (T-AH 866) steams in close formation during Rim of the Pacific (RIMPAC) Exercise 2014.jpg",
+     "bow": "left",
+     "author": "U.S. Navy photo by Mass Communication Specialist 1st Class Shannon Renfroe",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "2014-07-25 14:18:46",
+     "page": "https://commons.wikimedia.org/wiki/File:People%27s_Liberation_Army_(Navy)_ship_PLA(N)_Peace_Ark_(T-AH_866)_steams_in_close_formation_during_Rim_of_the_Pacific_(RIMPAC)_Exercise_2014.jpg"
+    },
+    {
+     "file": "People's Liberation Army (Navy) ship PLA(N) Peace Ark (T-AH 866) steams in close formation as one of 42 ships and submarines representing 15 international partner nations during Rim of the Pacific (RIMPAC) Exercise 2014.jpg",
+     "bow": "left",
+     "author": "U.S. Navy photo by Mass Communication Specialist 1st Class Shannon Renfroe",
+     "license": "Public domain",
+     "license_url": "",
+     "date": "2014-07-28",
+     "page": "https://commons.wikimedia.org/wiki/File:People%27s_Liberation_Army_(Navy)_ship_PLA(N)_Peace_Ark_(T-AH_866)_steams_in_close_formation_as_one_of_42_ships_and_submarines_representing_15_international_partner_nations_during_Rim_of_the_Pacific_(RIMPAC)_Exercise_2014.jpg"
+    }
+   ],
+   "symmetric": true
+  },
+  {
+   "id": "904",
+   "name": "904 / 904A / 904B 型島礁補給艦",
+   "role": "輔助艦",
+   "dims": [
+    171.1,
+    24.8,
+    null
+   ],
+   "displacement": "11,000–15,000",
+   "source": "https://en.wikipedia.org/wiki/Type_904_general_stores_issue_ship",
+   "ships": [
+    {
+     "hull": "883",
+     "name": "洞庭湖（904）",
+     "status": "現役"
+    },
+    {
+     "hull": "888",
+     "name": "撫仙湖（904A）",
+     "status": "現役"
+    },
+    {
+     "hull": "961",
+     "name": "軍山湖（904B）",
+     "status": "現役"
+    },
+    {
+     "hull": "962",
+     "name": "瀘沽湖（904B）",
+     "status": "現役"
+    }
+   ],
+   "note": "模型依 904A 撫仙湖艦的單張照片建立。904 較小（156.2 × 20.6 m），904B 的上層結構也不同，套用時請留意。",
+   "photos": [
+    {
+     "file": "PLANS Fuxianhu (AOR-888) 20150610.jpg",
+     "bow": "left",
+     "author": "日本防衛省·統合幕僚監部",
+     "license": "CC BY 4.0",
+     "license_url": "https://creativecommons.org/licenses/by/4.0",
+     "date": "2015-06-10",
+     "page": "https://commons.wikimedia.org/wiki/File:PLANS_Fuxianhu_(AOR-888)_20150610.jpg"
+    }
+   ],
+   "symmetric": true
+  }
+ ]
+}

@@ -32,3 +32,22 @@ def test_cutout_keeps_only_the_main_target():
     from PIL import Image
     from build_model import cutout
     a = np.zeros((300, 500, 4), "uint8"); a[100:180, 100:400] = 200; a[20:40, 20:60] = 200; q, rest = cutout(Image.fromarray(a), None); m = mask_of(q); assert .02 < rest < .05 and np.asarray(q.convert("L"))[:300].max() < 10 and m.any()
+
+
+def test_bow_direction_from_photo():
+    """船頭朝 +x。各拍攝方位標明船頭在哪一側，正反兩種模型都要判對。"""
+    from agree import bow_forward
+    p = ship(); poses = [(-70, "right"), (-110, "right"), (80, "left"), (120, "left"), (20, "near"), (165, "far")]
+    for m, (_, b) in zip(shots(p, [[y, 12, 0, .4] for y, _ in poses]), poses): assert bow_forward(p, m, b) and not bow_forward(p * [-1, -1, 1], m, b), b
+
+
+def test_known_width_only_changes_height():
+    M = shots(ship(), V); w, h, _ = proportions(ship() * [1, 1, .75], M, fixed_width=True); assert w == 1 and abs(h * .75 - 1) < .1
+
+
+def test_mirror_removes_a_false_bulge():
+    """右舷正確、左舷多一塊假凸塊的船：鏡射後左右對稱、凸塊消失，寬度回到實際值。"""
+    from build_model import mirror
+    p = np.array([[.5, 0], [.3, .07], [-.5, .07], [-.5, -.07], [.3, -.07]]); hull = trimesh.convex.convex_hull(np.concatenate([np.c_[p, np.zeros(5)], np.c_[p, np.full(5, .1)]])); bad = trimesh.util.concatenate([hull, trimesh.creation.box((.3, .1, .05), trimesh.transformations.translation_matrix((-.05, .1, .05)))]).subdivide().subdivide()
+    a = np.radians(4); R = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]]); v, f, c = mirror(bad.vertices @ R.T, bad.faces, np.zeros((len(bad.vertices), 3)), -1)
+    assert abs(np.ptp(bad.vertices[:, 1]) - .22) < .01 and abs(np.ptp(v[:, 1]) - .14) < .01 and abs(np.ptp(v[:, 0]) - 1) < .01 and len(c) == len(v) and trimesh.Trimesh(v, f).volume > 0
