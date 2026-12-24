@@ -1,4 +1,5 @@
-"""彙整 raw.jsonl：python summarize.py。平移階段的 first 無效（沿用縮放階段的計時器），不採用。"""
+"""彙整 raw.jsonl：python summarize.py。raw.jsonl 由舊版量測腳本產生：平移階段的 first 無效（沿用縮放階段的計時器），不採用。
+新版腳本以視窗完整覆蓋判斷完成，並以 reused 標示沿用現有圖磚；兩版的結果請勿混合彙整。"""
 import json
 from pathlib import Path
 from statistics import median

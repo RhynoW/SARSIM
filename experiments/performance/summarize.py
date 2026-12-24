@@ -5,6 +5,7 @@ g=collections.defaultdict(list)
 for r in rows: g[r['scene'],r['state'],r['phase']].append(r)
 out=[]
 for (s,st,p),v in g.items():
+    # settle：操作序列返回後（含最後一次 200 ms 等待）的剩餘等待；返回前已載完者為負值，以 0 計
     key='settle' if p=='fast_pan' else 'full'; bad=[r for r in v if r['timeout'] or r['errors'] or r[key] is None]
     ok=[r for r in v if r not in bad]; f=np.array([max(0,r[key]) for r in ok]); vis=np.array([r['visible'] for r in ok if r['visible'] is not None])
     if not len(f): continue
