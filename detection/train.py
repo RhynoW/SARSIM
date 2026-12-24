@@ -4,8 +4,9 @@ python train.py speed [--size …]                                             �
 python train.py eval <名稱>                                                  以最後的 EMA 權重評估，分來源列出
 
 訓練資料只用 clean_sardet.py 的輸出（CC BY-NC 4.0），因此權重也限非商業使用。
+每輪先存檔（last.pt 供接續，ema_XX.pt 供評估），再以獨立程序評估。正式結果固定採用最後一輪，不挑最高分的一輪。
 一輪 = 抽 DRAWS 張（約等於不重複海面數），依 manifest.csv 的 weight 抽樣。"""
-import argparse, csv, ctypes, json, math, os, sys, time
+import argparse, csv, ctypes, json, math, os, subprocess, sys, time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -177,10 +178,21 @@ def save(path, obj): torch.save(obj, str(path) + ".tmp"); os.replace(str(path) +
 def run(a):
     out = RUNS / a.name; out.mkdir(parents=True, exist_ok=True); cfg = dict(size=a.size, epochs=a.epochs, batch=a.batch, lr=a.lr, side=SIDE, draws=DRAWS, seed=SEED, base=BASE[a.size], data="SARDet-100K ships, clean_sardet.py", license="CC BY-NC 4.0"); f = out / "config.json"
     if f.exists() and json.loads(f.read_text(encoding="utf8")) != json.loads(json.dumps(cfg)): sys.exit("設定與先前的同名訓練不同，請換名稱")
-    f.write_text(json.dumps(cfg, indent=1), encoding="utf8"); awake(True); torch.manual_seed(SEED); torch.backends.cudnn.benchmark = True; torch.set_float32_matmul_precision("high")
-    R, V = load_split("train"), load_split("val"); m = model(a.size).cuda().train(); opt = torch.optim.AdamW(groups(m, a.lr), betas=(.9, .999), fused=True); ema = Ema(m); steps = DRAWS // a.batch; total = steps * a.epochs; first = 0; ck = out / "last.pt"
+    f.write_text(json.dumps(cfg, indent=1), encoding="utf8"); awake(True); torch.manual_seed(SEED); torch.set_float32_matmul_precision("high")
+    R, V = load_split("train"), load_split("val"); m = model(a.size).cuda().train(); opt = torch.optim.AdamW(groups(m, a.lr), betas=(.9, .999), fused=True); ema = Ema(m); steps = DRAWS // a.batch; total = steps * a.epochs; first = 0; ck = out / "last.pt"; log = out / "log.jsonl"
+    def score(ep, info):
+        """在另一個程序評估並記錄一輪。這台電腦在訓練程序內釋放 GPU 記憶體後再評估，會發生非法存取（可重現），因此分開執行。"""
+        t = time.time(); w = out / f"ema_{ep:02}.pt"
+        for k in range(3):
+            q = subprocess.run([sys.executable, "-X", "utf8", str(H / "train.py"), "score", str(w), "--size", a.size], capture_output=True, text=True, encoding="utf8"); e = q.stdout.strip().splitlines()[-1:] if not q.returncode else []
+            if e: e = json.loads(e[0]); break
+            print(f"第 {ep} 輪評估失敗（第 {k + 1} 次）：{q.stderr[-300:]}", flush=True)
+        else: return print(f"第 {ep} 輪沒有評估結果，權重保留在 {w.name}", flush=True)
+        with open(log, "a", encoding="utf8") as h: h.write(json.dumps(dict(epoch=ep, **info, eval_s=round(time.time() - t), **e), ensure_ascii=False) + "\n")
+        print(f"== 第 {ep} 輪：平均 AP50 {e['mean_ap50']:.3f} AP {e['mean_ap']:.3f}｜" + "，".join(f"{k} {v['ap50']:.3f}" for k, v in e["sources"].items()) + f"｜{info}", flush=True)
     if ck.exists():
-        s = torch.load(ck, map_location="cuda", weights_only=True); m.load_state_dict(s["model"]); ema.m.load_state_dict(s["ema"]); ema.n = s["n"]; opt.load_state_dict(s["opt"]); first = s["epoch"]; print("接續第", first + 1, "輪", flush=True)
+        s = torch.load(ck, map_location="cuda", weights_only=True); m.load_state_dict(s["model"]); ema.m.load_state_dict(s["ema"]); ema.n = s["n"]; opt.load_state_dict(s["opt"]); first = s["epoch"]; print("已完成", first, "輪，接續", flush=True)
+        if first not in ([json.loads(x)["epoch"] for x in open(log, encoding="utf8")] if log.exists() else []): score(first, s["info"])
     for ep in range(first, a.epochs):
         t = time.time(); tot = torch.zeros((), device="cuda"); bad = 0; g = torch.Generator("cuda").manual_seed(SEED + ep); torch.manual_seed(SEED + ep)
         for i, (x, b) in enumerate(batches(R, ep, a.batch, steps)):
@@ -192,10 +204,8 @@ def run(a):
                 continue
             opt.step(); ema.update(m); tot += loss.detach()
             if i % 100 == 99: print(f"輪 {ep + 1} 步 {i + 1}/{steps} 損失 {tot.item() / (i + 1 - bad):.3f} {(time.time() - t) / (i + 1):.3f} 秒/步", flush=True)
-        t1 = time.time(); e = evaluate(ema.m, V); r = dict(epoch=ep + 1, loss=tot.item() / max(1, steps - bad), skipped=bad, train_s=round(t1 - t), eval_s=round(time.time() - t1), **e)
-        save(ck, dict(model=m.state_dict(), ema=ema.m.state_dict(), n=ema.n, opt=opt.state_dict(), epoch=ep + 1))
-        with open(out / "log.jsonl", "a", encoding="utf8") as h: h.write(json.dumps(r, ensure_ascii=False) + "\n")
-        print(f"== 第 {ep + 1} 輪：平均 AP50 {e['mean_ap50']:.3f} AP {e['mean_ap']:.3f}｜" + "，".join(f"{k} {v['ap50']:.3f}" for k, v in e["sources"].items()) + f"｜略過 {bad} 步，{r['train_s']}+{r['eval_s']} 秒", flush=True)
+        info = dict(loss=round(tot.item() / max(1, steps - bad), 3), skipped=bad, train_s=round(time.time() - t))
+        save(ck, dict(model=m.state_dict(), ema=ema.m.state_dict(), n=ema.n, opt=opt.state_dict(), epoch=ep + 1, info=info)); save(out / f"ema_{ep + 1:02}.pt", ema.m.state_dict()); score(ep + 1, info)
     ema.m.save_pretrained(out / "model"); awake(False); print("訓練完成", flush=True)
 
 
@@ -209,10 +219,12 @@ def speed(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("what", choices=("run", "speed", "eval")); p.add_argument("name", nargs="?"); p.add_argument("--size", choices=BASE, default="small"); p.add_argument("--epochs", type=int, default=30); p.add_argument("--batch", type=int, default=32); p.add_argument("--lr", type=float, default=2e-4); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("what", choices=("run", "speed", "eval", "score")); p.add_argument("name", nargs="?"); p.add_argument("--size", choices=BASE, default="small"); p.add_argument("--epochs", type=int, default=30); p.add_argument("--batch", type=int, default=32); p.add_argument("--lr", type=float, default=2e-4); a = p.parse_args()
     if a.what == "speed": return speed(a)
     if not a.name: p.error("需要名稱")
     if a.what == "run": return run(a)
+    if a.what == "score":   # 供 run 呼叫：評估一份 EMA 權重，最後一行輸出 JSON
+        m = model(a.size).cuda(); m.load_state_dict(torch.load(a.name, map_location="cuda", weights_only=True)); return print(json.dumps(evaluate(m, load_split("val"))))
     from transformers import DFineForObjectDetection as M
     print(json.dumps(evaluate(M.from_pretrained(RUNS / a.name / "model").cuda(), load_split("val")), ensure_ascii=False, indent=1))
 
