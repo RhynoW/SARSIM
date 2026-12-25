@@ -1,6 +1,7 @@
 """ICEYE Open Data 查詢網頁服務。執行：python app.py [--port 8000]"""
 
 import argparse
+import gzip
 import base64
 import csv
 import io
@@ -12,9 +13,10 @@ from flask import Flask, Response, abort, jsonify, render_template, request, sen
 from rasterio.errors import RasterioError
 from werkzeug.exceptions import HTTPException
 
+import capella
 import umbra
 from catalog import EXPORTED, Catalog, find_data_dir, public
-from imagery import VERSION, Busy, Cancelled, ImageError, product_properties
+from imagery import VERSION, Busy, Cancelled, ImageError
 from sealevel import SeaLevel
 from thumbs import Thumbs
 from tilecache import TileCache
@@ -62,15 +64,16 @@ def create_app(catalog=None, viewer=None):
     if catalog is None:
         catalog = Catalog(DATA_DIR, os.path.join(HERE, "synced_items.json"), sync_interval=float(os.environ.get("ICEYE_SYNC_INTERVAL", 0)))
         extra = umbra.load()  # 已轉檔的 Umbra 場景；沒有檔案時為空
+        extra |= capella.load()
         catalog.scenes.update(extra)
     if viewer is None:
         folder = os.environ.get("ICEYE_TILE_CACHE_DIR")  # 未設定時不使用磁碟快取
         disk = TileCache(folder, VERSION, float(os.environ.get("ICEYE_TILE_CACHE_MB", 2000)) * 1e6) if folder else None
-        viewer = umbra.LocalViewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
+        viewer = capella.OpenViewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
 
-    app.extensions["iceye"] = {"catalog": catalog, "viewer": viewer, "properties": product_properties}  # 供模擬功能讀取真實影像
+    app.extensions["iceye"] = {"catalog": catalog, "viewer": viewer, "properties": capella.properties}  # 供模擬功能讀取真實影像
     thumbs = Thumbs()
-    thumbs._data.update(umbra.thumbs(extra))
+    thumbs._data.update(umbra.thumbs(extra) | {k: v for k, v in capella.thumbs().items() if k in extra})
     sea = SeaLevel()
 
     def search():
@@ -98,7 +101,7 @@ def create_app(catalog=None, viewer=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html", simulator="simulator" in app.blueprints, umbra=bool(extra))
+        return render_template("index.html", simulator="simulator" in app.blueprints, providers="・".join(["ICEYE", *sorted({s["provider"] for s in extra.values()}, reverse=True)]) if extra else "ICEYE Open Data")
 
     @app.get("/report")
     def report():
@@ -116,7 +119,7 @@ def create_app(catalog=None, viewer=None):
         if offset < 0 or limit < 0:
             raise ValueError("offset 與 limit 不可為負數")
         return jsonify(total=len(found), scenes=[
-            {k: v for k, v in public(s).items() if k != "assets"} for s in found[offset:offset + limit]
+            {k: v for k, v in public(s).items() if k not in ("assets", "position_note")} for s in found[offset:offset + limit]
         ])
 
     @app.get("/api/scenes/<scene_id>")
@@ -177,6 +180,10 @@ def create_app(catalog=None, viewer=None):
 
     @app.after_request
     def security_headers(response):
+        if response.mimetype == "application/json" and "gzip" in request.headers.get("Accept-Encoding", "") and (response.content_length or 0) > 10_000:
+            response.set_data(gzip.compress(response.get_data(), 5))  # 場景清單壓縮後約為十分之一
+            response.headers["Content-Encoding"] = "gzip"
+            response.headers["Vary"] = "Accept-Encoding"
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"  # OpenStreetMap 要求提供來源網站

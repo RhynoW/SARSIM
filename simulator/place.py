@@ -18,7 +18,7 @@ def metres(lat):
 
 
 def geometry(product, props, lon, lat):
-    """該點的入射角、遠離雷達的方位角與解析度。"""
+    """該點的入射角、遠離雷達的方位角與解析度。地理編碼影像（北方朝上）由 sarsim:away 提供方位角。"""
     if props.get("iceye:orientation") != "shadows-down": raise ValueError("這一景沒有註明影像方向，無法模擬")
     near, far = props.get("iceye:incidence_angle_near"), props.get("iceye:incidence_angle_far"); mid = props.get("view:incidence_angle")
     if not (near and far): near = far = mid
@@ -28,7 +28,7 @@ def geometry(product, props, lon, lat):
     f = row / h; x, y = product.locator.to_lonlat(np.array([row - 50, row + 50]), np.array([col, col])); ex, ny = metres(lat); a, b = (x[1] - x[0]) * ex, (y[1] - y[0]) * ny
     r0, r1 = props.get("iceye:resolution_range_near"), props.get("iceye:resolution_range_far"); rr = r0 + (r1 - r0) * f if r0 and r1 else props.get("sar:resolution_range"); ra = props.get("sar:resolution_azimuth")
     if not (rr and ra): raise ValueError("這一景沒有解析度資料，無法模擬")
-    return dict(incidence=round(near + (far - near) * f, 2), skew=float(np.clip(props.get("sarsim:skew") or 0., -3, 3)), away=round(math.degrees(math.atan2(a, b)) % 360, 2), range_res=round(float(np.clip(rr, .1, 20)), 3), azimuth_res=round(float(np.clip(ra, .1, 20)), 3), looks=int(np.clip((props.get("sar:looks_range") or 1) * (props.get("sar:looks_azimuth") or 1), 1, 16)))
+    return dict(incidence=round(near + (far - near) * f, 2), skew=float(np.clip(props.get("sarsim:skew") or 0., -3, 3)), away=props.get("sarsim:away", round(math.degrees(math.atan2(a, b)) % 360, 2)), range_res=round(float(np.clip(rr, .1, 20)), 3), azimuth_res=round(float(np.clip(ra, .1, 20)), 3), looks=int(np.clip((props.get("sar:looks_range") or 1) * (props.get("sar:looks_azimuth") or 1), 1, 16)))
 
 
 def outline(v, f, dims):

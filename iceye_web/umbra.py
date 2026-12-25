@@ -24,6 +24,7 @@ def load(folder=FOLDER, listing=os.path.join(HERE, "umbra.json")):
         scene = {k: v for k, v in entry.items() if k != "sicd"}
         scene["assets"] = {k: f"/api/umbra/{entry['id']}/{name}" for k, name in FILES.items()} | {"sicd": entry["sicd"]}
         scene["_folder"] = place
+        scene["position_note"] = "定位使用場景中心的固定高度，未做地形校正，也沒有海面位置修正；地面高度每差 100 公尺，位置可能偏移 100 公尺以上。"
         finish(scene)
         scene["_text"] += " " + fold(f"{scene['site']} Umbra")
         scenes[scene["id"]] = scene
@@ -33,6 +34,8 @@ def load(folder=FOLDER, listing=os.path.join(HERE, "umbra.json")):
 def thumbs(scenes):
     found = {}
     for scene in scenes.values():
+        if "_folder" not in scene:
+            continue
         path = os.path.join(scene["_folder"], "thumb.jpg")
         if os.path.isfile(path):
             with open(path, "rb") as f:

@@ -81,3 +81,11 @@ def test_squinted_layover_moves_sideways_on_the_map(skew):
         im = picture(overlay(f, dict(PROPS, **{"sarsim:skew": k}), *box(), [6, 6, 60], LON, LAT, 0., material="concrete")["image"])[..., 0].astype(float); R = overlay(f, dict(PROPS, **{"sarsim:skew": k}), *box(), [6, 6, 60], LON, LAT, 0., material="concrete"); (s, w), (n, e) = R["bounds"]; H, W = im.shape
         y, x = np.mgrid[:H, :W]; E, N = (w + (x + .5) / W * (e - w) - LON) * metres(LAT)[0], (n - (y + .5) / H * (n - s) - LAT) * metres(LAT)[1]; bright = (cv2.GaussianBlur(im, (0, 0), 1.5) > np.percentile(im, 98)) & (E < -35) & (E > -80); got.append(np.median(N[bright])); assert R["geometry"]["skew_m"] == 60 * k
     assert abs(got[0]) < 4 and 25 < (got[1] - got[0]) * skew < 60
+
+
+def test_geocoded_image_uses_the_given_bearing():
+    """北方朝上的影像：方位角取自 sarsim:away，陰影仍落在遠離雷達側。"""
+    p = {"iceye:orientation": "shadows-down", "view:incidence_angle": 35., "sar:resolution_range": 1., "sar:resolution_azimuth": 1., "sar:looks_azimuth": 8, "sarsim:away": 60.}; f = Fake(180., -1); assert geometry(f, p, LON, LAT)["away"] == 60.
+    R = overlay(f, p, *box(), [20, 20, 20], LON, LAT, 0.); im = picture(R["image"]); (s, w), (n, e) = R["bounds"]; H, W = im.shape[:2]
+    def patch(b, d): t = math.radians(b); x, y = LON + d * math.sin(t) / metres(LAT)[0], LAT + d * math.cos(t) / metres(LAT)[1]; c, q = int((x - w) / (e - w) * W), int((n - y) / (n - s) * H); return im[q - 3:q + 4, c - 3:c + 4, 0].mean()
+    assert patch(60, 17) + 15 < patch(60, 45) and patch(60, 17) + 15 < patch(240, 45)

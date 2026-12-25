@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ 'ICEYE・Umbra' if umbra else 'ICEYE Open Data' }} 查詢</title>
+<title>{{ providers }} 查詢</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/vendor/leaflet.css">
 <link rel="stylesheet" href="/static/style.css">
@@ -22,7 +22,7 @@
     <a href="/report" title="測試報告"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h7"/></svg><span>報告</span></a>
   </nav>
   <form id="filters" data-side>
-    <div class="head"><h1>{{ 'ICEYE・Umbra' if umbra else 'ICEYE Open Data' }} 查詢</h1><button type="button" class="collapse">收折</button></div>
+    <div class="head"><h1>{{ providers }} 查詢</h1><button type="button" class="collapse">收折</button></div>
     <label>關鍵字
       <input type="search" name="q" placeholder="地名、國家、衛星或場景 ID">
     </label>

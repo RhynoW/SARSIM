@@ -472,7 +472,7 @@ async function openViewer(s, link) {
     reading, draw, exports,
     ...(grd.calibration_pending ? [el("button", { type: "button", textContent: "重新讀取校正資料", onclick: () => openViewer(s) })] : []),
     el("details", {}, el("summary", { textContent: "詳細資訊" }), el("div", { className: "id", textContent: s.id }),
-      note(`定位使用場景平均高度 ${grd.reference_height.toFixed(0)} 公尺，未做地形校正；地面高度每差 100 公尺，位置可能偏移 100 公尺以上。點選影像時會另列海面目標的修正位置；影像、匯出檔與陸地目標不修正。`),
+      note(s.position_note || `定位使用場景平均高度 ${grd.reference_height.toFixed(0)} 公尺，未做地形校正；地面高度每差 100 公尺，位置可能偏移 100 公尺以上。點選影像時會另列海面目標的修正位置；影像、匯出檔與陸地目標不修正。`),
       note("GRD 校正：" + grd.calibration_note + (grd.calibrated ? "。未扣除雜訊，絕對輻射精度未經本工具驗證。" : "")),
       ...(grd.rejected_gcps ? [note(`已排除 ${grd.rejected_gcps} 個異常的產品控制點。`)] : [])));
 }

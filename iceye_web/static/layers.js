@@ -210,7 +210,7 @@ map.on("scenechange", () => { // 標示目前場景的影像提供者
 });
 // 分享網址：#scene=…；由 share() 產生
 const link = new URLSearchParams(location.hash.slice(1));
-const linked = /^(ICEYE|UMBRA)_[\w.-]+$/.test(link.get("scene") || "");
+const linked = /^(ICEYE|UMBRA|CAPELLA)_[\w.-]+$/.test(link.get("scene") || "");
 const savedBase = linked ? (BASES[link.get("base")] ? link.get("base") : "esri") : store.get("base");
 const restorable = BASES[savedBase] && (!BASES[savedBase].key || store.get(BASES[savedBase].key));
 
