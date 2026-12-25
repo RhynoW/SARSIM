@@ -76,5 +76,7 @@
 <script src="/static/vendor/leaflet.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/layers.js"></script>
-</body>
+{% if simulator %}<link rel="stylesheet" href="/simulator/compare.css">
+<script src="/simulator/compare.js"></script>
+{% endif %}</body>
 </html>

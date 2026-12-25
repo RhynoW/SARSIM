@@ -3,11 +3,12 @@ import io, json, os, queue, re, shutil, subprocess, sys, threading, time, uuid
 from dataclasses import fields
 from pathlib import Path
 import cv2, numpy as np
-from flask import Blueprint, Response, abort, jsonify, request, send_from_directory
+from flask import Blueprint, Response, abort, current_app, jsonify, request, send_from_directory
 from PIL import Image, ImageOps, UnidentifiedImageError
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
 from build_model import installed  # noqa: E402
+from place import outline, overlay  # noqa: E402
 from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture, simulate  # noqa: E402
 
 FLEET = H / "fleet.json"
@@ -256,6 +257,30 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         j = request.get_json(); known = {x.name for x in fields(Shot)}
         if not isinstance(j, dict) or set(j) - known: raise ValueError("含有不認得的參數")
         return jsonify(S.shoot(i, Shot(**j)))
+
+    # ---- 放到真實影像上比對 ----
+    def sized(i):
+        v, f, _, m = S.mesh(i)
+        if not m["dims"]: raise ValueError("請先在「模擬」頁設定這個模型的長、寬、高")
+        return v, f, m
+
+    @b.get("/api/sim/models/<i>/outline")
+    def top_view(i): v, f, m = sized(i); return jsonify(id=i, name=m["name"], dims=m["dims"], given=given_of(m), outline=outline(v, f, m["dims"]))
+
+    props = {}
+
+    @b.post("/api/sim/models/<i>/overlay")
+    def place_on_scene(i):
+        """在一景 GRD 的指定位置模擬。body：scene, lon, lat, heading（真方位），可選 low, high, surface, material, draft。"""
+        j = request.get_json(); known = {"scene", "lon", "lat", "heading", "low", "high", "surface", "material", "draft"}
+        if not isinstance(j, dict) or set(j) - known or not {"scene", "lon", "lat", "heading"} <= set(j): raise ValueError("參數不完整或含有不認得的參數")
+        site = current_app.extensions.get("iceye") or abort(404); scene = site["catalog"].scenes.get(j.pop("scene")) or abort(404); v, f, m = sized(i)
+        if "grd-json" not in scene["assets"]: raise ValueError("這一景沒有 GRD 拍攝資料，無法模擬")
+        product = site["viewer"].product(scene, "GRD")
+        if scene["id"] not in props:
+            if len(props) > 200: props.clear()
+            props[scene["id"]] = site["properties"](scene, product.path)
+        return jsonify(overlay(product, props[scene["id"]], v, f, m["dims"], **j))
 
     @b.get("/api/sim/models/<i>/shots/<s>/<kind>")
     def shot_file(i, s, kind):

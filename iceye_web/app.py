@@ -13,7 +13,7 @@ from rasterio.errors import RasterioError
 from werkzeug.exceptions import HTTPException
 
 from catalog import EXPORTED, Catalog, find_data_dir, public
-from imagery import VERSION, Busy, Cancelled, ImageError, Viewer
+from imagery import VERSION, Busy, Cancelled, ImageError, Viewer, product_properties
 from sealevel import SeaLevel
 from thumbs import Thumbs
 from tilecache import TileCache
@@ -64,6 +64,7 @@ def create_app(catalog=None, viewer=None):
         disk = TileCache(folder, VERSION, float(os.environ.get("ICEYE_TILE_CACHE_MB", 2000)) * 1e6) if folder else None
         viewer = Viewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
 
+    app.extensions["iceye"] = {"catalog": catalog, "viewer": viewer, "properties": product_properties}  # 供模擬功能讀取真實影像
     thumbs = Thumbs()
     sea = SeaLevel()
 
