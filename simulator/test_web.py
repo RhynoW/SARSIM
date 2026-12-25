@@ -122,3 +122,14 @@ def test_given_and_estimated_sizes_match_the_exported_box(tmp_path):
     r = c.post(u + "/choose", json=dict(photo=0)).json; assert r["dims"] == [100.25, 20.1, 40.1]            # 換模型：推估的高依新模型重算
     r = c.post(u + "/pose", json=dict(turn=np.eye(3).tolist(), dims=[100.25, 25, 40.1], given=[True, True, False])).json; assert c.post(u + "/choose", json=dict(photo=1)).json["dims"] == [100.25, 25, 30.1] and r["given"] == [True, True, False]
     assert c.post(u + "/pose", json=dict(turn=np.eye(3).tolist(), dims=[9, 9, 9], given="x")).status_code == 400
+
+
+def test_old_records_do_not_guess_where_sizes_came_from(tmp_path):
+    """Codex 019：舊紀錄沒有 given。手填的尺寸不可標成推估；能證明的才標明。"""
+    c = make(tmp_path); m, u = ready(c); p = tmp_path / "models" / m["id"] / "meta.json"; E = np.eye(3).tolist()
+    for known, dims, want in (([None] * 3, [10, 6, 4], [None] * 3), ([100, 25, None], [100, 25, 30], [True, True, False]), ([100, 25, None], [100, 25, 33], [True, True, None]), ([100, None, None], [90, 18, 27], [None] * 3), ([100.25, None, None], [100.2, 20.1, 30.1], [True, False, False])):
+        old = json.loads(p.read_text(encoding="utf8")); old.pop("given", None); old.update(known=known, dims=dims, chosen=1); p.write_text(json.dumps(old), encoding="utf8"); g = c.get(u).json
+        assert g["given"] == want and g["dims"] == dims, (known, dims, g["given"])
+    old.update(known=[None] * 3, dims=[10, 6, 4]); p.write_text(json.dumps(old), encoding="utf8"); b = c.get(u + "/model.obj").data; assert b"height 4 source not recorded" in b and np.allclose(trimesh.load(io.BytesIO(b), file_type="obj").extents, [10, 6, 4], atol=1e-3)
+    assert c.post(u + "/choose", json=dict(photo=0)).json["dims"] == [10, 6, 4]                       # 來源不明的邊不重算
+    r = c.post(u + "/pose", json=dict(turn=E, dims=[10, 6, 5], given=[None, None, True])).json; assert r["given"] == [None, None, True] and c.get(u).json["given"] == [None, None, True]

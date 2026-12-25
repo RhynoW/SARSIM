@@ -109,13 +109,26 @@ def estimate(known, extent):
     return (None, f"模型完成，但由照片推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
 
 
-def given_of(m): return m.get("given") or [k is not None for k in m.get("known") or [None] * 3]
+SOURCE = {True: ("輸入", "given"), False: ("推估", "estimated"), None: ("來源未記錄", "source not recorded")}
+
+
+def given_of(m):
+    """各邊尺寸的來源：True 使用者提供、False 照片推估、None 未記錄。
+    舊紀錄沒有這項資料，只有能由其他欄位證明的才標明：與上傳時輸入值相同，或與當時自動推估的結果相同。"""
+    if m.get("given"): return m["given"]
+    known, dims = m.get("known") or [None] * 3, m.get("dims")
+    if not dims: return [k is not None for k in known]
+    e = next((c["extent"] for c in m["candidates"] if c["photo"] == m["chosen"] and c.get("extent")), None); out = []
+    for i, (k, d) in enumerate(zip(known, dims)):
+        if k is not None: out.append(True if d in (k, round(k, 1)) else None)
+        else: out.append(False if known[0] and e and d == round(known[0] * e[i] / e[0], 1) else None)
+    return out
 
 
 def flags_of(x):
-    """哪些邊由使用者提供；其餘是照片推估。未附時視為全部由使用者提供。"""
+    """套用尺寸時附上的來源。未附時視為全部由使用者提供。"""
     if x is None: return [True] * 3
-    if not isinstance(x, list) or len(x) != 3 or not all(isinstance(v, bool) for v in x): raise ValueError("given 須為三個布林值")
+    if not isinstance(x, list) or len(x) != 3 or not all(v is None or isinstance(v, bool) for v in x): raise ValueError("given 須為三個布林值或 null")
     return x
 
 
@@ -210,7 +223,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def choose(i):
         k, m = request.get_json().get("photo"), S.meta(i)
         if k not in [c["photo"] for c in m["candidates"]] or isinstance(k, bool): raise ValueError("沒有這個模型")
-        known = [d if g else None for d, g in zip(m["dims"] or m["known"], given_of(m))]; new = {}
+        known = [None if g is False else d for d, g in zip(m["dims"] or m["known"], given_of(m))]; new = {}
         if known[0]: d, text = estimate(known, next(c for c in m["candidates"] if c["photo"] == k)["extent"]); new = dict(dims=d, text=text)      # 推估的邊屬於原來的模型，換模型要重算
         return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist(), given=given_of(m), known=known if m["dims"] else m["known"], **new))
 
@@ -237,7 +250,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         v, f, c, m = S.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
         e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
-        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey; " + ", ".join(f"{n} {d:g} {'given' if g else 'estimated'}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
 
     @b.get("/api/sim/models/<i>/photo/<int:k>")
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")

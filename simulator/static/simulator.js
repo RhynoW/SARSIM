@@ -51,7 +51,7 @@ function ratio() {
 }
 const dirty = () => { $('#radar').disabled = true; show(); };
 $$('[data-turn]').forEach(b => b.onclick = () => { turn = mul(TURN[b.dataset.turn], turn); dirty(); });
-let given = [false, false, false];      // 哪些邊是使用者提供的；其餘由照片推估
+let given = [false, false, false];      // 哪些邊是使用者提供的；false 為照片推估，null 為舊紀錄沒有記下來源
 boxes.forEach((b, i) => b.oninput = () => { given[i] = true; dirty(); });
 $('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(L >= .5)) return say('請先輸入長度', true); say(); for (const i of [1, 2]) { const v = L * e[i] / e[0]; boxes[i].value = +v.toFixed(v >= 10 ? 1 : 2); given[i] = false; } dirty(); if (!dims()) say('推估的寬或高超出 0.5–1000 公尺，請自行修改', true); };
 $('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d, given }); say('尺寸已套用'); ready(); $('#step3').open = true; });
@@ -67,7 +67,7 @@ function why() {     // 選擇依據：修正前的平均吻合度扣掉拉伸�
   $('#why tbody').replaceChildren(...C.map(c => { const r = document.createElement('tr'); if (c.photo === cur.chosen) r.className = 'on'; r.append(...[`照片 ${c.photo + 1}${c.photo === cur.chosen ? '（採用）' : ''}`, (c.fit ?? c.rank + pen(c)).toFixed(3), `${c.stretch.toFixed(2)} 倍`, c.rank.toFixed(3)].map(t => el('td', t))); return r; }));
   const fit = c => c.fit ?? c.rank + pen(c), best = C.reduce((a, b) => fit(b) > fit(a) ? b : a); $('#why p').textContent = '選擇分數＝平均吻合度－0.12×|ln(拉伸倍率)|，由程式選最高者。吻合度只描述輸入照片的輪廓，不代表三維尺寸的精度。' + (best.photo !== top.photo ? `這次照片 ${best.photo + 1} 的平均吻合度最高，但需要拉伸 ${best.stretch.toFixed(2)} 倍才符合已知的寬度，所以照片 ${top.photo + 1} 的選擇分數較高。` : '');
 }
-function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.map((x, i) => `${'長寬高'[i]} ${x} m（${cur.given[i] ? '輸入' : '推估'}）`).join('、')}` : ''}`; } }
+function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.map((x, i) => `${'長寬高'[i]} ${x} m（${{ true:'輸入', false:'推估' }[cur.given[i]] ?? '來源未記錄'}）`).join('、')}` : ''}`; } }
 
 // ---- 模型清單 ----
 function models() {
