@@ -1,0 +1,100 @@
+{
+ "image": "Umbra Open Data 2023-01-24 Mailiao (CC BY 4.0)",
+ "tanks": 28,
+ "tanks_used_for_height": 18,
+ "incidence": 45.656,
+ "diameter": 86.0,
+ "wall_height": 23.2,
+ "layover_shift": 22.7,
+ "roof_height_median": 8.9,
+ "rows": [
+  {
+   "azimuth": 8,
+   "base": {
+    "formula": 0.8,
+    "real": 0,
+    "simulated": 0
+   },
+   "shadow_end": {
+    "formula": 109.0,
+    "real": 114,
+    "simulated": 109
+   }
+  },
+  {
+   "azimuth": 12,
+   "base": {
+    "formula": 1.7,
+    "real": 1,
+    "simulated": 1
+   },
+   "shadow_end": {
+    "formula": 108.0,
+    "real": 113,
+    "simulated": 107
+   }
+  },
+  {
+   "azimuth": 16,
+   "base": {
+    "formula": 3.1,
+    "real": 3,
+    "simulated": 3
+   },
+   "shadow_end": {
+    "formula": 106.6,
+    "real": 111,
+    "simulated": 106
+   }
+  },
+  {
+   "azimuth": 20,
+   "base": {
+    "formula": 4.9,
+    "real": 5,
+    "simulated": 4
+   },
+   "shadow_end": {
+    "formula": 104.8,
+    "real": 108,
+    "simulated": 105
+   }
+  },
+  {
+   "azimuth": 24,
+   "base": {
+    "formula": 7.3,
+    "real": 7,
+    "simulated": 7
+   },
+   "shadow_end": {
+    "formula": 102.4,
+    "real": 107,
+    "simulated": 102
+   }
+  },
+  {
+   "azimuth": 28,
+   "base": {
+    "formula": 10.4,
+    "real": 9,
+    "simulated": 9
+   },
+   "shadow_end": {
+    "formula": 99.4,
+    "real": 102,
+    "simulated": 99
+   }
+  }
+ ],
+ "real_minus_simulated": {
+  "base": {
+   "mean": 0.2,
+   "max_abs": 1
+  },
+  "shadow_end": {
+   "mean": 4.5,
+   "max_abs": 6
+  }
+ }
+}

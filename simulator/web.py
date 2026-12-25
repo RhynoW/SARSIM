@@ -114,15 +114,11 @@ SOURCE = {True: ("輸入", "given"), False: ("推估", "estimated"), None: ("來
 
 def given_of(m):
     """各邊尺寸的來源：True 使用者提供、False 照片推估、None 未記錄。
-    舊紀錄沒有這項資料，只有能由其他欄位證明的才標明：與上傳時輸入值相同，或與當時自動推估的結果相同。"""
+    舊紀錄沒有這項資料：只有與上傳時輸入值相同的邊能標為輸入，其餘一律未記錄。
+    即使數值與推估公式的結果相同也不標推估，否則換模型時會改掉可能是手填的尺寸。"""
     if m.get("given"): return m["given"]
     known, dims = m.get("known") or [None] * 3, m.get("dims")
-    if not dims: return [k is not None for k in known]
-    e = next((c["extent"] for c in m["candidates"] if c["photo"] == m["chosen"] and c.get("extent")), None); out = []
-    for i, (k, d) in enumerate(zip(known, dims)):
-        if k is not None: out.append(True if d in (k, round(k, 1)) else None)
-        else: out.append(False if known[0] and e and d == round(known[0] * e[i] / e[0], 1) else None)
-    return out
+    return [True if k is not None and (not dims or d in (k, round(k, 1))) else None if dims else False for k, d in zip(known, dims or known)]
 
 
 def flags_of(x):
