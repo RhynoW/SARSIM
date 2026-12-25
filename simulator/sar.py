@@ -16,7 +16,7 @@ MAX_RAYS = 8_000_000
 BOUNCES = 3
 SURFACES = {                 # 後向散射 dB（相對船體漫射）、前向反射振幅、波紋造成的法線起伏（度）
     "sea": dict(label="海面", back=-22., mirror=.75, rough=4.), "land": dict(label="裸地／草地", back=-10., mirror=.25, rough=12.), "paved": dict(label="鋪面（碼頭、跑道）", back=-20., mirror=.55, rough=3.)}
-MATERIALS = {"metal": dict(label="金屬", diffuse=1., mirror=.9, gloss=200., lobe=5.), "mixed": dict(label="混合／塗裝", diffuse=1., mirror=.6, gloss=50., lobe=8.), "concrete": dict(label="混凝土、岩石", diffuse=.6, mirror=.35, gloss=8., lobe=14.)}
+MATERIALS = {"metal": dict(label="金屬", flat=-22., diffuse=1., mirror=.9, gloss=200., lobe=5.), "mixed": dict(label="混合／塗裝", diffuse=1., mirror=.6, gloss=50., lobe=8.), "concrete": dict(label="混凝土、岩石", diffuse=.6, mirror=.35, gloss=8., lobe=14.)}
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,35 @@ def check_dims(x, need=3):
     return [round(float(v), 3) for v in x]
 
 
+DETAIL = 1.2             # 判斷平坦與否的範圍（公尺，高斯標準差）
+def detail(P, F, limit=6_000_000):
+    """每個位置的「結構複雜度」0–1：附近表面朝向一致（平坦甲板、船側、儲槽壁）為 0，邊緣與細碎結構為 1。
+    取附近法線張量 n·nᵀ 的平均，以 1−最大特徵值衡量；薄板兩面法線相反仍算平坦。回傳 (網格, 原點, 格距)。"""
+    from scipy.ndimage import gaussian_filter
+    a, b, c = (P[F[:, i]].astype(float) for i in range(3)); n = np.cross(b - a, c - a); A = np.linalg.norm(n, axis=1); ok = A > 1e-12; a, b, c, n, A = a[ok], b[ok], c[ok], n[ok] / A[ok, None], A[ok] / 2
+    lo = P.min(0) - 3 * DETAIL; size = np.ptp(P, axis=0) + 6 * DETAIL; cell = max(DETAIL / 2, float(size.prod() / limit) ** (1 / 3)); lo = np.floor(lo / cell) * cell; shape = tuple(np.ceil(size / cell).astype(int) + 2)
+    N = int(np.clip(A.sum() / cell ** 2 * 6, 20_000, 3_000_000)); rng = np.random.default_rng(0); t = np.searchsorted(np.cumsum(A) / A.sum(), (np.arange(N) + rng.random(N)) / N).clip(0, len(A) - 1); u, v = rng.random((2, N)); m = u + v > 1; u[m], v[m] = 1 - u[m], 1 - v[m]
+    q = a[t] + (b - a)[t] * u[:, None] + (c - a)[t] * v[:, None]; up = q[:, 2] > .05; q, t, N = q[up], t[up], int(up.sum())      # 只看水面（地面）以上：貼地的底邊不是外露結構
+    idx = np.ravel_multi_index(tuple(np.round((q - lo) / cell).astype(int).T), shape); g = lambda w: gaussian_filter(np.bincount(idx, w, int(np.prod(shape))).reshape(shape).astype("float32"), DETAIL / cell, truncate=3)
+    W = g(np.ones(N)); on = W > 1e-4 * W.max(); T = np.empty((int(on.sum()), 3, 3))
+    for i in range(3):
+        for j in range(i, 3): T[:, i, j] = T[:, j, i] = g(n[t, i] * n[t, j])[on] / W[on]
+    x = np.clip((1 - np.linalg.eigvalsh(T)[:, -1] - FLAT[0]) / (FLAT[1] - FLAT[0]), 0, 1); out = np.zeros(shape, "float32"); out[on] = x * x * (3 - 2 * x); return out, lo, cell
+
+
+FLAT = .03, .30          # 1−最大特徵值：低於前者視為平坦（起伏約 10° 以內），高於後者視為複雜結構
+
+
+@wp.func
+def lookup(g: wp.array3d(dtype=float), w: wp.vec3):
+    """三線性內插。"""
+    i = wp.clamp(int(w[0]), 0, g.shape[0] - 2); j = wp.clamp(int(w[1]), 0, g.shape[1] - 2); k = wp.clamp(int(w[2]), 0, g.shape[2] - 2)
+    x = wp.clamp(w[0] - float(i), 0.0, 1.0); y = wp.clamp(w[1] - float(j), 0.0, 1.0); z = wp.clamp(w[2] - float(k), 0.0, 1.0)
+    a = wp.lerp(wp.lerp(g[i, j, k], g[i + 1, j, k], x), wp.lerp(g[i, j + 1, k], g[i + 1, j + 1, k], x), y)
+    b = wp.lerp(wp.lerp(g[i, j, k + 1], g[i + 1, j, k + 1], x), wp.lerp(g[i, j + 1, k + 1], g[i + 1, j + 1, k + 1], x), y)
+    return wp.lerp(a, b, z)
+
+
 @wp.func
 def jitter(n: wp.vec3, s: float, rng: wp.uint32):
     return wp.normalize(n + wp.vec3(wp.randn(rng), wp.randn(rng), wp.randn(rng)) * s)
@@ -60,7 +89,7 @@ def jitter(n: wp.vec3, s: float, rng: wp.uint32):
 
 @wp.kernel
 def trace(mesh: wp.uint64, k: wp.vec3, e: wp.vec3, a0: float, u0: float, step: float, na: int, far: float, seed: int,
-          mdiff: float, mgloss: float, mlobe: float, mmir: float, gback: float, gmir: float, grough: float, skew: float,
+          mdiff: float, mgloss: float, mlobe: float, mmir: float, gback: float, gmir: float, grough: float, skew: float, mflat: float, rough: wp.array3d(dtype=float), origin: wp.vec3, cell: float,
           power: wp.array2d(dtype=float), path: wp.array2d(dtype=float), azim: wp.array2d(dtype=float)):
     i = wp.tid(); rng = wp.rand_init(seed, i)
     a = a0 + (float(i % na) + wp.randf(rng)) * step; u = u0 + (float(i // na) + wp.randf(rng)) * step
@@ -88,7 +117,10 @@ def trace(mesh: wp.uint64, k: wp.vec3, e: wp.vec3, a0: float, u0: float, step: f
         c = wp.dot(n, -k)
         if clear == 1 and c > 0.0:
             x = wp.acos(wp.clamp(wp.dot(r, -k), -1.0, 1.0)); f = 0.0
-            if hit == 1: f = mdiff * c + mgloss * wp.exp(-(x / mlobe) * (x / mlobe))
+            if hit == 1:
+                z = 1.0
+                if mflat < 1.0: z = mflat + (1.0 - mflat) * lookup(rough, (p - origin) / cell)
+                f = mdiff * z * c + mgloss * wp.exp(-(x / mlobe) * (x / mlobe))
             else:
                 f = gback
                 if b > 0: f = gback + 0.5 * mgloss * wp.exp(-(x / mlobe) * (x / mlobe))
@@ -134,11 +166,12 @@ def simulate(v, f, dims, shot=Shot(), device=None):
     u0, u1 = (r0 - pad) * e[0], (r1 + pad) * e[0]; aa, ab = a0 - pad, a1 + pad     # 射線平面：地面投影覆蓋整個場景
     want = min(shot.range_res * math.cos(th), shot.azimuth_res) / 5; step = max(want, math.sqrt((u1 - u0) * (ab - aa) / MAX_RAYS)); A = int(math.ceil((ab - aa) / step)); U = int(math.ceil((u1 - u0) / step)); far = float(np.linalg.norm(P, axis=1).max() + abs(u0) + abs(u1) + 10)
     g, q = SURFACES[shot.surface], MATERIALS[shot.material]
+    flat = 10 ** (q.get("flat", 0.) / 10); D, o, cell = detail(P, np.asarray(F)) if flat < 1 else (np.ones((1, 1, 1), "float32"), np.zeros(3), 1.)
     with _lock:
         wp.init(); device = device or ("cuda" if wp.is_cuda_available() else "cpu")
         with wp.ScopedDevice(device):
             M = wp.Mesh(wp.array(P.astype("float32"), dtype=wp.vec3), wp.array(np.asarray(F, "int32").ravel(), dtype=wp.int32)); W, S, Z = (wp.zeros((A * U, BOUNCES), dtype=float) for _ in range(3))
-            wp.launch(trace, A * U, inputs=[M.id, wp.vec3(*map(float, k)), wp.vec3(*map(float, e)), aa, u0, step, A, far, int(shot.seed), q["diffuse"], q["gloss"], math.radians(q["lobe"]), q["mirror"], 10 ** (g["back"] / 10), g["mirror"], math.radians(g["rough"]), shot.skew, W, S, Z]); W, S, Z = W.numpy(), S.numpy(), Z.numpy()
+            wp.launch(trace, A * U, inputs=[M.id, wp.vec3(*map(float, k)), wp.vec3(*map(float, e)), aa, u0, step, A, far, int(shot.seed), q["diffuse"], q["gloss"], math.radians(q["lobe"]), q["mirror"], 10 ** (g["back"] / 10), g["mirror"], math.radians(g["rough"]), shot.skew, flat, wp.array(D, dtype=float), wp.vec3(*map(float, o)), float(cell), W, S, Z]); W, S, Z = W.numpy(), S.numpy(), Z.numpy()
     # 單位：每單位波前面積的回波。除以每像素對應的波前面積，得到與射線密度無關的強度
     rng = np.random.default_rng(shot.seed); area = step * step / (px[0] * math.cos(th) * px[1]); parts = np.zeros((BOUNCES, nr, na)); total = np.zeros((nr, na)); L = int(shot.looks); idx, amp, own = [], [], []
     for b in range(BOUNCES):

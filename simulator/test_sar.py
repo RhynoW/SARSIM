@@ -1,7 +1,7 @@
 """以有解析解的形狀檢查幾何：疊掩、陰影、二次反射位置、解析度與方向。"""
 import math
 import numpy as np, pytest, trimesh
-from sar import Shot, picture, place, simulate
+from sar import Shot, detail, picture, place, simulate
 
 
 def box(n=1): m = trimesh.creation.box((1, 1, 1)); return m.vertices, m.faces
@@ -69,3 +69,16 @@ def test_squint_moves_height_but_not_the_double_bounce(skew):
     def span(p): on = a[p > .3 * np.median(p[p > .2 * p.max()])]; return on.min(), on.max()
     top = span(R["parts"][0][rows(R, -10 - 12 / t + .5, -10 - 12 / t + 2)].mean(0)); base = span(R["parts"][1][rows(R, -10.5, -9.5)].mean(0))
     assert np.allclose(top, (-20 + 12 * skew, 20 + 12 * skew), atol=1.2) and np.allclose(base, (-20, 20), atol=1.)
+
+
+def test_flat_metal_is_dark_and_edges_stay_bright():
+    """平坦的金屬頂面比同一塊的邊緣暗很多；不分平坦與否的材質維持原樣。"""
+    top = lambda m: (lambda R: (R["parts"][0][rows(R, 0, 12), :][:, mid(R)].mean(), R["parts"][0][rows(R, -21.8, -20.2), :][:, mid(R)].mean()))(simulate(*box(), (60, 40, 2), Shot(incidence=45, material=m, **Q)))
+    a, b = top("metal"); assert 10 * math.log10(b / a) > 10
+    a, b = top("concrete"); assert abs(10 * math.log10(b / a)) < 6
+
+
+def test_flatness_ignores_thin_plates_and_finds_edges():
+    plate = trimesh.creation.box((40, 40, .05)); plate.apply_translation((0, 0, 10)); D, o, c = detail(plate.vertices, plate.faces); at = lambda *p: D[tuple(np.round((np.array(p) - o) / c).astype(int))]
+    assert at(0, 0, 10) < .05
+    b = trimesh.creation.box((40, 40, 20)); b.apply_translation((0, 0, 10)); D, o, c = detail(b.vertices, b.faces); assert D[tuple(np.round((np.array((0, 0, 20)) - o) / c).astype(int))] < .05 and D[tuple(np.round((np.array((20, 0, 20)) - o) / c).astype(int))] > .9

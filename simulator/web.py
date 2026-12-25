@@ -13,7 +13,7 @@ from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture,
 FLEET = H / "fleet.json"
 MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
-NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準。"
+NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 
 
 class Store:

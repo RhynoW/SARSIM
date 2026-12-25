@@ -1,0 +1,62 @@
+{
+ "real A": {
+  "deck_minus_sea": 3.4,
+  "upper_minus_deck": 15.9
+ },
+ "real B": {
+  "deck_minus_sea": 4.7,
+  "upper_minus_deck": 15.8
+ },
+ "real C": {
+  "deck_minus_sea": 10.4,
+  "upper_minus_deck": 9.2
+ },
+ "simulated 071 flat 0": {
+  "deck_minus_sea": 21.3,
+  "upper_minus_deck": 2.2
+ },
+ "simulated 071 flat -10": {
+  "deck_minus_sea": 12.0,
+  "upper_minus_deck": 5.7
+ },
+ "simulated 071 flat -14": {
+  "deck_minus_sea": 9.0,
+  "upper_minus_deck": 7.9
+ },
+ "simulated 071 flat -18": {
+  "deck_minus_sea": 6.8,
+  "upper_minus_deck": 9.7
+ },
+ "simulated 071 flat -22": {
+  "deck_minus_sea": 5.4,
+  "upper_minus_deck": 10.9
+ },
+ "simulated 071 flat -26": {
+  "deck_minus_sea": 4.7,
+  "upper_minus_deck": 11.5
+ },
+ "simulated 075 flat 0": {
+  "deck_minus_sea": 22.7,
+  "upper_minus_deck": 1.4
+ },
+ "simulated 075 flat -10": {
+  "deck_minus_sea": 14.0,
+  "upper_minus_deck": 7.0
+ },
+ "simulated 075 flat -14": {
+  "deck_minus_sea": 11.5,
+  "upper_minus_deck": 9.1
+ },
+ "simulated 075 flat -18": {
+  "deck_minus_sea": 9.9,
+  "upper_minus_deck": 10.6
+ },
+ "simulated 075 flat -22": {
+  "deck_minus_sea": 9.1,
+  "upper_minus_deck": 11.4
+ },
+ "simulated 075 flat -26": {
+  "deck_minus_sea": 8.7,
+  "upper_minus_deck": 11.7
+ }
+}
