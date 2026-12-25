@@ -176,6 +176,33 @@ def test_catalog_folder_order(monkeypatch, tmp_path):
     beside.mkdir()
     assert catalog.find_data_dir() == str(tmp_path / "repo" / "data")  # 旁邊的 data 沒有目錄檔
     (beside / "iceye_scene_locations.csv").touch()
+    assert catalog.find_data_dir() == str(tmp_path / "repo" / "data")  # 缺邊界檔也不採用
+    (beside / "iceye_footprints.geojson").touch()
     assert catalog.find_data_dir() == str(beside)
     monkeypatch.setenv("ICEYE_DATA_DIR", "elsewhere")
     assert catalog.find_data_dir() == "elsewhere"
+
+
+def test_bbox_uses_the_footprint_not_its_bounding_box(client):
+    """Codex 017 的反例：框落在外接矩形內、但在斜向足跡之外。清單與兩種匯出都不應列出。"""
+    scene = "ICEYE_C2E2U0_20260904T101544Z_10444152_X47_SLEDF"
+    ring = client.get(f"/api/scenes/{scene}").json["footprint"]["coordinates"][0][:4]
+    x, y = (sum(p[i] for p in ring) / 4 for i in (0, 1))
+    for box, listed in (("-119.03178,47.92359,-119.02964,47.92502", False), (f"{x - 1e-4},{y - 1e-4},{x + 1e-4},{y + 1e-4}", True)):
+        for url in ("/api/scenes", "/api/export.csv", "/api/export.geojson"):
+            assert (scene in client.get(f"{url}?bbox={box}").get_data(as_text=True)) == listed, (url, box)
+
+
+def test_covers():
+    from catalog import covers
+    diamond = [[0, -2], [2, 0], [0, 2], [-2, 0], [0, -2]]
+    hole = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]]
+    one = {"type": "Polygon", "coordinates": [diamond]}
+    ring = {"type": "Polygon", "coordinates": [diamond, hole]}
+    for shape, box, hit in (
+        (one, (-0.1, -0.1, 0.1, 0.1), True), (one, (-9, -9, 9, 9), True), (one, (1.5, 1.5, 1.9, 1.9), False),
+        (one, (-9, 0, 9, 0.01), True), (ring, (-0.1, -0.1, 0.1, 0.1), False), (ring, (0.6, -0.1, 0.7, 0.1), True),
+        ({"type": "MultiPolygon", "coordinates": [[diamond], [[[178, 0], [179.5, 0], [179.5, 1], [178, 1], [178, 0]]]]}, (179, 0.2, -179, 0.4), True),
+        (one, (179, 0.2, -179, 0.4), False),
+    ):
+        assert covers(shape, box) == hit, box

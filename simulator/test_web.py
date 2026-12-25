@@ -11,7 +11,7 @@ if '{fail}'=='yes': print('boom: out of memory',file=sys.stderr); sys.exit(3)
 m=trimesh.creation.box((1,.2,.3)); print(json.dumps(dict(text='x',done=.5)),flush=True)
 A=[a for a in sys.argv[2:] if not a.startswith('--')]; n=len(A); (d/'bow.txt').write_text(''.join(a for a in sys.argv if a.startswith('--')))
 for k in range(n): np.savez(d/f'mesh_{k:02}.npz',v=m.vertices.astype('float32')*(1+k),f=m.faces.astype('int32'),c=np.full((8,3),128,'uint8'))
-print(json.dumps(dict(text='y',done=1,chosen=n-1,candidates=[dict(photo=k,match=[.9]*n,mean=.9,triangles=12,extent=[1,.2,.3]) for k in range(n)])))"""
+print(json.dumps(dict(text='y',done=1,chosen=n-1,candidates=[dict(photo=k,match=[.9]*n,mean=.9,triangles=12,extent=[1,.2,.3+.1*(n-1-k)]) for k in range(n)])))"""
 
 
 def make(tmp_path, fail="no"):
@@ -100,3 +100,25 @@ def test_fleet_file_is_complete():
     for c in F:
         assert c["source"].startswith("https://") and 100 < c["dims"][0] < 400 and all(s["status"] and s["name"] for s in c["ships"]) and set(c.get("local_photos", [])) <= set(BOWS)
         for p in c["photos"]: assert p["bow"] in BOWS and p["author"] and p["page"].startswith("https://commons.wikimedia.org/") and get_fleet.FREE.match(p["license"]), p["file"]
+
+
+def ready(c, **k): i = post(c, photo(), photo(), **k).json["id"]; return wait(c, i), f"/api/sim/models/{i}"
+
+
+def test_same_size_rule_at_every_entry(tmp_path):
+    """Codex 017：只填長 0.5 m 時，推估的 0.1 m 曾被存成尺寸、可匯出，送回 /pose 卻被拒絕。"""
+    c = make(tmp_path); m, u = ready(c, length="0.5"); assert m["dims"] is None and m["shots"] == [] and "寬 0.1 m、高 0.15 m" in m["text"] and "請自行填入" in m["text"]
+    E = np.eye(3).tolist(); assert [c.get(u + "/model.obj").status_code, c.post(u + "/shots", json={}).status_code, c.post(u + "/pose", json=dict(turn=E, dims=[.5, .1, .15])).status_code] == [400] * 3
+    with pytest.raises(ValueError): web.simulate(*[np.zeros((3, 3))] * 2, [.5, .1, .15])
+    d = [.5, .5, .6]; r = c.post(u + "/pose", json=dict(turn=E, dims=d)); assert r.status_code == 200 and r.json["dims"] == d and r.json["text"] == "完成"      # 補填後各入口都接受
+    assert c.post(u + "/shots", json=dict(range_res=.1, azimuth_res=.1)).status_code == 200 and np.allclose(trimesh.load(io.BytesIO(c.get(u + "/model.obj").data), file_type="obj").extents, d, atol=1e-3)
+
+
+def test_given_and_estimated_sizes_match_the_exported_box(tmp_path):
+    """已知比例 1:0.2:0.3 的方盒：輸入長度，推估寬高，重新讀入 OBJ 量測。"""
+    c = make(tmp_path); m, u = ready(c, length="100.25"); assert m["dims"] == [100.25, 20.1, 30.1] and m["given"] == [True, False, False] and m["text"] == "完成"      # 輸入值不四捨五入
+    b = c.get(u + "/model.obj").data; assert np.allclose(trimesh.load(io.BytesIO(b), file_type="obj").extents, m["dims"], atol=1e-3) and b"length 100.25 given, width 20.1 estimated, height 30.1 estimated" in b
+    assert json.loads(c.get(f"{u}/shots/{m['shots'][0]['id']}/json").data)["dims_given"] == [True, False, False]
+    r = c.post(u + "/choose", json=dict(photo=0)).json; assert r["dims"] == [100.25, 20.1, 40.1]            # 換模型：推估的高依新模型重算
+    r = c.post(u + "/pose", json=dict(turn=np.eye(3).tolist(), dims=[100.25, 25, 40.1], given=[True, True, False])).json; assert c.post(u + "/choose", json=dict(photo=1)).json["dims"] == [100.25, 25, 30.1] and r["given"] == [True, True, False]
+    assert c.post(u + "/pose", json=dict(turn=np.eye(3).tolist(), dims=[9, 9, 9], given="x")).status_code == 400

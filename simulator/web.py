@@ -8,7 +8,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
 from build_model import installed  # noqa: E402
-from sar import MATERIALS, SURFACES, Shot, composite, picture, simulate  # noqa: E402
+from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture, simulate  # noqa: E402
 
 FLEET = H / "fleet.json"
 MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
@@ -68,9 +68,11 @@ class Store:
         m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
         note = "完成"
         if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
-            e = last["candidates"][last["chosen"]]["extent"]; self.update(i, dims=[round(float(k or m["known"][0] * x / e[0]), 1) for k, x in zip(m["known"], e)])
-            try: self.shoot(i, Shot(range_res=1., azimuth_res=1., looks=4))
-            except ValueError as x: note = f"模型完成，但未能自動成像：{x}"
+            d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"])
+            if d:
+                self.update(i, dims=d, given=[k is not None for k in m["known"]])
+                try: self.shoot(i, Shot(range_res=1., azimuth_res=1., looks=4))
+                except ValueError as x: note = f"模型完成，但未能自動成像：{x}"
         self.update(i, state="ready", text=note, done=1)
 
     def mesh(self, i, turned=True):
@@ -82,7 +84,7 @@ class Store:
     def shoot(self, i, shot):
         v, f, _, m = self.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
-        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, note=NOTE, **({"photo_credits": m["credits"]} if m.get("credits") else {}))
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=NOTE, **({"photo_credits": m["credits"]} if m.get("credits") else {}))
         for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1])): (d / f"{s}_{name}.png").write_bytes(cv2.imencode(".png", a)[1])
         (d / f"{s}.tif").write_bytes(tiff(R["power"], info)); (d / f"{s}.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
         with self.lock:
@@ -100,17 +102,28 @@ def turn_of(x):
     return a.astype(int).tolist()
 
 
-def dims_of(x):
-    if not isinstance(x, list) or len(x) != 3 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and .5 <= v <= 1000 for v in x): raise ValueError("長、寬、高須介於 0.5 與 1000 公尺")
-    return [round(float(v), 3) for v in x]
+def estimate(known, extent):
+    """已知長度時，依照片比例補上留白的寬、高。回傳 (尺寸, 說明)；補出的值超出可用範圍時尺寸為 None，由使用者補填，不套用無法使用的數字。"""
+    d = [k or (lambda v: round(v, 1 if v >= 10 else 2))(known[0] * x / extent[0]) for k, x in zip(known, extent)]
+    bad = [f"{n} {v:g} m" for n, k, v in zip("長寬高", known, d) if not k and not SIZE[0] <= v <= SIZE[1]]
+    return (None, f"模型完成，但由照片推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
+
+
+def given_of(m): return m.get("given") or [k is not None for k in m.get("known") or [None] * 3]
+
+
+def flags_of(x):
+    """哪些邊由使用者提供；其餘是照片推估。未附時視為全部由使用者提供。"""
+    if x is None: return [True] * 3
+    if not isinstance(x, list) or len(x) != 3 or not all(isinstance(v, bool) for v in x): raise ValueError("given 須為三個布林值")
+    return x
 
 
 def known_of(form):
     """選填的長、寬、高；留白為 None。"""
     try: v = [float(form[k]) if form.get(k, "").strip() else None for k in ("length", "width", "height")]
     except ValueError: raise ValueError("長、寬、高須為數字") from None
-    if any(x is not None and not .5 <= x <= 1000 for x in v): raise ValueError("長、寬、高須介於 0.5 與 1000 公尺")
-    return v
+    check_dims([x for x in v if x is not None], sum(x is not None for x in v)); return v
 
 
 def photos_of(files):
@@ -197,10 +210,12 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def choose(i):
         k, m = request.get_json().get("photo"), S.meta(i)
         if k not in [c["photo"] for c in m["candidates"]] or isinstance(k, bool): raise ValueError("沒有這個模型")
-        return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist()))
+        known = [d if g else None for d, g in zip(m["dims"] or m["known"], given_of(m))]; new = {}
+        if known[0]: d, text = estimate(known, next(c for c in m["candidates"] if c["photo"] == k)["extent"]); new = dict(dims=d, text=text)      # 推估的邊屬於原來的模型，換模型要重算
+        return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist(), given=given_of(m), known=known if m["dims"] else m["known"], **new))
 
     @b.get("/api/sim/models/<i>")
-    def one(i): return jsonify(S.meta(i))
+    def one(i): m = S.meta(i); return jsonify({**m, "given": given_of(m)})
 
     @b.delete("/api/sim/models/<i>")
     def remove(i):
@@ -210,7 +225,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         return jsonify(ok=True)
 
     @b.post("/api/sim/models/<i>/pose")
-    def pose(i): j = request.get_json(); return jsonify(S.update(i, turn=turn_of(j.get("turn")), dims=dims_of(j.get("dims"))))
+    def pose(i): j = request.get_json(); return jsonify(S.update(i, turn=turn_of(j.get("turn")), dims=check_dims(j.get("dims")), given=flags_of(j.get("given")), text="完成"))
 
     @b.get("/api/sim/models/<i>/mesh.bin")
     def mesh_bin(i):
@@ -222,7 +237,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         v, f, c, m = S.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
         e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
-        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey"); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey; " + ", ".join(f"{n} {d:g} {'given' if g else 'estimated'}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
 
     @b.get("/api/sim/models/<i>/photo/<int:k>")
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")

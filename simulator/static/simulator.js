@@ -51,16 +51,23 @@ function ratio() {
 }
 const dirty = () => { $('#radar').disabled = true; show(); };
 $$('[data-turn]').forEach(b => b.onclick = () => { turn = mul(TURN[b.dataset.turn], turn); dirty(); });
-boxes.forEach(b => b.oninput = dirty);
-$('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(L >= .5)) return say('請先輸入長度', true); say(); boxes[1].value = (L * e[1] / e[0]).toFixed(1); boxes[2].value = (L * e[2] / e[0]).toFixed(1); dirty(); };
-$('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d }); say('尺寸已套用'); ready(); $('#step3').open = true; });
+let given = [false, false, false];      // 哪些邊是使用者提供的；其餘由照片推估
+boxes.forEach((b, i) => b.oninput = () => { given[i] = true; dirty(); });
+$('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(L >= .5)) return say('請先輸入長度', true); say(); for (const i of [1, 2]) { const v = L * e[i] / e[0]; boxes[i].value = +v.toFixed(v >= 10 ? 1 : 2); given[i] = false; } dirty(); if (!dims()) say('推估的寬或高超出 0.5–1000 公尺，請自行修改', true); };
+$('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d, given }); say('尺寸已套用'); ready(); $('#step3').open = true; });
 function cuts() {   // 去背結果；數字是目前模型與該照片輪廓的吻合度
   const c = cur.candidates.find(x => x.photo === cur.chosen), low = c.match.map((m, i) => m < .8 ? i + 1 : 0).filter(Boolean);
   $('#cuts').replaceChildren(...cur.candidates.map((x, k) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', x.photo === cur.chosen); b.title = `改用依照片 ${k + 1} 建立的模型`; t.textContent = `${Math.round(c.match[k] * 100)}%`; t.className = c.match[k] < .8 ? 'low' : ''; b.append(Object.assign(new Image(), { src:`/api/sim/models/${cur.id}/photo/${k}`, alt:`照片 ${k + 1} 去背` }), t); b.onclick = guard(async () => { if (x.photo === cur.chosen) return; await send(`/api/sim/models/${cur.id}/choose`, { photo:x.photo }); await open(cur.id); }); return b; }));
-  $('#cut-note').textContent = (cur.candidates.length > 1 ? `目前採用依照片 ${cur.chosen + 1} 建立的模型，與全部照片和已知尺寸最符合。點其他照片可改用它的模型。` : '只有一張照片，看不到的那一面是推測的。') + (low.length ? `照片 ${low.join('、')} 吻合度偏低，可能去背不完整或不是同一個目標。` : '');
-  if (cur.candidates.length > 1 && cur.chosen !== cur.candidates.reduce((a, b) => (b.rank ?? b.mean) > (a.rank ?? a.mean) ? b : a).photo) $('#cut-note').textContent = cur.prefer === cur.chosen ? `採用依照片 ${cur.chosen + 1} 建立的模型。這是人工檢視後指定的：其他照片多為側面，輪廓吻合但甲板形狀不對。` : `目前採用依照片 ${cur.chosen + 1} 建立的模型（手動選擇，不是最吻合的）。`;
+  $('#cut-note').textContent = (cur.candidates.length > 1 ? `目前採用依照片 ${cur.chosen + 1} 建立的模型，選擇分數最高。點其他照片可改用它的模型。` : '只有一張照片，看不到的那一面是推測的。') + (low.length ? `照片 ${low.join('、')} 吻合度偏低，可能去背不完整或不是同一個目標。` : '');
+  if (cur.candidates.length > 1 && cur.chosen !== cur.candidates.reduce((a, b) => (b.rank ?? b.mean) > (a.rank ?? a.mean) ? b : a).photo) $('#cut-note').textContent = cur.prefer === cur.chosen ? `採用依照片 ${cur.chosen + 1} 建立的模型。這是人工檢視後指定的：其他照片多為側面，輪廓吻合但甲板形狀不對。` : `目前採用依照片 ${cur.chosen + 1} 建立的模型（手動選擇，不是選擇分數最高的）。`;
 }
-function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.join(' × ')} m` : ''}`; } }
+function why() {     // 選擇依據：修正前的平均吻合度扣掉拉伸，與縮圖上的數字（修正後）不同
+  const C = cur.candidates, show = C.length > 1 && C.every(c => c.rank != null); $('#why').hidden = !show; if (!show) return;
+  const pen = c => .12 * Math.abs(Math.log(c.stretch)), top = C.reduce((a, b) => b.rank > a.rank ? b : a);
+  $('#why tbody').replaceChildren(...C.map(c => { const r = document.createElement('tr'); if (c.photo === cur.chosen) r.className = 'on'; r.append(...[`照片 ${c.photo + 1}${c.photo === cur.chosen ? '（採用）' : ''}`, (c.fit ?? c.rank + pen(c)).toFixed(3), `${c.stretch.toFixed(2)} 倍`, c.rank.toFixed(3)].map(t => el('td', t))); return r; }));
+  const fit = c => c.fit ?? c.rank + pen(c), best = C.reduce((a, b) => fit(b) > fit(a) ? b : a); $('#why p').textContent = '選擇分數＝平均吻合度－0.12×|ln(拉伸倍率)|，由程式選最高者。吻合度只描述輸入照片的輪廓，不代表三維尺寸的精度。' + (best.photo !== top.photo ? `這次照片 ${best.photo + 1} 的平均吻合度最高，但需要拉伸 ${best.stretch.toFixed(2)} 倍才符合已知的寬度，所以照片 ${top.photo + 1} 的選擇分數較高。` : '');
+}
+function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.map((x, i) => `${'長寬高'[i]} ${x} m（${cur.given[i] ? '輸入' : '推估'}）`).join('、')}` : ''}`; } }
 
 // ---- 模型清單 ----
 function models() {
@@ -90,11 +97,11 @@ function credits() {
 async function refresh() {
   clearTimeout(pending); const before = list; list = await (await api('/api/sim/models')).json(); models(); await fleet();
   const done = list.find(m => m.state === 'ready' && before.some(b => b.id === m.id && b.state !== 'ready')), bad = list.find(m => m.state === 'failed' && before.some(b => b.id === m.id && b.state !== 'failed'));
-  if (bad) say(bad.text, true); if (cur && done?.id === cur.id) await open(cur.id); if (done && !cur) { await open(done.id); say(cur.shots.length ? '完成，已自動產生 SAR 影像' : '模型完成，請設定尺寸'); }
+  if (bad) say(bad.text, true); if (cur && done?.id === cur.id) await open(cur.id); if (done && !cur) { await open(done.id); if (cur.text === '完成') say(cur.shots.length ? '完成，已自動產生 SAR 影像' : '模型完成，請設定尺寸'); }
   if (list.some(m => ['waiting', 'running'].includes(m.state))) pending = setTimeout(guard(refresh), 1500);
 }
 async function open(id) {
-  cur = await (await api(`/api/sim/models/${id}`)).json(); raw = await loadMesh(id); turn = cur.turn; boxes.forEach((b, i) => b.value = cur.dims?.[i] ?? cur.known?.[i] ?? ''); show(); ready(); cuts(); credits(); models(); $('#step2').open = true; if (cur.dims) $('#step3').open = true; shot = null; shots(); pick(cur.shots[0]);
+  cur = await (await api(`/api/sim/models/${id}`)).json(); raw = await loadMesh(id); turn = cur.turn; given = [...cur.given]; boxes.forEach((b, i) => b.value = cur.dims?.[i] ?? cur.known?.[i] ?? ''); show(); ready(); cuts(); why(); credits(); models(); $('#step2').open = true; if (cur.dims) $('#step3').open = true; shot = null; shots(); pick(cur.shots[0]); if (cur.text !== '完成') say(cur.text, true);
 }
 const input = $('[name=photos]');
 input.onchange = () => { $$('#thumbs img').forEach(i => URL.revokeObjectURL(i.src)); $('#thumbs').replaceChildren(...[...input.files].map(f => Object.assign(new Image(), { src:URL.createObjectURL(f), alt:f.name }))); };

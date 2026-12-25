@@ -12,6 +12,7 @@ from urllib.parse import urljoin
 from urllib.request import HTTPRedirectHandler, build_opener
 
 BUCKET = "https://iceye-open-data-catalog.s3.amazonaws.com/"
+CATALOG_FILES = ("iceye_scene_locations.csv", "iceye_footprints.geojson")
 COLLECTION_URL = BUCKET + "collections/iceye-sar.json"
 
 # CSV 欄名 -> API 欄名
@@ -57,6 +58,40 @@ def bounds(geometry):
     return min(lons), min(lats), max(lons), max(lats)
 
 
+def segment_hits(p, q, box):
+    """線段是否碰到矩形（Liang–Barsky 裁切）。"""
+    west, south, east, north = box
+    dx, dy, start, end = q[0] - p[0], q[1] - p[1], 0.0, 1.0
+    for step, room in ((-dx, p[0] - west), (dx, east - p[0]), (-dy, p[1] - south), (dy, north - p[1])):
+        if step == 0:
+            if room < 0:
+                return False
+        elif step < 0:
+            start = max(start, room / step)
+        else:
+            end = min(end, room / step)
+    return start <= end
+
+
+def covers(geometry, box):
+    """足跡多邊形是否與矩形（西、南、東、北）相交。框的西界大於東界時，表示跨越 180 度經線。"""
+    west, south, east, north = box
+    if west > east:
+        return covers(geometry, (west, south, 180, north)) or covers(geometry, (-180, south, east, north))
+    polygons = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
+    for rings in polygons:
+        inside = False  # 矩形完全落在足跡內（扣除內環）時，沒有邊相交，改看一個角點
+        for ring in rings:
+            for p, q in zip(ring, ring[1:]):
+                if segment_hits(p, q, box):
+                    return True
+                if (p[1] > south) != (q[1] > south) and west < p[0] + (south - p[1]) * (q[0] - p[0]) / (q[1] - p[1]):
+                    inside = not inside
+        if inside:
+            return True
+    return False
+
+
 def finish(scene):
     """補上由其他欄位推導的資料；底線開頭者不對外輸出。"""
     scene["products"] = sorted({key.split("-")[0].upper() for key in scene["assets"]} - {"GRAPHIC"})
@@ -76,7 +111,7 @@ def find_data_dir():
     """目錄資料夾：環境變數 > 儲存庫旁的 data（可另放完整影像）> 儲存庫內附的 data。"""
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     beside = os.path.join(os.path.dirname(repo), "data")
-    has_catalog = os.path.exists(os.path.join(beside, "iceye_scene_locations.csv"))
+    has_catalog = all(os.path.exists(os.path.join(beside, f)) for f in CATALOG_FILES)
     return os.environ.get("ICEYE_DATA_DIR") or (beside if has_catalog else os.path.join(repo, "data"))
 
 
@@ -171,7 +206,7 @@ class Catalog:
                 and (not categories or s["category"] in categories)
                 and (not satellites or s["satellite"] in satellites)
                 and wanted <= set(s["products"])
-                and (bbox is None or overlaps(s["_bounds"], bbox))
+                and (bbox is None or overlaps(s["_bounds"], bbox) and covers(s["footprint"], bbox))
             )
 
         found = [s for s in self.scenes.values() if match(s)]
@@ -244,7 +279,7 @@ class Catalog:
 
 
 def overlaps(a, b):
-    """b 的西界大於東界時，表示跨越 180 度經線。"""
+    """外接矩形是否相交，用來快速排除。b 的西界大於東界時，表示跨越 180 度經線。"""
     west, south, east, north = b
     if a[3] < south or a[1] > north:
         return False

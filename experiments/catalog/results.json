@@ -1,0 +1,15 @@
+{
+ "time": "2026-12-24T23:52:37+00:00",
+ "sha256": {
+  "iceye_footprints.geojson": "28b7772b0e0cb1439b568cbfe04ca823e1953a8228a020bd593945f92375cb85",
+  "iceye_scene_locations.csv": "1b46bd6c956553e67293f23b0cce58cbeff867749909fe56096e8ebe1b34e30e"
+ },
+ "local": 728,
+ "online": 728,
+ "only_local": [],
+ "only_online": [],
+ "compared": 728,
+ "errors": {},
+ "mismatch_counts": {},
+ "mismatches": {}
+}

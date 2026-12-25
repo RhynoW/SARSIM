@@ -1,11 +1,12 @@
 """照片 → 三維表面：python build_model.py <輸出資料夾> [--bow=left,right,…] [--wide=寬/長] [--symmetric=1] [--prefer=k] <照片> [<照片> …]
 
 由網站以獨立程序呼叫，結束時釋放全部 GPU 記憶體。每行輸出一個 JSON 進度。
-TripoSplat 一次只收一張照片，因此每張各建一個模型，再選與全部照片最吻合者（見 main）。
+TripoSplat 一次只收一張照片，因此每張各建一個模型，再選選擇分數最高者（輪廓吻合度扣掉拉伸，見 main）。
 --bow 標明每張照片的船頭在哪一側（left、right、near、far），模型就會自動轉成船頭朝 +x。
 --wide 是已知的寬長比。只有側面照片時，輪廓看不出寬度，形狀錯誤的模型也會很吻合；因此需要大幅拉伸才符合實際寬度的模型會被扣分。
 --symmetric 表示目標左右對稱（一般艦船是，航艦與兩棲攻擊艦不是），須與 --bow 併用，見 mirror。
 --prefer 是人工檢視後指定採用的照片（從 0 起算）：側面照片多時，輪廓分數分辨不出甲板形狀對錯。
+輸出的候選資料：fit 為比例修正前對全部照片的平均吻合度，rank = fit − 0.12×|ln stretch| 是選擇依據（最高者勝出，不一定是 fit 最高者），mean 為修正後的平均，correct 為修正的寬、高倍率（只修正被選中的模型）。
 輸出 mesh_XX.npz（頂點、三角形、顏色；z 向上，長軸沿 x，最長邊為 1）與 photo_XX.png（去背結果）。"""
 import json, os, sys, time
 from pathlib import Path
@@ -102,7 +103,7 @@ def gaussians(photos, out, seed=42, prefer=None):
 
 
 def main():
-    """每張照片各建一個模型，以輪廓和全部照片比對，選最吻合者。
+    """每張照片各建一個模型，以輪廓和全部照片比對，並扣掉符合已知寬度所需的拉伸，選分數最高者。
     不把多張照片直接合併：TripoSplat 的物體朝向跟著照片走，合併會讓不同朝向互相抵消（實測誤差反而變大）。"""
     from agree import BOWS, bow_forward, mask_of, proportions, score
     out = Path(sys.argv[1]); rest = sys.argv[2:]; opt = dict(rest.pop(0)[2:].split("=", 1) for _ in range(sum(a.startswith("--") for a in rest))); bows = opt["bow"].split(",") if opt.get("bow") else []; wide = float(opt.get("wide") or 0); prefer = int(opt["prefer"]) if opt.get("prefer") else None; photos = [Path(p) for p in rest]; t = time.time()
@@ -116,12 +117,12 @@ def main():
         r = wide * np.ptp(v[:, 0]) / np.ptp(v[:, 1]) if wide else 1.      # r < 1：斜拍使船長被低估，寬與高同比偏大；r > 1：側拍看不出寬度，高不受影響
         v = v * [1, r, min(r, 1.)]; x = abs(np.log(r)); s = score(sampled(v, f), masks); q = float(np.mean(s) - STRETCH * x)
         if k not in best_of or q > best_of[k][0]: best_of[k] = q, x, s, (v, f, c)
-    rank, X, S, M = zip(*(best_of[k] for k in range(len(photos)))); best = int(np.argmax(rank)) if prefer is None else prefer; say("修正比例", .95)
+    rank, X, S, M = zip(*(best_of[k] for k in range(len(photos)))); best = int(np.argmax(rank)) if prefer is None else prefer; fits = [float(np.mean(s)) for s in S]; say("修正比例", .95)
     for k, (v, f, c) in enumerate(M):
-        s = S[k]
+        s, w, h = S[k], 1., 1.
         if k == best: w, h, s = proportions(sampled(v, f), masks, fixed_width=wide > 0); v = v * [1, w, h]      # 只修正選中的模型（約 15 秒）
         v = v / np.ptp(v, axis=0).max()
-        np.savez_compressed(out / f"mesh_{k:02}.npz", v=v.astype("float32"), f=f.astype("int32"), c=(c * 255).astype("uint8")); R.append(dict(photo=k, match=s, mean=round(float(np.mean(s)), 4), stretch=round(float(np.exp(X[k])), 2), rank=round(rank[k], 4), triangles=len(f), extent=[round(float(x), 4) for x in np.ptp(v, axis=0)]))
+        np.savez_compressed(out / f"mesh_{k:02}.npz", v=v.astype("float32"), f=f.astype("int32"), c=(c * 255).astype("uint8")); R.append(dict(photo=k, match=s, mean=round(float(np.mean(s)), 4), fit=round(fits[k], 4), stretch=round(float(np.exp(X[k])), 2), rank=round(rank[k], 4), correct=[w, h], triangles=len(f), extent=[round(float(x), 4) for x in np.ptp(v, axis=0)]))
     print(json.dumps(dict(text="完成", done=1, seconds=round(time.time() - t), candidates=R, chosen=best), ensure_ascii=False), flush=True)
 
 

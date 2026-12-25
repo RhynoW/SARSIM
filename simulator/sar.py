@@ -43,6 +43,15 @@ class Shot:
         return self
 
 
+SIZE = .5, 1000.         # 每一邊可接受的長度（公尺）；網頁、匯出與模擬共用
+
+
+def check_dims(x, need=3):
+    """長、寬、高（公尺）。所有入口都用這一個規則。"""
+    if not isinstance(x, (list, tuple)) or len(x) != need or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and SIZE[0] <= v <= SIZE[1] for v in x): raise ValueError(f"長、寬、高須介於 {SIZE[0]:g} 與 {SIZE[1]:g} 公尺")
+    return [round(float(v), 3) for v in x]
+
+
 @wp.func
 def jitter(n: wp.vec3, s: float, rng: wp.uint32):
     return wp.normalize(n + wp.vec3(wp.randn(rng), wp.randn(rng), wp.randn(rng)) * s)
@@ -113,8 +122,7 @@ _lock = threading.Lock()
 
 def simulate(v, f, dims, shot=Shot(), device=None):
     """回傳 dict：power（線性強度，列為地距、行為方位）、parts（各反射次數的強度）、px（像素大小）、info。"""
-    shot.check(); dims = [float(x) for x in dims]
-    if len(dims) != 3 or not all(math.isfinite(x) and .5 <= x <= 1000 for x in dims): raise ValueError("長、寬、高須介於 0.5 與 1000 公尺")
+    shot.check(); dims = check_dims(dims)
     if shot.draft >= dims[2]: raise ValueError("吃水必須小於總高")
     P, F = place(np.asarray(v, float), f, dims, shot); th = math.radians(shot.incidence); H = P[:, 2].max(); m = shot.margin or max(8 * shot.azimuth_res, .15 * max(dims)); lo, hi = P.min(0), P.max(0)
     r0, r1 = lo[0] - H / math.tan(th) - m, hi[0] + H * math.tan(th) + m; a0, a1 = lo[1] - m, hi[1] + m; px = shot.range_res / 2, shot.azimuth_res / 2
