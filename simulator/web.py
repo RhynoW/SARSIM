@@ -21,6 +21,7 @@ MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
 PUBLIC_POSTS = "simulator.shoot", "simulator.place_on_scene"      # 公開版唯二接受的寫入要求：只計算，不改模型
 PUBLIC_PIXELS, PUBLIC_RAYS, PUBLIC_WAITING = 6_000_000, 2_000_000, 3      # 公開版只有 CPU：限制單次工作量與排隊人數
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
+IMPORTED = "模擬影像，不是實際觀測。模型由 STL 檔匯入，形狀與尺寸未經測繪資料核對；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 
 
@@ -92,7 +93,7 @@ class Store:
     def shoot(self, i, shot):
         v, f, _, m = self.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
-        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=NOTE, **({"photo_credits": m["credits"]} if m.get("credits") else {}))
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=IMPORTED if m.get("source") else NOTE, **({"source": m["source"]} if m.get("source") else {}), **({"photo_credits": m["credits"]} if m.get("credits") else {}))
         for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1])): (d / f"{s}_{name}.png").write_bytes(cv2.imencode(".png", a)[1])
         (d / f"{s}.tif").write_bytes(tiff(R["power"], info)); (d / f"{s}.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
         with self.lock:
@@ -162,7 +163,7 @@ def tiff(power, info):
     import warnings
     with warnings.catch_warnings(), MemoryFile() as m:
         warnings.simplefilter("ignore")
-        with m.open(driver="GTiff", height=power.shape[0], width=power.shape[1], count=1, dtype="float32", compress="deflate", transform=from_origin(0, 0, info["pixel"][1], info["pixel"][0])) as d: d.write(power.astype("float32"), 1); d.update_tags(NOTE=NOTE, SIMULATION=json.dumps(info, ensure_ascii=False)); d.set_band_description(1, "simulated relative intensity (linear)")
+        with m.open(driver="GTiff", height=power.shape[0], width=power.shape[1], count=1, dtype="float32", compress="deflate", transform=from_origin(0, 0, info["pixel"][1], info["pixel"][0])) as d: d.write(power.astype("float32"), 1); d.update_tags(NOTE=info.get("note", NOTE), SIMULATION=json.dumps(info, ensure_ascii=False)); d.set_band_description(1, "simulated relative intensity (linear)")
         return m.read()
 
 
@@ -201,7 +202,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def options(): return jsonify(public=public, note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
 
     @b.get("/api/sim/models")
-    def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos", "fleet")} for m in S.all()])
+    def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos", "fleet", "source")} for m in S.all()])
 
     @b.post("/api/sim/models")
     def create():
@@ -224,7 +225,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def fleet_list():
         F, M = classes(), {}
         for m in reversed(S.all()):                            # 新的蓋過舊的；失敗的不算
-            if m.get("fleet") and m["state"] != "failed": M[m["fleet"]] = dict(id=m["id"], state=m["state"])
+            if m.get("fleet") and m["state"] != "failed": M[m["fleet"]] = dict(id=m["id"], state=m["state"], **({"source": m["source"]} if m.get("source") else {}))
         for c in F["classes"]: p = pictures(c); c.update(ready=len(p) > 0 and len(p) == len(c["photos"] or c.get("local_photos", [])), model=M.get(c["id"]), thumb=f"/api/sim/examples/{c.get('folder', c['id'])}/1.png" if p else None)
         if public:
             F["classes"] = [c for c in F["classes"] if c["model"]]
@@ -249,7 +250,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist(), given=given_of(m), known=known if m["dims"] else m["known"], **new))
 
     @b.get("/api/sim/models/<i>")
-    def one(i): m = S.meta(i); return jsonify({**m, "given": given_of(m)})
+    def one(i): m = S.meta(i); return jsonify({**m, "given": given_of(m), "note": IMPORTED if m.get("source") else NOTE})
 
     @b.delete("/api/sim/models/<i>")
     def remove(i):
@@ -271,7 +272,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         v, f, c, m = S.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
         e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
-        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; generated from photos, not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; " + ("imported from STL" if m.get("source") else "generated from photos") + ", not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
 
     @b.get("/api/sim/models/<i>/photo/<int:k>")
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")

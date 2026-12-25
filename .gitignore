@@ -15,3 +15,6 @@ simulator/public_models/
 simulator/examples/
 /data/iceye/
 /data/umbra/
+
+# 來源授權不明的 STL 產生的影像，只留本機
+experiments/stl_liaoning/*.png

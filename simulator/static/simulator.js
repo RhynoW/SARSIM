@@ -46,7 +46,7 @@ async function loadMesh(id) {
 const boxes = ['#L', '#W', '#H'].map($);
 function dims() { const d = boxes.map(b => +b.value); return d.every(x => x >= .5 && x <= 1000) ? d : null; }
 function ratio() {
-  const e = extent(), d = dims(), p = $('#ratio'); p.className = 'note'; p.textContent = `由照片推估的比例（未經驗證，可能差很多）：長 1：寬 ${(e[1] / e[0]).toFixed(2)}：高 ${(e[2] / e[0]).toFixed(2)}`;
+  const e = extent(), d = dims(), p = $('#ratio'); p.className = 'note'; p.textContent = `${cur.source ? 'STL 模型的比例' : '由照片推估的比例（未經驗證，可能差很多）'}：長 1：寬 ${(e[1] / e[0]).toFixed(2)}：高 ${(e[2] / e[0]).toFixed(2)}`;
   if (d) { const s = d.map((x, i) => x / e[i]), off = Math.max(...s) / Math.min(...s); if (off > 1.3) { p.className = 'note warn'; p.textContent += `。你輸入的尺寸與此相差 ${Math.round((off - 1) * 100)}%，形狀會被拉伸；請確認方向與數字。`; } }
 }
 const dirty = () => { $('#radar').disabled = true; show(); };
@@ -56,6 +56,8 @@ boxes.forEach((b, i) => b.oninput = () => { given[i] = true; dirty(); });
 $('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(L >= .5)) return say('請先輸入長度', true); say(); for (const i of [1, 2]) { const v = L * e[i] / e[0]; boxes[i].value = +v.toFixed(v >= 10 ? 1 : 2); given[i] = false; } dirty(); if (!dims()) say('推估的寬或高超出 0.5–1000 公尺，請自行修改', true); };
 $('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d, given }); say('尺寸已套用'); ready(); $('#step3').open = true; });
 function cuts() {   // 去背結果；數字是目前模型與該照片輪廓的吻合度
+  $('#cuts').previousElementSibling.textContent = cur.source ? '模型來源' : '去背結果與吻合度';
+  if (cur.source) { const s = cur.source.stretch, w = Math.round(Math.abs(s - 1) * 100); $('#cuts').replaceChildren(); $('#cut-note').textContent = `由 STL 檔「${cur.source.file}」匯入，不是由照片推測。` + (w ? `為符合實艦的長寬，寬度${s < 1 ? '縮小' : '放大'}了 ${w}%。` : '') + '原作者與授權未記錄，請勿公開。'; return; }
   const c = cur.candidates.find(x => x.photo === cur.chosen), low = c.match.map((m, i) => m < .8 ? i + 1 : 0).filter(Boolean);
   $('#cuts').replaceChildren(...cur.candidates.map((x, k) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', x.photo === cur.chosen); b.disabled = shared; b.title = `改用依照片 ${k + 1} 建立的模型`; t.textContent = `${Math.round(c.match[k] * 100)}%`; t.className = c.match[k] < .8 ? 'low' : ''; b.append(Object.assign(new Image(), { src:`/api/sim/models/${cur.id}/photo/${k}`, alt:`照片 ${k + 1} 去背` }), t); b.onclick = guard(async () => { if (x.photo === cur.chosen) return; await send(`/api/sim/models/${cur.id}/choose`, { photo:x.photo }); await open(cur.id); }); return b; }));
   $('#cut-note').textContent = (cur.candidates.length > 1 ? `目前採用依照片 ${cur.chosen + 1} 建立的模型，選擇分數最高。點其他照片可改用它的模型。` : '只有一張照片，看不到的那一面是推測的。') + (low.length ? `照片 ${low.join('、')} 吻合度偏低，可能去背不完整或不是同一個目標。` : '');
@@ -72,7 +74,7 @@ function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok 
 // ---- 模型清單 ----
 function models() {
   $('#models').replaceChildren(...list.map(m => {
-    const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small'), x = document.createElement('button'); li.className = m.state; b.type = x.type = 'button'; b.className = 'pick'; b.textContent = m.name; b.setAttribute('aria-current', m.id === cur?.id); s.textContent = m.state === 'ready' ? `${m.photos} 張照片，${new Date(m.created * 1000).toLocaleString('zh-TW', { dateStyle:'short', timeStyle:'short' })}` : m.text; b.append(s); b.disabled = m.state !== 'ready'; b.onclick = guard(() => open(m.id));
+    const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small'), x = document.createElement('button'); li.className = m.state; b.type = x.type = 'button'; b.className = 'pick'; b.textContent = m.name; b.setAttribute('aria-current', m.id === cur?.id); s.textContent = m.state === 'ready' ? `${m.source ? 'STL 檔匯入' : `${m.photos} 張照片`}，${new Date(m.created * 1000).toLocaleString('zh-TW', { dateStyle:'short', timeStyle:'short' })}` : m.text; b.append(s); b.disabled = m.state !== 'ready'; b.onclick = guard(() => open(m.id));
     if (['waiting', 'running'].includes(m.state)) { const p = document.createElement('progress'); p.value = m.done; b.append(p); }
     x.textContent = '刪除'; x.disabled = m.state === 'running'; x.setAttribute('aria-label', `刪除 ${m.name}`); x.onclick = guard(async () => { if (!confirm(`刪除「${m.name}」與它的所有模擬影像？無法復原。`)) return; await api(`/api/sim/models/${m.id}`, { method:'DELETE' }); if (cur?.id === m.id) location.reload(); else await refresh(); }); li.append(b); if (!shared) li.append(x); return li;
   }));
@@ -86,7 +88,7 @@ async function fleet() {
   $('#fleet').replaceChildren(...role.flatMap(r => [el('h2', r), ...classes.filter(c => c.role === r).map(c => {
     const row = el('div', '', 'ship'), t = el('div'), b = el('button', busy(c) ? '建立中' : c.model ? '開啟' : c.ready ? '建立' : c.photos.length ? '缺照片' : '無照片'); row.dataset.id = c.id; b.type = 'button'; b.disabled = busy(c) || !c.model && !c.ready; b.setAttribute('aria-label', `${b.textContent} ${c.name}`); if (c.model?.state === 'ready') b.className = 'on';
     b.onclick = guard(async () => { if (c.model) return open(c.model.id); b.disabled = true; cur = null; await api(`/api/sim/fleet/${c.id}`, { method:'POST' }); say(`${c.name}：開始處理`); await refresh(); });
-    t.append(el('b', c.name), el('small', `${c.dims.slice(0, 2).join(' × ')} m｜${c.displacement} 噸`), el('small', c.ships.map(s => `${s.hull} ${s.name}${s.status === '現役' ? '' : `（${s.status}）`}`).join('、'))); if (c.note) t.append(el('small', c.note, 'hint'));
+    t.append(el('b', c.name), el('small', `${c.dims.slice(0, 2).join(' × ')} m｜${c.displacement} 噸`), el('small', c.ships.map(s => `${s.hull} ${s.name}${s.status === '現役' ? '' : `（${s.status}）`}`).join('、'))); if (c.model?.source) t.append(el('small', '目前採用匯入的 STL 模型', 'hint')); else if (c.note) t.append(el('small', c.note, 'hint'));
     row.append(c.thumb ? Object.assign(new Image(), { src:c.thumb, alt:'', loading:'lazy' }) : el('i'), t, b); return row;
   })])); $('#fleet').scrollTop = keep; $('#build-all').hidden = !classes.some(c => c.ready && !c.model);
 }
@@ -101,7 +103,7 @@ async function refresh() {
   if (list.some(m => ['waiting', 'running'].includes(m.state))) pending = setTimeout(guard(refresh), 1500);
 }
 async function open(id) {
-  cur = await (await api(`/api/sim/models/${id}`)).json(); raw = await loadMesh(id); turn = cur.turn; given = [...cur.given]; boxes.forEach((b, i) => b.value = cur.dims?.[i] ?? cur.known?.[i] ?? ''); show(); ready(); cuts(); why(); credits(); models(); $('#step2').open = true; if (cur.dims) $('#step3').open = true; shot = null; shots(); pick(cur.shots[0]); if (cur.text !== '完成') say(cur.text, true);
+  cur = await (await api(`/api/sim/models/${id}`)).json(); raw = await loadMesh(id); $('#note').textContent = cur.note; turn = cur.turn; given = [...cur.given]; boxes.forEach((b, i) => b.value = cur.dims?.[i] ?? cur.known?.[i] ?? ''); show(); ready(); cuts(); why(); credits(); models(); $('#step2').open = true; if (cur.dims) $('#step3').open = true; shot = null; shots(); pick(cur.shots[0]); if (cur.text !== '完成') say(cur.text, true);
 }
 const input = $('[name=photos]');
 input.onchange = () => { $$('#thumbs img').forEach(i => URL.revokeObjectURL(i.src)); $('#thumbs').replaceChildren(...[...input.files].map(f => Object.assign(new Image(), { src:URL.createObjectURL(f), alt:f.name }))); };

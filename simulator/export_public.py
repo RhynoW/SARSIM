@@ -17,7 +17,7 @@ KEEP = ("id", "name", "created", "photos", "state", "text", "done", "turn", "dim
 
 def shareable(model, entry):
     credits = model.get("credits") or []
-    return (not entry.get("local_photos") and len(credits) == model["photos"] > 0
+    return (not model.get("source") and not entry.get("local_photos") and len(credits) == model["photos"] > 0
             and all(x["license"] in ALLOWED and x["author"] and x["page"] for x in credits))
 
 
