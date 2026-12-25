@@ -1,0 +1,74 @@
+{
+ "UMBRA_04_20230124T133602Z": {
+  "site": "麥寮港",
+  "blocks": 21,
+  "east_m": -0.0,
+  "north_m": 0.0,
+  "spread_m": 0.01,
+  "quality": 0.8,
+  "height_used": 9.1,
+  "implied_gec_height_difference": -0.0,
+  "residual_m": 0.0,
+  "gec_tags": {}
+ },
+ "UMBRA_04_20230125T011257Z": {
+  "site": "葫蘆島港",
+  "blocks": 25,
+  "east_m": -0.0,
+  "north_m": 0.0,
+  "spread_m": 0.02,
+  "quality": 0.91,
+  "height_used": -0.3,
+  "implied_gec_height_difference": 0.0,
+  "residual_m": 0.0,
+  "gec_tags": {}
+ },
+ "UMBRA_04_20240206T020423Z": {
+  "site": "湛江港",
+  "blocks": 21,
+  "east_m": -0.0,
+  "north_m": -0.0,
+  "spread_m": 0.01,
+  "quality": 0.87,
+  "height_used": -13.9,
+  "implied_gec_height_difference": 0.0,
+  "residual_m": 0.0,
+  "gec_tags": {}
+ },
+ "UMBRA_05_20230412T020417Z": {
+  "site": "三亞榆林港",
+  "blocks": 17,
+  "east_m": -0.01,
+  "north_m": 0.01,
+  "spread_m": 0.02,
+  "quality": 0.89,
+  "height_used": 8.0,
+  "implied_gec_height_difference": 0.0,
+  "residual_m": 0.01,
+  "gec_tags": {}
+ },
+ "UMBRA_05_20230711T133823Z": {
+  "site": "陽江河口漁業碼頭",
+  "blocks": 17,
+  "east_m": 0.01,
+  "north_m": -0.01,
+  "spread_m": 0.01,
+  "quality": 0.79,
+  "height_used": -0.2,
+  "implied_gec_height_difference": -0.0,
+  "residual_m": 0.01,
+  "gec_tags": {}
+ },
+ "UMBRA_05_20230826T022126Z": {
+  "site": "永興島",
+  "blocks": 17,
+  "east_m": -0.0,
+  "north_m": 0.0,
+  "spread_m": 0.01,
+  "quality": 0.88,
+  "height_used": 0.0,
+  "implied_gec_height_difference": -0.0,
+  "residual_m": 0.0,
+  "gec_tags": {}
+ }
+}

@@ -29,7 +29,7 @@ async function api(url, options) {
   return body;
 }
 const collapse = () => el("button", { type: "button", className: "collapse", textContent: "收折" });
-const placeName = (s) => [s.country || s.sea, s.place].filter(Boolean).join("・")
+const placeName = (s) => [s.country || s.sea, s.site || s.place].filter(Boolean).join("・")
   || `${s.lat.toFixed(3)}, ${s.lon.toFixed(3)}`;
 const time = (s) => s.datetime.slice(0, 16).replace("T", " ") + " UTC";
 
@@ -151,7 +151,7 @@ async function select(id, zoom) {
     el("button", { type: "button", className: "primary", textContent: "開啟影像", onclick: () => openViewer(s) }),
     el("dl", {}, ...facts.flatMap(([k, v]) => [el("dt", { textContent: k }), el("dd", { textContent: v })])),
     el("strong", { textContent: "下載檔案" }),
-    el("div", { className: "assets" }, ...Object.entries(s.assets).map(([k, v]) => link(k === "graphic" ? "縮圖" : k, v)), link("STAC", s.stac)));
+    el("div", { className: "assets" }, ...Object.entries(s.assets).map(([k, v]) => link(k === "graphic" ? "縮圖" : k, v)), link(s.provider ? "原始中繼資料" : "STAC", s.stac)));
   $("#detail").replaceChildren(...children);
   $("#detail").hidden = false;
   $("#detail").scrollTop = 0;

@@ -36,6 +36,16 @@ python app.py
 
 場景目錄隨附在 `data/`（728 景，2026-12-23 整理），更新的場景可用介面左側的「同步」取得。程式依序使用環境變數 `ICEYE_DATA_DIR` 指定的資料夾、儲存庫**旁邊**的 `data` 資料夾（若有目錄檔），最後才是內附的 `data/`。
 
+## 加入 Umbra 影像（選用，僅本機）
+
+可把 6 景 [Umbra Open Data](https://umbra.space/open-data/) 影像加入瀏覽器：三亞榆林港、湛江港、陽江河口、永興島、葫蘆島港與麥寮港。影像不隨儲存庫提供；沒有轉檔時，這些場景不會出現。
+
+1. 依 `iceye_web/umbra.json` 各景的 `sicd` 網址下載 SICD 檔（每景約 210–270 MB）。
+2. 在裝有 `sarpy`、`rasterio`、`opencv-python` 的環境執行 `python iceye_web/build_umbra.py data/umbra <SICD 檔> …`，6 景約半分鐘。
+3. 重新啟動服務，以關鍵字 `umbra` 或地名搜尋。
+
+三亞、湛江、陽江、永興島可顯示 σ⁰；葫蘆島與麥寮的原始檔沒有校正係數，只顯示振幅。這些場景沒有海面位置修正。
+
 ## 啟用 SAR 模擬（選用）
 
 需要支援 CUDA 的 NVIDIA 顯示卡，以及約 4 GB 磁碟空間存放模型權重。
@@ -94,6 +104,7 @@ python -m pytest
 
 - **SAR 影像與目錄**：ICEYE Open Data，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，經裁切、重採樣與對比調整。
 - **光學影像**：Esri World Imagery 與 Wayback（Powered by Esri）；[Sentinel-2 cloudless](https://s2maps.eu) by EOX（CC BY-NC-SA 4.0，限非商業使用）；定位實驗含修改過的 Copernicus Sentinel 資料（2025–2026）。說明文件中的截圖也適用。
+- **Umbra 影像**：Umbra Open Data，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，由 SICD 投影到地面並重採樣；最近城市取自 GeoNames（CC BY 4.0）。
 - **底圖與地名**：© OpenStreetMap contributors；Natural Earth。
 - **海陸篩選**：ESA WorldCover 2021，CC BY 4.0。
 - **船舶訓練資料**：SARDet-100K 限非商業使用，不隨附。以它訓練的模型也應標明 CC BY-NC。

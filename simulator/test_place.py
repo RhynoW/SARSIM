@@ -71,3 +71,13 @@ def test_unusable_requests_are_refused():
 def test_bright_neighbours_do_not_lift_the_background():
     """真實背景有六成是亮的船或碼頭時，模擬背景仍對到暗的水面。"""
     f = Fake(100.); f.sample = lambda row, col: (np.where(col > 990, 250, 50), np.ones(np.shape(row), bool)); R = overlay(f, PROPS, *box(), [40, 20, 10], LON, LAT, 10.); assert np.median(picture(R["simulated"])[..., 0]) < 5 / 30 * 255 + 20
+
+
+@pytest.mark.parametrize("skew", [1., -1.])
+def test_squinted_layover_moves_sideways_on_the_map(skew):
+    """斜視場景：高處的亮點往行方向位移 skew × 高度。away=90° 時行方向為正北。"""
+    f = Fake(90.); got = []
+    for k in (0., skew):
+        im = picture(overlay(f, dict(PROPS, **{"sarsim:skew": k}), *box(), [6, 6, 60], LON, LAT, 0., material="concrete")["image"])[..., 0].astype(float); R = overlay(f, dict(PROPS, **{"sarsim:skew": k}), *box(), [6, 6, 60], LON, LAT, 0., material="concrete"); (s, w), (n, e) = R["bounds"]; H, W = im.shape
+        y, x = np.mgrid[:H, :W]; E, N = (w + (x + .5) / W * (e - w) - LON) * metres(LAT)[0], (n - (y + .5) / H * (n - s) - LAT) * metres(LAT)[1]; bright = (cv2.GaussianBlur(im, (0, 0), 1.5) > np.percentile(im, 98)) & (E < -35) & (E > -80); got.append(np.median(N[bright])); assert R["geometry"]["skew_m"] == 60 * k
+    assert abs(got[0]) < 4 and 25 < (got[1] - got[0]) * skew < 60

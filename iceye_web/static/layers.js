@@ -176,7 +176,7 @@ const step = (d) => { const i = wayback.selectedIndex + d; if (i >= 0 && i < way
 $("#older").onclick = () => step(1);
 $("#newer").onclick = () => step(-1);
 $("#nearest").onclick = () => {
-  if (!selectedDate()) { baseStatus.textContent = "請先選擇一個 ICEYE 場景。"; return; }
+  if (!selectedDate()) { baseStatus.textContent = "請先選擇一個場景。"; return; }
   if (!releases) return;
   wayback.value = nearestRelease(selectedDate()).date;
   setBase("wayback");
@@ -200,10 +200,17 @@ map.on("scenechange", () => { // 換場景時，Wayback 改用最接近該場景
   if (current) lastScene = current.id;
   showDates();
 });
-map.attributionControl.addAttribution('SAR data © ICEYE (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)');
+const credit = (name) => `SAR data © ${name} (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)`;
+let credited = "ICEYE";
+map.attributionControl.addAttribution(credit(credited));
+map.on("scenechange", () => { // 標示目前場景的影像提供者
+  const name = current?.provider || "ICEYE";
+  if (name === credited) return;
+  map.attributionControl.removeAttribution(credit(credited)).addAttribution(credit(name)); credited = name;
+});
 // 分享網址：#scene=…；由 share() 產生
 const link = new URLSearchParams(location.hash.slice(1));
-const linked = /^ICEYE_[\w.-]+$/.test(link.get("scene") || "");
+const linked = /^(ICEYE|UMBRA)_[\w.-]+$/.test(link.get("scene") || "");
 const savedBase = linked ? (BASES[link.get("base")] ? link.get("base") : "esri") : store.get("base");
 const restorable = BASES[savedBase] && (!BASES[savedBase].key || store.get(BASES[savedBase].key));
 

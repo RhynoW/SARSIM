@@ -8,12 +8,13 @@ import os
 import sys
 from datetime import date
 
-from flask import Flask, Response, abort, jsonify, render_template, request
+from flask import Flask, Response, abort, jsonify, render_template, request, send_from_directory
 from rasterio.errors import RasterioError
 from werkzeug.exceptions import HTTPException
 
+import umbra
 from catalog import EXPORTED, Catalog, find_data_dir, public
-from imagery import VERSION, Busy, Cancelled, ImageError, Viewer, product_properties
+from imagery import VERSION, Busy, Cancelled, ImageError, product_properties
 from sealevel import SeaLevel
 from thumbs import Thumbs
 from tilecache import TileCache
@@ -57,15 +58,19 @@ def create_app(catalog=None, viewer=None):
     app = Flask(__name__)
     app.json.ensure_ascii = False
     app.json.sort_keys = False
-    catalog = catalog or Catalog(DATA_DIR, os.path.join(HERE, "synced_items.json"),
-                                 sync_interval=float(os.environ.get("ICEYE_SYNC_INTERVAL", 0)))
+    extra = {}
+    if catalog is None:
+        catalog = Catalog(DATA_DIR, os.path.join(HERE, "synced_items.json"), sync_interval=float(os.environ.get("ICEYE_SYNC_INTERVAL", 0)))
+        extra = umbra.load()  # 已轉檔的 Umbra 場景；沒有檔案時為空
+        catalog.scenes.update(extra)
     if viewer is None:
         folder = os.environ.get("ICEYE_TILE_CACHE_DIR")  # 未設定時不使用磁碟快取
         disk = TileCache(folder, VERSION, float(os.environ.get("ICEYE_TILE_CACHE_MB", 2000)) * 1e6) if folder else None
-        viewer = Viewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
+        viewer = umbra.LocalViewer(os.path.join(DATA_DIR, "iceye"), disk=disk)
 
     app.extensions["iceye"] = {"catalog": catalog, "viewer": viewer, "properties": product_properties}  # 供模擬功能讀取真實影像
     thumbs = Thumbs()
+    thumbs._data.update(umbra.thumbs(extra))
     sea = SeaLevel()
 
     def search():
@@ -93,7 +98,7 @@ def create_app(catalog=None, viewer=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html", simulator="simulator" in app.blueprints)
+        return render_template("index.html", simulator="simulator" in app.blueprints, umbra=bool(extra))
 
     @app.get("/report")
     def report():
@@ -216,6 +221,13 @@ def create_app(catalog=None, viewer=None):
         data = viewer.export(scene, product, parse_bbox(request.args.get("bbox", "")), kind, *limits(), calibrated(), client_socket())
         return Response(data, mimetype="image/tiff" if kind == "tif" else "image/png", headers={
             "Content-Disposition": f"attachment; filename={scene['id']}_{product.upper()}_subset.{kind}"})
+
+    @app.get("/api/umbra/<scene_id>/<name>")
+    def umbra_file(scene_id, name):
+        scene = scene_or_404(scene_id)
+        if "_folder" not in scene or name not in umbra.FILES.values():
+            abort(404)
+        return send_from_directory(scene["_folder"], name, as_attachment=True, download_name=f"{scene_id}_{name}")
 
     @app.get("/api/cache")
     def cache_info():

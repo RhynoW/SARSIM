@@ -110,12 +110,12 @@
     pick.replaceChildren(...items.map((x, i) => new Option(`${i + 1}. ${x.name}`, x.key, false, x === m))); body.hidden = false; surface.value = m.surface; draft.value = m.draft; items.forEach((x) => draw(x));
     const r = m.result; chips.hidden = facts.hidden = beam.hidden = !r; if (r) beam.firstChild.style.transform = `rotate(${r.beam}deg)`; if (!r) { say(m.error || "模擬中…", !!m.error); return; }
     if (!m.stale) say(r.geometry.matched ? "" : "附近沒有足夠的背景可對齊亮度，明暗僅供參考。"); real.src = r.real; fake.src = r.simulated; const g = r.geometry, src = m.given.map((x) => x === true ? "" : x === false ? "（推估）" : "（來源未記錄）");
-    facts.textContent = `兩圖同比例，涵蓋 ${r.metres[0]} × ${r.metres[1]} 公尺。入射角 ${g.incidence}°，解析度 ${g.range_res} × ${g.azimuth_res} 公尺，最高點疊掩 ${g.layover_m}、陰影 ${g.shadow_m} 公尺。模型 ${m.dims.map((x, i) => "長寬高"[i] + " " + x + src[i]).join("、")} 公尺。模擬亮度未校準，只把背景對齊；相似不代表確認艦型。`;
+    facts.textContent = `兩圖同比例，涵蓋 ${r.metres[0]} × ${r.metres[1]} 公尺。入射角 ${g.incidence}°，解析度 ${g.range_res} × ${g.azimuth_res} 公尺，最高點疊掩 ${g.layover_m}、陰影 ${g.shadow_m} 公尺。${g.skew_m ? `這一景為斜視拍攝，最高點另有 ${Math.abs(g.skew_m)} 公尺的橫向疊掩，已一併模擬。` : ""}模型 ${m.dims.map((x, i) => "長寬高"[i] + " " + x + src[i]).join("、")} 公尺。模擬亮度未校準，只把背景對齊；相似不代表確認艦型。`;
   }
   async function save() {
     const m = active, r = m?.result; if (!r || m.stale) throw Error("請等模擬完成"); await Promise.all([real.decode(), fake.decode()]); const w = real.naturalWidth, h = real.naturalHeight, c = el("canvas", { width: Math.max(w, 760), height: 2 * h + 130 }), x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(real, 0, 28); x.drawImage(fake, 0, h + 60);
     x.fillStyle = "#18242c"; x.font = '16px "Microsoft JhengHei",sans-serif'; x.fillText("真實", 4, 21); x.fillText(`模擬：${m.name}`, 4, h + 52); x.font = '13px "Microsoft JhengHei",sans-serif'; const p = m.pos.wrap();
-    [`${current.id}　ICEYE Open Data, ${current.license || "CC BY 4.0"}`, `位置 ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}　船頭 ${m.heading}°　入射角 ${r.geometry.incidence}°　寬 ${r.metres[0]} 公尺，船頭朝右`, "下圖為模擬，不是實際觀測；亮度未校準，相似不代表確認艦型。"].forEach((t, i) => x.fillText(t, 4, 2 * h + 80 + i * 19));
+    [`${current.id}　${current.provider || "ICEYE"} Open Data, ${current.license || "CC BY 4.0"}`, `位置 ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}　船頭 ${m.heading}°　入射角 ${r.geometry.incidence}°　寬 ${r.metres[0]} 公尺，船頭朝右`, "下圖為模擬，不是實際觀測；亮度未校準，相似不代表確認艦型。"].forEach((t, i) => x.fillText(t, 4, 2 * h + 80 + i * 19));
     const url = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok))); el("a", { href: url, download: `${current.id}_compare.png` }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   api("/api/sim/options").then((o) => surface.replaceChildren(...Object.entries(o.surfaces).map(([k, t]) => new Option(t, k)))).catch(() => {});
