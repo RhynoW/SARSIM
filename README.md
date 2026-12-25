@@ -36,7 +36,7 @@ python app.py
 
 場景目錄隨附在 `data/`（728 景，2026-12-23 整理），更新的場景可用介面左側的「同步」取得。程式依序使用環境變數 `ICEYE_DATA_DIR` 指定的資料夾、儲存庫**旁邊**的 `data` 資料夾（若有目錄檔），最後才是內附的 `data/`。
 
-## 加入 Umbra 影像（選用，僅本機）
+## 加入 Umbra 影像（選用）
 
 可把 6 景 [Umbra Open Data](https://umbra.space/open-data/) 影像加入瀏覽器：三亞榆林港、湛江港、陽江河口、永興島、葫蘆島港與麥寮港。影像不隨儲存庫提供；沒有轉檔時，這些場景不會出現。
 
@@ -111,7 +111,7 @@ python -m pytest
 - **艦艇照片**：來自 Wikimedia Commons，不隨附；作者與授權逐張記在 `fleet.json`。
 - **隨附元件**：Leaflet（BSD-2-Clause）、three.js（MIT）。
 
-本專案與 ICEYE 無隸屬或背書關係。
+本專案與 ICEYE、Umbra 無隸屬或背書關係。
 
 ## 意見回饋
 
