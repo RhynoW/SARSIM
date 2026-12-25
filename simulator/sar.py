@@ -33,9 +33,10 @@ class Shot:
     draft: float = 0.        # 吃水：模型底部沉入水面（地面）下的深度（公尺），水下部分不成像
     margin: float = 0.       # 場景外圍（公尺），0 為自動
     seed: int = 1
+    skew: float = 0.         # 斜視：每公尺高度的疊掩在方位向（飛行方向為正）的位移；0 為正側視
 
     def check(self):
-        for k, lo, hi in (("incidence", 10, 70), ("heading", -360, 360), ("range_res", .1, 20), ("azimuth_res", .1, 20), ("looks", 1, 16), ("noise_db", -60, 0), ("draft", 0, 500), ("margin", 0, 2000), ("seed", 0, 2**31 - 1)):
+        for k, lo, hi in (("incidence", 10, 70), ("heading", -360, 360), ("range_res", .1, 20), ("azimuth_res", .1, 20), ("looks", 1, 16), ("noise_db", -60, 0), ("draft", 0, 500), ("margin", 0, 2000), ("seed", 0, 2**31 - 1), ("skew", -3, 3)):
             v = getattr(self, k)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not lo <= v <= hi: raise ValueError(f"{k} 必須介於 {lo} 與 {hi}")
         if self.looks != int(self.looks) or self.seed != int(self.seed): raise ValueError("looks 與 seed 必須是整數")
@@ -59,7 +60,7 @@ def jitter(n: wp.vec3, s: float, rng: wp.uint32):
 
 @wp.kernel
 def trace(mesh: wp.uint64, k: wp.vec3, e: wp.vec3, a0: float, u0: float, step: float, na: int, far: float, seed: int,
-          mdiff: float, mgloss: float, mlobe: float, mmir: float, gback: float, gmir: float, grough: float,
+          mdiff: float, mgloss: float, mlobe: float, mmir: float, gback: float, gmir: float, grough: float, skew: float,
           power: wp.array2d(dtype=float), path: wp.array2d(dtype=float), azim: wp.array2d(dtype=float)):
     i = wp.tid(); rng = wp.rand_init(seed, i)
     a = a0 + (float(i % na) + wp.randf(rng)) * step; u = u0 + (float(i // na) + wp.randf(rng)) * step
@@ -93,7 +94,8 @@ def trace(mesh: wp.uint64, k: wp.vec3, e: wp.vec3, a0: float, u0: float, step: f
                 if b > 0: f = gback + 0.5 * mgloss * wp.exp(-(x / mlobe) * (x / mlobe))
             power[i, b] = gain * f
             path[i, b] = 0.5 * (trav + wp.dot(p, k))      # 進、出路徑的平均斜距（以原點為零）
-            azim[i, b] = 0.5 * (a + p[1])
+            # 斜視時都卜勒方向含有垂直視線的分量 u。取進出點的平均再扣掉同斜距地面點的 u：單次反射位移 skew·z，牆與地面的二面角位移為 0
+            azim[i, b] = 0.5 * (a + p[1]) + skew * k[0] * (0.5 * (u + wp.dot(p, e)) - e[0] * path[i, b] / k[0])
         if hit == 1: gain *= mmir * mmir
         else: gain *= gmir * gmir
         o = back; d = r
@@ -125,7 +127,7 @@ def simulate(v, f, dims, shot=Shot(), device=None):
     shot.check(); dims = check_dims(dims)
     if shot.draft >= dims[2]: raise ValueError("吃水必須小於總高")
     P, F = place(np.asarray(v, float), f, dims, shot); th = math.radians(shot.incidence); H = P[:, 2].max(); m = shot.margin or max(8 * shot.azimuth_res, .15 * max(dims)); lo, hi = P.min(0), P.max(0)
-    r0, r1 = lo[0] - H / math.tan(th) - m, hi[0] + H * math.tan(th) + m; a0, a1 = lo[1] - m, hi[1] + m; px = shot.range_res / 2, shot.azimuth_res / 2
+    r0, r1 = lo[0] - H / math.tan(th) - m, hi[0] + H * math.tan(th) + m; a0, a1 = lo[1] - m + min(0, shot.skew * H), hi[1] + m + max(0, shot.skew * H); px = shot.range_res / 2, shot.azimuth_res / 2
     nr, na = int(math.ceil((r1 - r0) / px[0])), int(math.ceil((a1 - a0) / px[1]))
     if nr * na > 40_000_000: raise ValueError("影像過大，請放寬解析度或縮小場景")
     k = np.array([math.sin(th), 0, -math.cos(th)]); e = np.array([math.cos(th), 0, math.sin(th)]); pad = 2 * max(shot.range_res, shot.azimuth_res)
@@ -136,7 +138,7 @@ def simulate(v, f, dims, shot=Shot(), device=None):
         wp.init(); device = device or ("cuda" if wp.is_cuda_available() else "cpu")
         with wp.ScopedDevice(device):
             M = wp.Mesh(wp.array(P.astype("float32"), dtype=wp.vec3), wp.array(np.asarray(F, "int32").ravel(), dtype=wp.int32)); W, S, Z = (wp.zeros((A * U, BOUNCES), dtype=float) for _ in range(3))
-            wp.launch(trace, A * U, inputs=[M.id, wp.vec3(*map(float, k)), wp.vec3(*map(float, e)), aa, u0, step, A, far, int(shot.seed), q["diffuse"], q["gloss"], math.radians(q["lobe"]), q["mirror"], 10 ** (g["back"] / 10), g["mirror"], math.radians(g["rough"]), W, S, Z]); W, S, Z = W.numpy(), S.numpy(), Z.numpy()
+            wp.launch(trace, A * U, inputs=[M.id, wp.vec3(*map(float, k)), wp.vec3(*map(float, e)), aa, u0, step, A, far, int(shot.seed), q["diffuse"], q["gloss"], math.radians(q["lobe"]), q["mirror"], 10 ** (g["back"] / 10), g["mirror"], math.radians(g["rough"]), shot.skew, W, S, Z]); W, S, Z = W.numpy(), S.numpy(), Z.numpy()
     # 單位：每單位波前面積的回波。除以每像素對應的波前面積，得到與射線密度無關的強度
     rng = np.random.default_rng(shot.seed); area = step * step / (px[0] * math.cos(th) * px[1]); parts = np.zeros((BOUNCES, nr, na)); total = np.zeros((nr, na)); L = int(shot.looks); idx, amp, own = [], [], []
     for b in range(BOUNCES):

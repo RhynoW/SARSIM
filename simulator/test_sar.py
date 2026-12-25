@@ -60,3 +60,12 @@ def test_impulse_width_matches_requested_resolution(res, px):
 def test_draft_hides_the_part_below_water():
     a, b = simulate(*box(), (40, 20, 12), Shot(incidence=35, draft=4, **Q)), simulate(*box(), (40, 20, 8), Shot(incidence=35, **Q)); assert a["info"]["shadow_m"] == b["info"]["shadow_m"] and abs(a["parts"][0].sum() / b["parts"][0].sum() - 1) < .03
     with pytest.raises(ValueError): simulate(*box(), (20, 10, 5), Shot(draft=5))
+
+
+@pytest.mark.parametrize("skew", [0., .6, -.6])
+def test_squint_moves_height_but_not_the_double_bounce(skew):
+    """斜視：高 12 m 的牆，槽頂在方位向位移 skew·12；牆腳的二次反射不動。"""
+    R = simulate(*box(), (40, 20, 12), Shot(incidence=35, skew=skew, **{**Q, "surface": "paved"})); a = R["extent"][2] + (np.arange(R["power"].shape[1]) + .5) * R["px"][1]; t = math.tan(math.radians(35))
+    def span(p): on = a[p > .3 * np.median(p[p > .2 * p.max()])]; return on.min(), on.max()
+    top = span(R["parts"][0][rows(R, -10 - 12 / t + .5, -10 - 12 / t + 2)].mean(0)); base = span(R["parts"][1][rows(R, -10.5, -9.5)].mean(0))
+    assert np.allclose(top, (-20 + 12 * skew, 20 + 12 * skew), atol=1.2) and np.allclose(base, (-20, 20), atol=1.)

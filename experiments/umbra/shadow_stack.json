@@ -1,0 +1,34 @@
+{
+ "mailiao": {
+  "incidence": 45.66,
+  "tanks": 23,
+  "radius_median": 44.0,
+  "height_median": 23.1,
+  "shadow_minus_formula": {
+   "measured_radius": 2.5,
+   "bootstrap_sd": 0.7,
+   "bootstrap_95": [
+    1.5,
+    4.0
+   ],
+   "radius_minus_1": 4.5,
+   "radius_plus_1": 0.5
+  }
+ },
+ "rotterdam": {
+  "incidence": 25.53,
+  "tanks": 10,
+  "radius_median": 37.3,
+  "height_median": 22.0,
+  "shadow_minus_formula": {
+   "measured_radius": 1.0,
+   "bootstrap_sd": 1.7,
+   "bootstrap_95": [
+    -7.0,
+    2.0
+   ],
+   "radius_minus_1": 3.0,
+   "radius_plus_1": -1.0
+  }
+ }
+}
