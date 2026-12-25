@@ -36,13 +36,15 @@ DATA_DIR = find_data_dir()
 
 
 def simulator():
-    """模型建立與 SAR 模擬：只在裝有 TripoSplat 的本機啟用；公開網站沒有這個資料夾。"""
-    folder = os.path.join(HERE, "..", "simulator")
-    if os.environ.get("ICEYE_SIMULATOR", "1") == "0" or not os.path.exists(os.path.join(folder, "web.py")):
+    """模型建立與 SAR 模擬。本機版需裝有 TripoSplat；ICEYE_SIMULATOR=public 時只用已匯出的模型模擬，不能建立或修改。"""
+    folder, setting = os.path.join(HERE, "..", "simulator"), os.environ.get("ICEYE_SIMULATOR", "1")
+    if setting == "0" or not os.path.exists(os.path.join(folder, "web.py")):
         return None
     sys.path.insert(0, folder)
     try:
         import web
+        if setting == "public":
+            return web.blueprint(os.path.join(folder, "public_models"), public=True)
         return web.blueprint() if web.installed() else None
     except ImportError as exc:
         print(f"未啟用 SAR 模擬：{exc}", file=sys.stderr)
@@ -270,6 +272,8 @@ def create_app(catalog=None, viewer=None):
             app.logger.warning("同步失敗：%r", exc)
             return jsonify(error="無法讀取 ICEYE 線上目錄，請稍後重試"), 502
 
+    if os.environ.get("ICEYE_SIMULATOR") == "public" and (pages := simulator()):
+        app.register_blueprint(pages)
     return app
 
 
@@ -278,10 +282,10 @@ if __name__ == "__main__":
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    if args.host not in ("127.0.0.1", "localhost"):
+    if args.host not in ("127.0.0.1", "localhost") and os.environ.get("ICEYE_SIMULATOR") != "public":
         os.environ["ICEYE_SIMULATOR"] = "0"  # 會寫檔並占用 GPU，不對外開放
     os.environ.setdefault("ICEYE_TILE_CACHE_DIR", os.path.join(HERE, "tile_cache"))
     app = create_app()
-    if extra := simulator():
+    if "simulator" not in app.blueprints and (extra := simulator()):
         app.register_blueprint(extra)
     app.run(host=args.host, port=args.port, threaded=True)

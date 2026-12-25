@@ -11,6 +11,7 @@ detection/external/
 detection/runs/
 simulator/external/
 simulator/models/
+simulator/public_models/
 simulator/examples/
 /data/iceye/
 /data/umbra/

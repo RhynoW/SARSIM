@@ -1,4 +1,5 @@
 import json
+import os
 
 import pytest
 
@@ -206,3 +207,18 @@ def test_covers():
         (one, (179, 0.2, -179, 0.4), False),
     ):
         assert covers(shape, box) == hit, box
+
+
+def test_public_simulator_mode(monkeypatch):
+    """公開版：首頁正常、可讀模型清單、不能寫入，也不提供自備的範例照片。"""
+    import sys
+    if not os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "simulator")):
+        pytest.skip("沒有模擬程式")
+    pytest.importorskip("warp")
+    sys.modules.pop("web", None)
+    monkeypatch.setenv("ICEYE_SIMULATOR", "public")
+    c = create_app().test_client()
+    page = c.get("/")
+    assert page.status_code == 200 and b"compare.js" in page.data and c.get("/api/sim/options").json["public"]
+    assert c.get("/api/sim/examples").json == [] and c.get("/api/sim/examples/liaoning/1.png").status_code == 404
+    assert c.post("/api/sim/models").status_code == 403

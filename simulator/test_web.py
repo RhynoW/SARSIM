@@ -141,3 +141,31 @@ def test_switching_model_keeps_sizes_an_old_record_cannot_explain(tmp_path):
     p = tmp_path / "models" / m["id"] / "meta.json"; old = json.loads(p.read_text(encoding="utf8")); old.pop("given"); old.update(known=[100, None, None], dims=[100, 23, 30], chosen=1); p.write_text(json.dumps(old), encoding="utf8")
     r = c.post(u + "/choose", json=dict(photo=0)).json; assert r["dims"] == [100, 23, 30] and r["given"] == [True, None, None] and c.get(u).json["dims"] == [100, 23, 30]
     b = c.get(u + "/model.obj").data; assert b"height 30 source not recorded" in b and np.allclose(trimesh.load(io.BytesIO(b), file_type="obj").extents, [100, 23, 30], atol=1e-3)
+
+
+def test_public_site_can_simulate_but_not_change_anything(tmp_path, monkeypatch):
+    import threading
+    import sar
+    monkeypatch.setattr(sar, "MAX_PIXELS", sar.MAX_PIXELS); monkeypatch.setattr(sar, "MAX_RAYS", sar.MAX_RAYS)
+    c = make(tmp_path); i = post(c, photo(), length="60", width="12", height="18").json["id"]; wait(c, i)
+    a = Flask("p"); a.register_blueprint(web.blueprint(tmp_path / "models", samples=tmp_path / "examples", fleet=tmp_path / "fleet.json", public=True)); p = a.test_client(); before = p.get(f"/api/sim/models/{i}").json
+    assert p.get("/api/sim/options").json["public"] and not c.get("/api/sim/options").json["public"]
+    assert post(p, photo()).status_code == 403 and p.delete(f"/api/sim/models/{i}").status_code == 403
+    for u in (f"models/{i}/pose", f"models/{i}/choose", "examples/x", "fleet/x"): assert p.post("/api/sim/" + u, json={}).status_code == 403
+    assert p.get(f"/api/sim/models/{i}").json == before
+    assert p.post(f"/api/sim/models/{i}/shots", json=dict(incidence=40)).status_code == 200
+    r = p.post(f"/api/sim/models/{i}/shots", json=dict(margin=2000, range_res=.5, azimuth_res=.5)); assert r.status_code == 400 and "影像過大" in r.json["error"]
+    hold, inside = threading.Event(), threading.Event(); real = web.simulate      # 一人計算、三人排隊時，第五人得到 429
+    monkeypatch.setattr(web, "simulate", lambda *k: (inside.set(), hold.wait(20), real(*k))[2]); got = []
+    T = [threading.Thread(target=lambda: got.append(a.test_client().post(f"/api/sim/models/{i}/shots", json={}).status_code)) for _ in range(4)]
+    for t in T: t.start()
+    inside.wait(10); time.sleep(.5); busy = p.post(f"/api/sim/models/{i}/shots", json={}).status_code; hold.set()
+    for t in T: t.join()
+    assert busy == 429 and got == [200] * 4
+
+
+def test_only_models_with_clear_licences_are_exported():
+    from export_public import shareable
+    good = dict(license="CC BY 4.0", author="a", page="p"); m = lambda *x: dict(photos=len(x), credits=list(x))
+    assert shareable(m(good, good), {}) and not shareable(dict(photos=1), {}) and not shareable(m(good), dict(local_photos=["left"]))
+    assert not shareable(m(good, dict(good, license="CC BY-NC 4.0")), {}) and not shareable(dict(m(good), photos=2), {})

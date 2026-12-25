@@ -100,8 +100,8 @@ def test_each_scene_uses_its_own_azimuth(tmp_path, monkeypatch):
         items[name] = {"use": [], "geometry": {"coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}, "properties": {
             "capella:collect_id": name, "proj:centroid": {"lat": 0, "lon": 0}, "platform": "x", "datetime": when, "start_datetime": when, "end_datetime": when,
             "sar:instrument_mode": "spotlight", "sar:polarizations": ["HH"], "view:azimuth": azimuth}}
-        details[name] = {"states": [], "image": {"scale_factor": 1, "calibration": "full", "ground_range_resolution": 1, "azimuth_resolution": 1,
-                                                 "center_pixel": {"center_time": when, "incidence_angle": 40, "squint_angle": 0}}}
+        details[name] = {"states": [{"time": when, "position": [6878137.0, 0, 0]}], "image": {"radiometry": "sigma_nought", "scale_factor": 1, "calibration": "full", "ground_range_resolution": 1, "azimuth_resolution": 1,
+                                                 "center_pixel": {"center_time": when, "incidence_angle": 40, "squint_angle": 0, "target_position": [6378137.0, 0, 0]}}}
     monkeypatch.setattr(build, "HERE", tmp_path)
     monkeypatch.setattr(build, "Where", lambda folder: lambda lon, lat: dict(place="", sea="", country="", place_original="", place_country="", place_km=0))
     monkeypatch.setattr(build, "cached", lambda folder, name, make: {"keys": keys, "stac": items, "extended": details}[name])
@@ -112,6 +112,9 @@ def test_each_scene_uses_its_own_azimuth(tmp_path, monkeypatch):
     build.build(tmp_path)
     made = capella.load(str(tmp_path / "capella.json.gz"))
     assert {i: s["_entry"]["away"] for i, s in made.items()} == {i: (a + 180) % 360 for i, a in stated.items()}
+    details[name]["image"]["radiometry"] = "beta_nought"  # 其他亮度定義不可標成 σ⁰
+    with pytest.raises(ValueError, match="beta_nought"):
+        build.build(tmp_path)
 
 
 @pytest.mark.online

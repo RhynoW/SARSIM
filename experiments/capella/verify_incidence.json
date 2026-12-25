@@ -1,0 +1,59 @@
+{
+ "stripmap": {
+  "corners": 1124,
+  "angle_new_deg": {
+   "p95": 0.07,
+   "max": 0.334
+  },
+  "angle_centre_only_deg": {
+   "p95": 0.45,
+   "max": 0.658
+  },
+  "layover_40m_new_m": {
+   "p95": 0.24,
+   "max": 2.74
+  },
+  "layover_40m_centre_only_m": {
+   "p95": 1.847,
+   "max": 4.779
+  }
+ },
+ "spotlight": {
+  "corners": 6788,
+  "angle_new_deg": {
+   "p95": 0.005,
+   "max": 0.009
+  },
+  "angle_centre_only_deg": {
+   "p95": 0.35,
+   "max": 0.676
+  },
+  "layover_40m_new_m": {
+   "p95": 0.016,
+   "max": 0.136
+  },
+  "layover_40m_centre_only_m": {
+   "p95": 1.18,
+   "max": 5.607
+  }
+ },
+ "sliding_spotlight": {
+  "corners": 932,
+  "angle_new_deg": {
+   "p95": 0.02,
+   "max": 0.058
+  },
+  "angle_centre_only_deg": {
+   "p95": 0.524,
+   "max": 0.791
+  },
+  "layover_40m_new_m": {
+   "p95": 0.072,
+   "max": 0.166
+  },
+  "layover_40m_centre_only_m": {
+   "p95": 2.849,
+   "max": 4.816
+  }
+ }
+}

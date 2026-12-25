@@ -146,6 +146,24 @@ def geometry_of(image, states, start, end, azimuth=None):
     return best
 
 
+def reference(image):
+    """入射角所對應的地面點 [經度, 緯度]；與影像中心可相差數公里。"""
+    x, y, z = image["center_pixel"]["target_position"]
+    p, e2 = np.hypot(x, y), 0.00669437999014
+    lat = np.arctan2(z, p * (1 - e2))
+    for _ in range(5):
+        n = 6378137 / np.sqrt(1 - e2 * np.sin(lat) ** 2)
+        lat = np.arctan2(z + e2 * n * np.sin(lat), p)
+    return [round(float(np.degrees(np.arctan2(y, x))), 5), round(float(np.degrees(lat)), 5)]
+
+
+def altitude(image, states):
+    """拍攝時衛星與目標的地心距離差（公里），供推算場景內其他位置的入射角。"""
+    moment = seconds(image["center_pixel"]["center_time"])
+    nearest = min(states, key=lambda s: abs(seconds(s["time"]) - moment))
+    return round(float(np.linalg.norm(nearest["position"]) - np.linalg.norm(image["center_pixel"]["target_position"])) / 1000, 1)
+
+
 def look(image, states, moment):
     """由軌道與場景中心算出拍攝幾何：入射角、遠離雷達的方位角、每公尺高度的橫向疊掩（以該方位逆時針 90 度為正）。
 
@@ -195,6 +213,8 @@ def build(folder):
         for name in wanted:
             item, image = items[name], details[name]["image"]
             p = item["properties"]
+            if image["radiometry"] != "sigma_nought":  # 網站把亮度標為 σ⁰，其他定義（β⁰、γ⁰）不能沿用
+                raise ValueError(f"{name} 的亮度定義是 {image['radiometry']}，不是 sigma_nought")
             geometry = geometry_of(image, details[name]["states"], p["start_datetime"], p["end_datetime"], p.get("view:azimuth"))
             lon, lat = p["proj:centroid"]["lon"], p["proj:centroid"]["lat"]
             others = siblings.get((p["capella:collect_id"], name.split("_")[4]), {})
@@ -203,7 +223,7 @@ def build(folder):
                 "satellite": p["platform"].capitalize(), "mode": p["sar:instrument_mode"], "category": "Capella", "polarization": ", ".join(p["sar:polarizations"]),
                 "license": "CC-BY-4.0", "provider": "Capella", "use": sorted({u for u in item["use"] if u}), "files": {"GEO": files[name][".tif"], **others},
                 "ring": [[round(x, 5), round(y, 5)] for x, y in item["geometry"]["coordinates"][0]],
-                "scale": image["scale_factor"], "calibration": image["calibration"], **geometry,
+                "scale": image["scale_factor"], "calibration": image["calibration"], **geometry, "altitude": altitude(image, details[name]["states"]), "reference": reference(image),
                 "resolution": [round(image["ground_range_resolution"], 3), round(image["azimuth_resolution"], 3)],
                 "looks": round(image.get("range_looks", 1) * image.get("azimuth_looks", 1)),
                 "check": round(image["center_pixel"]["incidence_angle"], 2),

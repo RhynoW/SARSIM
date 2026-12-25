@@ -1,8 +1,8 @@
 """在真實 SAR 畫面加入模型的實機檢查（需要本機模型與 GPU）：python check_compare.py <截圖資料夾> [場景ID 緯度 經度 縮放 船頭方位]"""
-import sys, time
+import os, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-U = "http://127.0.0.1:8000"
+U = os.environ.get("SITE", "http://127.0.0.1:8000")      # 公開版：SITE=https://…
 
 
 def main(out, scene="ICEYE_6MC5KR_20250526T033241Z_4770346_X31_SLEDF", lat="-12.0480", lon="-77.1500", zoom="17", heading="40"):

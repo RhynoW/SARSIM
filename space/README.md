@@ -14,6 +14,8 @@ short_description: Stream and inspect ICEYE open SAR images on a map
 
 在地圖上搜尋並直接瀏覽 ICEYE 公開 SAR 影像：不必下載整個檔案，可查詢像素值，並匯出小範圍 GeoTIFF 或 PNG。另收錄 6 景 Umbra 港口與海島影像（三亞、湛江、陽江、永興島、葫蘆島、麥寮），搜尋 `umbra` 即可列出；以及 2,285 景 Capella 影像，搜尋 `capella` 即可列出。
 
+左側「模擬」可用 11 個現成的艦艇模型產生模擬 SAR 影像；開啟 GRD 影像後，在畫面上按右鍵（平板長按）選「加入模型」，可把模型放到真實影像上比對。公開版不能上傳照片或修改模型，模擬結果由所有訪客共用。模型由照片推測而成，亮度未校準，相似不代表確認艦型。
+
 **這是階段成果，公開徵求同儕審查。** 測試方法、結果與限制見 [測試報告](https://rhynowu-iceye-open-data-viewer.hf.space/report)，意見請留在 Community 討論區。
 
 - 定位沒有地形校正，山區位置可能偏移數百公尺；絕對地面精度尚未驗證。
@@ -28,6 +30,8 @@ short_description: Stream and inspect ICEYE open SAR images on a map
 
 Search 728 ICEYE Open Data scenes, plus 6 Umbra scenes of ports and islands (search `umbra`) and 2,285 Capella scenes (search `capella`), and view them on a map without downloading full files. Query pixel values and export small GeoTIFF or PNG subsets. The interface and report are in Traditional Chinese; the report includes an English summary.
 
+The simulator page and the "add model" menu (right-click or long-press on a GRD image) render 11 ready-made ship models with a geometric SAR ray tracer, for visual comparison only. Models are inferred from photos and brightness is not calibrated. Uploading photos and building models are not available here.
+
 **This is an interim result, published for peer review.** Geolocation has no terrain correction, and absolute accuracy has not been validated. Use the copy-link button in the viewer to share the exact view you are commenting on. Rendered tiles are shared between visitors until the Space restarts. Please comment in the Community tab.
 
 ## 檔案
@@ -40,6 +44,7 @@ Search 728 ICEYE Open Data scenes, plus 6 Umbra scenes of ports and islands (sea
 | `experiments/performance/` | 載入速度的原始紀錄與統計（放大改善前） |
 | `experiments/load/` | 多人負載測試（8 人瀏覽、3 人匯出，本機執行） |
 | `experiments/cache/` | 圖磚快取：先後開啟同一連結的時間（本機執行） |
+| `simulator/` | SAR 成像模擬與影像比對；`public_models/` 為現成模型，照片來源見 [LICENSES.md](simulator/public_models/LICENSES.md) |
 | `ui_tests/` | 瀏覽器測試（需安裝 Playwright） |
 | `experiments/zoom/` | 放大改善前後的比較；要重跑舊版，請把提交 `da8a551a42` 的 `iceye_web/` 複製為 `experiments/zoom/before/` |
 
@@ -53,6 +58,7 @@ Search 728 ICEYE Open Data scenes, plus 6 Umbra scenes of ports and islands (sea
 - 光學影像：Contains modified Copernicus Sentinel data 2025–2026.
 - 地名比對：Natural Earth。底圖：© OpenStreetMap contributors。
 - 光學圖層：Esri World Imagery 與 Wayback（Powered by Esri）；[Sentinel-2 cloudless](https://s2maps.eu) by EOX（CC BY-NC-SA 4.0，限非商業使用）；Bing Maps 與 Azure Maps 需自備金鑰。圖磚由瀏覽器直接向供應者讀取，各依其條款使用。
-- 地圖元件：Leaflet（BSD-2-Clause）。
+- 艦艇模型：由 Wikimedia Commons 照片推測並去背、裁切；依各照片授權（CC BY 4.0、CC BY-SA 4.0 或公有領域）釋出，逐張來源見 [LICENSES.md](simulator/public_models/LICENSES.md)。
+- 地圖元件：Leaflet（BSD-2-Clause）；三維預覽：three.js（MIT）；射線追蹤：NVIDIA Warp（Apache-2.0）。
 
 本專案與 ICEYE、Umbra、Capella 無隸屬或背書關係。程式碼採 [MIT 授權](LICENSE)；影像、目錄與第三方元件依上列各自的授權。

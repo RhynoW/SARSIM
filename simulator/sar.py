@@ -13,6 +13,7 @@ import warp as wp
 wp.config.quiet = True
 
 MAX_RAYS = 8_000_000
+MAX_PIXELS = 40_000_000
 BOUNCES = 3
 SURFACES = {                 # 後向散射 dB（相對船體漫射）、前向反射振幅、波紋造成的法線起伏（度）
     "sea": dict(label="海面", back=-22., mirror=.75, rough=4.), "land": dict(label="裸地／草地", back=-10., mirror=.25, rough=12.), "paved": dict(label="鋪面（碼頭、跑道）", back=-20., mirror=.55, rough=3.)}
@@ -161,7 +162,7 @@ def simulate(v, f, dims, shot=Shot(), device=None):
     P, F = place(np.asarray(v, float), f, dims, shot); th = math.radians(shot.incidence); H = P[:, 2].max(); m = shot.margin or max(8 * shot.azimuth_res, .15 * max(dims)); lo, hi = P.min(0), P.max(0)
     r0, r1 = lo[0] - H / math.tan(th) - m, hi[0] + H * math.tan(th) + m; a0, a1 = lo[1] - m + min(0, shot.skew * H), hi[1] + m + max(0, shot.skew * H); px = shot.range_res / 2, shot.azimuth_res / 2
     nr, na = int(math.ceil((r1 - r0) / px[0])), int(math.ceil((a1 - a0) / px[1]))
-    if nr * na > 40_000_000: raise ValueError("影像過大，請放寬解析度或縮小場景")
+    if nr * na > MAX_PIXELS: raise ValueError("影像過大，請放寬解析度或縮小場景")
     k = np.array([math.sin(th), 0, -math.cos(th)]); e = np.array([math.cos(th), 0, math.sin(th)]); pad = 2 * max(shot.range_res, shot.azimuth_res)
     u0, u1 = (r0 - pad) * e[0], (r1 + pad) * e[0]; aa, ab = a0 - pad, a1 + pad     # 射線平面：地面投影覆蓋整個場景
     want = min(shot.range_res * math.cos(th), shot.azimuth_res) / 5; step = max(want, math.sqrt((u1 - u0) * (ab - aa) / MAX_RAYS)); A = int(math.ceil((ab - aa) / step)); U = int(math.ceil((u1 - u0) / step)); far = float(np.linalg.norm(P, axis=1).max() + abs(u0) + abs(u1) + 10)

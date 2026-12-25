@@ -103,3 +103,11 @@ def test_bad_scene_field_is_not_a_server_error(tmp_path, scene, status):
     import web
     app = Flask("x"); app.register_blueprint(web.blueprint(tmp_path)); app.extensions["iceye"] = {"catalog": SimpleNamespace(scenes={})}
     assert app.test_client().post("/api/sim/models/123456789abc/overlay", json=dict(scene=scene, lon=0, lat=0, heading=0)).status_code == status
+
+
+def test_incidence_follows_the_model_position():
+    """只有中心角度的影像：離雷達越遠入射角越大；與球面三角的直接計算一致。"""
+    p = {"iceye:orientation": "shadows-down", "view:incidence_angle": 35., "sar:resolution_range": 1., "sar:resolution_azimuth": 1., "sarsim:away": 60., "sarsim:altitude_km": 500., "sarsim:centre": [LON, LAT]}; f = Fake(180., -1); k = metres(LAT); t = math.radians(60.)
+    at = lambda d: geometry(f, p, LON + d * math.sin(t) / k[0], LAT + d * math.cos(t) / k[1])["incidence"]
+    assert at(0) == 35. and at(-900) < 35 < at(900) and abs(at(900) - at(-900) - math.degrees(1800 * (math.cos(math.radians(35)) ** 2 / 500e3 + 1 / 6371e3))) < .02
+    assert geometry(f, dict(p, **{"sarsim:altitude_km": None}), LON, LAT + 500 / k[1])["incidence"] == 35.

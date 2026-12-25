@@ -1,0 +1,3176 @@
+{
+ "summary": {
+  "iceye": {
+   "scenes": 197,
+   "clear": 22,
+   "within_45": 14,
+   "over_135": 6,
+   "median_gap": 32.5
+  },
+  "control": {
+   "scenes": 120,
+   "clear": 29,
+   "within_45": 21,
+   "over_135": 2,
+   "median_gap": 29.5
+  },
+  "stated": {
+   "scenes": 57,
+   "clear": 8,
+   "within_45": 3,
+   "over_135": 2,
+   "median_gap": 76.0
+  }
+ },
+ "rows": [
+  {
+   "id": "ICEYE_BSQQ84_20260817T115937Z_10329019_X38_SM",
+   "group": "iceye",
+   "image": 320,
+   "strength": 0.717,
+   "gap": 115
+  },
+  {
+   "id": "ICEYE_F81189_20251105T030203Z_6904931_X42_SLF3L",
+   "group": "iceye",
+   "image": 170,
+   "strength": 0.312,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_C5U2D1_20260512T182228Z_9670419_X46_SLEDF",
+   "group": "iceye",
+   "image": 315,
+   "strength": 0.618,
+   "gap": 90
+  },
+  {
+   "id": "ICEYE_THSEJQ_20251109T094521Z_6981519_X52_SLH",
+   "group": "iceye",
+   "image": 190,
+   "strength": 0.591,
+   "gap": 95
+  },
+  {
+   "id": "ICEYE_CD0F7W_20260502T210410Z_9627202_X55_SLEA",
+   "group": "iceye",
+   "image": 220,
+   "strength": 0.346,
+   "gap": 100
+  },
+  {
+   "id": "ICEYE_6M6S6S_20260912T072653Z_10487818_X72_SLEDP",
+   "group": "iceye",
+   "image": 160,
+   "strength": 0.692,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_9W2M2V_20251111T172037Z_7029568_X49_SLED",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.898,
+   "gap": 0
+  },
+  {
+   "id": "ICEYE_9VK0UG_20260506T152401Z_9652794_X47_SLEDP",
+   "group": "iceye",
+   "image": 130,
+   "strength": 0.096,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_GFJ9DB_20260106T214752Z_8309000_X42_SLED",
+   "group": "iceye",
+   "image": 200,
+   "strength": 0.462,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_U3BUYC_20240126T101103Z_3309260_X35_SLED",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.854,
+   "gap": 95
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240509T162511Z_4064702_X11_SLED",
+   "group": "iceye",
+   "image": 5,
+   "strength": 0.166,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240504T154336Z_4057645_X13_SLED",
+   "group": "iceye",
+   "image": 55,
+   "strength": 0.488,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_SW9Z5K_20250105T122219Z_4440150_X23_SM",
+   "group": "iceye",
+   "image": 260,
+   "strength": 0.418,
+   "gap": 90
+  },
+  {
+   "id": "ICEYE_S0WRZY_20260911T101811Z_10481969_X42_SLEA",
+   "group": "iceye",
+   "image": 20,
+   "strength": 0.657,
+   "gap": 160
+  },
+  {
+   "id": "ICEYE_WCR9SQ_20260804T133519Z_10247036_X46_SLF",
+   "group": "iceye",
+   "image": 310,
+   "strength": 0.99,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_PXXWYS_20251109T085008Z_6982582_X49_SLP3L",
+   "group": "iceye",
+   "image": 230,
+   "strength": 0.27,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240511T161957Z_4068088_X13_SLED",
+   "group": "iceye",
+   "image": 335,
+   "strength": 0.938,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_SRQ54G_20260905T014539Z_10448716_X38_SLED",
+   "group": "iceye",
+   "image": 100,
+   "strength": 0.873,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_KS84RG_20260804T213232Z_10249443_X42_SCW",
+   "group": "iceye",
+   "image": 90,
+   "strength": 0.466,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_C5TGHS_20260517T121719Z_9687578_X7_SLEA",
+   "group": "iceye",
+   "image": 75,
+   "strength": 0.072,
+   "gap": 75
+  },
+  {
+   "id": "ICEYE_FQ0THC_20251031T220120Z_6844310_X38_SCW",
+   "group": "iceye",
+   "image": 125,
+   "strength": 0.369,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_DR9FPB_20260402T022414Z_9434707_X47_SM",
+   "group": "iceye",
+   "image": 215,
+   "strength": 0.47,
+   "gap": 145
+  },
+  {
+   "id": "ICEYE_U3CH4Z_20251024T224144Z_6733322_X50_SLF",
+   "group": "iceye",
+   "image": 120,
+   "strength": 0.498,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_D1X6NJ_20251107T033356Z_6934717_X50_SLH",
+   "group": "iceye",
+   "image": 295,
+   "strength": 0.922,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_WZS8HX_20251110T132441Z_7006574_X42_SLF",
+   "group": "iceye",
+   "image": 150,
+   "strength": 0.967,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_XHKKZF_20261124T035144Z_11046285_X55_SLED",
+   "group": "iceye",
+   "image": 65,
+   "strength": 0.375,
+   "gap": 100
+  },
+  {
+   "id": "ICEYE_KPX18N_20260911T122202Z_10481998_X55_SM",
+   "group": "iceye",
+   "image": 345,
+   "strength": 0.835,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_62UZF0_20230926T134743Z_2752771_X8_SLEA",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.943,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_TKMZRE_20251108T204251Z_6969756_X55_SLP2L",
+   "group": "iceye",
+   "image": 55,
+   "strength": 0.689,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_WX4G0D_20260818T040317Z_10333853_X49_SLEDP",
+   "group": "iceye",
+   "image": 315,
+   "strength": 0.544,
+   "gap": 115
+  },
+  {
+   "id": "ICEYE_B39UN2_20260805T102003Z_10252548_X50_SLEA",
+   "group": "iceye",
+   "image": 75,
+   "strength": 0.594,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_DPXUB1_20260402T022335Z_9434707_X47_SM",
+   "group": "iceye",
+   "image": 250,
+   "strength": 0.454,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_TM75M9_20251107T203648Z_6947592_X55_SLP2L",
+   "group": "iceye",
+   "image": 310,
+   "strength": 0.999,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_GCVED4_20260106T215241Z_8309014_X44_SLED",
+   "group": "iceye",
+   "image": 50,
+   "strength": 0.576,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_GFH1JM_20260419T001428Z_9533317_X55_SLEDF",
+   "group": "iceye",
+   "image": 245,
+   "strength": 0.044,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_SYW2QK_20251110T194901Z_7009357_X42_SLEDF",
+   "group": "iceye",
+   "image": 300,
+   "strength": 0.842,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_RRF26F_20250304T004157Z_4514225_X42_SM",
+   "group": "iceye",
+   "image": 270,
+   "strength": 0.422,
+   "gap": 160
+  },
+  {
+   "id": "ICEYE_9G7SRV_20251110T191659Z_7011013_X49_SLEDF",
+   "group": "iceye",
+   "image": 40,
+   "strength": 0.358,
+   "gap": 145
+  },
+  {
+   "id": "ICEYE_GFH1JM_20260416T215517Z_9519609_X42_SLEDF",
+   "group": "iceye",
+   "image": 130,
+   "strength": 0.107,
+   "gap": 125
+  },
+  {
+   "id": "ICEYE_GCVEE1_20260318T213827Z_9335125_X61_SLEDF",
+   "group": "iceye",
+   "image": 315,
+   "strength": 0.867,
+   "gap": 45
+  },
+  {
+   "id": "ICEYE_X3HNMN_20250304T003944Z_4514224_X42_SM",
+   "group": "iceye",
+   "image": 60,
+   "strength": 0.991,
+   "gap": 115
+  },
+  {
+   "id": "ICEYE_CV991Z_20251108T210343Z_6969757_X55_SLP3L",
+   "group": "iceye",
+   "image": 105,
+   "strength": 0.757,
+   "gap": 70
+  },
+  {
+   "id": "ICEYE_9MUC0E_20260826T220742Z_10395857_X72_SM",
+   "group": "iceye",
+   "image": 285,
+   "strength": 0.668,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_9R70P2_20240830T184238Z_4219518_X35_SLEDF",
+   "group": "iceye",
+   "image": 105,
+   "strength": 0.477,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_RSZG8J_20241220T214239Z_4417999_X2_SM",
+   "group": "iceye",
+   "image": 210,
+   "strength": 0.275,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_U86679_20260911T144435Z_10483435_X63_SLEDF",
+   "group": "iceye",
+   "image": 75,
+   "strength": 0.222,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_CD0F7W_20260508T213818Z_9660703_X55_SLEA",
+   "group": "iceye",
+   "image": 100,
+   "strength": 0.558,
+   "gap": 45
+  },
+  {
+   "id": "ICEYE_THSEW8_20251109T094449Z_6981515_X52_SLH",
+   "group": "iceye",
+   "image": 330,
+   "strength": 0.852,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_CD0F7W_20260501T215320Z_9620479_X53_SLEA",
+   "group": "iceye",
+   "image": 160,
+   "strength": 0.265,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_BD6KBV_20251110T112927Z_7002051_X25_SLF1L",
+   "group": "iceye",
+   "image": 255,
+   "strength": 0.525,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_ETH0TY_20260301T021347Z_9040941_X53_SM",
+   "group": "iceye",
+   "image": 35,
+   "strength": 0.917,
+   "gap": 70
+  },
+  {
+   "id": "ICEYE_F1MCJ3_20251104T170926Z_6898578_X35_SLF3L",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.825,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_UKN3GN_20251104T220049Z_6901372_X55_SLEDF",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.543,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_D1X6HY_20251107T033401Z_6934723_X50_SLH",
+   "group": "iceye",
+   "image": 130,
+   "strength": 0.786,
+   "gap": 80
+  },
+  {
+   "id": "ICEYE_BGE3ZK_20251129T012340Z_7499916_X25_SLED",
+   "group": "iceye",
+   "image": 150,
+   "strength": 0.615,
+   "gap": 85
+  },
+  {
+   "id": "ICEYE_EYW0C7_20251104T151912Z_6896442_X38_SLEDF",
+   "group": "iceye",
+   "image": 270,
+   "strength": 0.763,
+   "gap": 30
+  },
+  {
+   "id": "ICEYE_BGE3ZK_20251127T040855Z_7443966_X11_SLED",
+   "group": "iceye",
+   "image": 330,
+   "strength": 0.644,
+   "gap": 75
+  },
+  {
+   "id": "ICEYE_U09TUT_20260223T215919Z_8966960_X31_SLED",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.988,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_SYBGBH_20260805T100519Z_10252498_X49_SLF",
+   "group": "iceye",
+   "image": 120,
+   "strength": 0.225,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_U2YHTW_20250914T185614Z_6182312_X2_SLED",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.398,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_GCYMN8_20260106T215208Z_8309015_X44_SLED",
+   "group": "iceye",
+   "image": 340,
+   "strength": 0.568,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_SWD3T2_20250204T122304Z_4471585_X25_SM",
+   "group": "iceye",
+   "image": 270,
+   "strength": 0.968,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_FU79V2_20250324T175740Z_4559972_X25_SLF",
+   "group": "iceye",
+   "image": 345,
+   "strength": 0.338,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_KRKNC0_20251203T213221Z_7638408_X31_SLED",
+   "group": "iceye",
+   "image": 170,
+   "strength": 0.624,
+   "gap": 45
+  },
+  {
+   "id": "ICEYE_D1X6WB_20251107T033331Z_6934721_X50_SLH",
+   "group": "iceye",
+   "image": 300,
+   "strength": 0.717,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_U2YHTW_20250917T124245Z_6211708_X55_SLEDP",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.116,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_C718N0_20260502T194742Z_9626902_X35_SLEDF",
+   "group": "iceye",
+   "image": 75,
+   "strength": 0.246,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_EBVNJ7_20260911T103133Z_10481915_X61_SLH",
+   "group": "iceye",
+   "image": 60,
+   "strength": 0.866,
+   "gap": 50
+  },
+  {
+   "id": "ICEYE_S0W5H7_20260922T100656Z_10546571_X44_SLF",
+   "group": "iceye",
+   "image": 40,
+   "strength": 0.287,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_U14ZZF_20260722T135313Z_10178232_X56_SLED",
+   "group": "iceye",
+   "image": 120,
+   "strength": 0.586,
+   "gap": 70
+  },
+  {
+   "id": "ICEYE_9Q55D0_20260805T191736Z_10253933_X44_SLEDP",
+   "group": "iceye",
+   "image": 175,
+   "strength": 0.487,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_KT0BM4_20260311T232806Z_9208391_X52_SLED",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.25,
+   "gap": 70
+  },
+  {
+   "id": "ICEYE_U3QCNH_20260817T232958Z_10333016_X52_SLEDP",
+   "group": "iceye",
+   "image": 230,
+   "strength": 0.49,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_USDKB3_20251110T095055Z_7000951_X44_SLEDF",
+   "group": "iceye",
+   "image": 0,
+   "strength": 0.541,
+   "gap": 85
+  },
+  {
+   "id": "ICEYE_UMGHGR_20251104T131239Z_6893795_X31_SLEDF",
+   "group": "iceye",
+   "image": 10,
+   "strength": 0.231,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_SRP3UN_20260811T201841Z_10289056_X61_SLED",
+   "group": "iceye",
+   "image": 345,
+   "strength": 0.667,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_C718N0_20260506T190120Z_9653882_X61_SLEDF",
+   "group": "iceye",
+   "image": 160,
+   "strength": 0.498,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_GFJWYQ_20260106T213305Z_8308406_X31_SLED",
+   "group": "iceye",
+   "image": 270,
+   "strength": 0.821,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_EYHH06_20260205T230135Z_8748569_X44_SLED",
+   "group": "iceye",
+   "image": 175,
+   "strength": 0.687,
+   "gap": 70
+  },
+  {
+   "id": "ICEYE_6Q31WW_20251110T182058Z_7010715_X56_SLEDF",
+   "group": "iceye",
+   "image": 155,
+   "strength": 0.557,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_MPPMQV_20260904T092706Z_10443946_X53_SM",
+   "group": "iceye",
+   "image": 315,
+   "strength": 0.638,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_WYN977_20251107T205730Z_6951802_X49_SLP2L",
+   "group": "iceye",
+   "image": 15,
+   "strength": 0.623,
+   "gap": 160
+  },
+  {
+   "id": "ICEYE_WN756Y_20251106T003241Z_6916001_X47_SLH",
+   "group": "iceye",
+   "image": 230,
+   "strength": 0.526,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_XHKKZF_20261123T034704Z_11037014_X55_SLED",
+   "group": "iceye",
+   "image": 215,
+   "strength": 0.528,
+   "gap": 90
+  },
+  {
+   "id": "ICEYE_9WHPXJ_20260820T193027Z_10356178_X49_SLEA",
+   "group": "iceye",
+   "image": 150,
+   "strength": 0.98,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_KZBGPU_20240502T234921Z_4055068_X20_SM",
+   "group": "iceye",
+   "image": 325,
+   "strength": 0.927,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_TV8EPH_20251110T094547Z_7001347_X38_SLF2L",
+   "group": "iceye",
+   "image": 300,
+   "strength": 0.322,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_4QGVXC_20231002T190208Z_2794759_X7_SM",
+   "group": "iceye",
+   "image": 125,
+   "strength": 0.63,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_C718N0_20260507T175742Z_9657069_X50_SLEDF",
+   "group": "iceye",
+   "image": 215,
+   "strength": 0.517,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_6MC5KR_20250526T033241Z_4770346_X31_SLEDF",
+   "group": "iceye",
+   "image": 335,
+   "strength": 0.575,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_67WVUM_20260817T173139Z_10330660_X53_SLED",
+   "group": "iceye",
+   "image": 180,
+   "strength": 0.915,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_1DS4D2_20260722T090947Z_10174906_X35_SM",
+   "group": "iceye",
+   "image": 245,
+   "strength": 0.995,
+   "gap": 30
+  },
+  {
+   "id": "ICEYE_6M6S6E_20251104T174449Z_6896483_X55_SLEDF",
+   "group": "iceye",
+   "image": 185,
+   "strength": 0.825,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_9QHN18_20260425T222259Z_9575687_X75_SM",
+   "group": "iceye",
+   "image": 145,
+   "strength": 0.333,
+   "gap": 0
+  },
+  {
+   "id": "ICEYE_9ZT905_20250726T064148Z_5588547_X54_SM",
+   "group": "iceye",
+   "image": 160,
+   "strength": 0.532,
+   "gap": 170
+  },
+  {
+   "id": "ICEYE_67Z6P0_20260818T063421Z_10334436_X49_SCW",
+   "group": "iceye",
+   "image": 20,
+   "strength": 0.406,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_TY2KDJ_20251105T210447Z_6913032_X38_SLH",
+   "group": "iceye",
+   "image": 50,
+   "strength": 0.126,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_RSZEJC_20241218T142357Z_4414317_X7_SLED",
+   "group": "iceye",
+   "image": 260,
+   "strength": 0.786,
+   "gap": 0
+  },
+  {
+   "id": "ICEYE_WW0VTJ_20251104T180912Z_6897043_X25_SLEDF",
+   "group": "iceye",
+   "image": 310,
+   "strength": 0.283,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_U2VTBS_20240811T131408Z_4193781_X23_SLF",
+   "group": "iceye",
+   "image": 155,
+   "strength": 0.536,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_6V73J3_20250301T050031Z_4509051_X25_SM",
+   "group": "iceye",
+   "image": 310,
+   "strength": 0.265,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_CV991Z_20251111T152941Z_7028170_X46_SLED",
+   "group": "iceye",
+   "image": 140,
+   "strength": 0.526,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_FWQ2YR_20260514T023130Z_9675553_X53_SM",
+   "group": "iceye",
+   "image": 5,
+   "strength": 0.571,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_XN73DX_20250601T164302Z_4803906_X38_SLEDP",
+   "group": "iceye",
+   "image": 100,
+   "strength": 0.725,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_KR18W2_20251205T115419Z_7687370_X55_SLED",
+   "group": "iceye",
+   "image": 100,
+   "strength": 0.341,
+   "gap": 50
+  },
+  {
+   "id": "ICEYE_XB4ZTY_20250911T105933Z_6139364_X31_SCW",
+   "group": "iceye",
+   "image": 155,
+   "strength": 0.38,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_GUDHMC_20260804T082508Z_10246491_X50_SLH",
+   "group": "iceye",
+   "image": 125,
+   "strength": 0.607,
+   "gap": 175
+  },
+  {
+   "id": "ICEYE_6PXZTM_20260829T154946Z_10411899_X61_SM",
+   "group": "iceye",
+   "image": 350,
+   "strength": 0.523,
+   "gap": 80
+  },
+  {
+   "id": "ICEYE_R1R0FS_20260322T094229Z_9361030_X66_SLF",
+   "group": "iceye",
+   "image": 350,
+   "strength": 0.881,
+   "gap": 30
+  },
+  {
+   "id": "ICEYE_6WDGCS_20250227T055102Z_4505237_X25_SM",
+   "group": "iceye",
+   "image": 95,
+   "strength": 0.947,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_DJ27J0_20250813T103121Z_5743224_X13_SM",
+   "group": "iceye",
+   "image": 245,
+   "strength": 0.066,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_WM4UNK_20251108T190328Z_6969028_X38_SLEDP",
+   "group": "iceye",
+   "image": 290,
+   "strength": 0.406,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_EFT9DG_20260911T183041Z_10485051_X49_SM",
+   "group": "iceye",
+   "image": 70,
+   "strength": 0.087,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_W0TFP3_20260722T104149Z_10177003_X63_SLEA",
+   "group": "iceye",
+   "image": 210,
+   "strength": 0.13,
+   "gap": 80
+  },
+  {
+   "id": "ICEYE_RW3F0M_20231205T035553Z_3074251_X11_SLEA",
+   "group": "iceye",
+   "image": 210,
+   "strength": 0.506,
+   "gap": 175
+  },
+  {
+   "id": "ICEYE_S5QSBH_20260911T101630Z_10481698_X80_SM",
+   "group": "iceye",
+   "image": 100,
+   "strength": 0.281,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_WJ4037_20251106T002906Z_6917181_X49_SLH",
+   "group": "iceye",
+   "image": 275,
+   "strength": 0.423,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_6U1Z38_20250226T015907Z_4503319_X31_SM",
+   "group": "iceye",
+   "image": 105,
+   "strength": 0.892,
+   "gap": 145
+  },
+  {
+   "id": "ICEYE_KSMUXY_20260922T091959Z_10546405_X49_SLEDP",
+   "group": "iceye",
+   "image": 175,
+   "strength": 0.072,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_GFH1JM_20260418T172225Z_9531593_X63_SLEDF",
+   "group": "iceye",
+   "image": 90,
+   "strength": 0.423,
+   "gap": 60
+  },
+  {
+   "id": "ICEYE_THKXTW_20240429T222841Z_4049621_X20_SLEDF",
+   "group": "iceye",
+   "image": 15,
+   "strength": 0.492,
+   "gap": 95
+  },
+  {
+   "id": "ICEYE_SRW6SY_20260911T120948Z_10482080_X55_SLEDP",
+   "group": "iceye",
+   "image": 155,
+   "strength": 0.512,
+   "gap": 175
+  },
+  {
+   "id": "ICEYE_GG561C_20251109T000609Z_6974071_X55_SLED",
+   "group": "iceye",
+   "image": 205,
+   "strength": 0.648,
+   "gap": 160
+  },
+  {
+   "id": "ICEYE_ETH0SS_20260216T021313Z_8850410_X53_SM",
+   "group": "iceye",
+   "image": 185,
+   "strength": 0.066,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_4RET9G_20250902T062329Z_6033073_X47_SM",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.505,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_U4VR0N_20231218T001202Z_3134343_X23_SM",
+   "group": "iceye",
+   "image": 110,
+   "strength": 0.779,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_STQ4S3_20250602T202139Z_4806740_X50_SLEDP",
+   "group": "iceye",
+   "image": 355,
+   "strength": 0.255,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_WX80ME_20251108T172713Z_6969425_X56_SLED",
+   "group": "iceye",
+   "image": 35,
+   "strength": 0.402,
+   "gap": 160
+  },
+  {
+   "id": "ICEYE_9QKXXW_20260826T190427Z_10395129_X42_SM",
+   "group": "iceye",
+   "image": 20,
+   "strength": 0.239,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_U110GN_20260129T135042Z_8661749_X53_SM",
+   "group": "iceye",
+   "image": 85,
+   "strength": 0.872,
+   "gap": 60
+  },
+  {
+   "id": "ICEYE_U120FX_20260226T221107Z_9001826_X31_SLF",
+   "group": "iceye",
+   "image": 220,
+   "strength": 0.25,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_TS3JZR_20251110T215652Z_7011101_X38_SLF2L",
+   "group": "iceye",
+   "image": 35,
+   "strength": 0.514,
+   "gap": 110
+  },
+  {
+   "id": "ICEYE_9V8GBG_20251110T180327Z_7010623_X44_SLEDF",
+   "group": "iceye",
+   "image": 130,
+   "strength": 0.352,
+   "gap": 125
+  },
+  {
+   "id": "ICEYE_W280CK_20251112T152239Z_7056693_X50_SLF1L",
+   "group": "iceye",
+   "image": 80,
+   "strength": 0.949,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_6S01R4_20260805T144807Z_10253169_X61_SLF",
+   "group": "iceye",
+   "image": 255,
+   "strength": 0.892,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_EDP22X_20260911T115055Z_10481958_X80_SLEA",
+   "group": "iceye",
+   "image": 145,
+   "strength": 0.214,
+   "gap": 125
+  },
+  {
+   "id": "ICEYE_6E525P_20250228T172401Z_4507415_X25_SM",
+   "group": "iceye",
+   "image": 40,
+   "strength": 0.789,
+   "gap": 125
+  },
+  {
+   "id": "ICEYE_C718N0_20260503T194952Z_9635031_X61_SLEDF",
+   "group": "iceye",
+   "image": 255,
+   "strength": 0.471,
+   "gap": 95
+  },
+  {
+   "id": "ICEYE_CD0F7W_20260501T205826Z_9619997_X55_SLEA",
+   "group": "iceye",
+   "image": 45,
+   "strength": 0.305,
+   "gap": 85
+  },
+  {
+   "id": "ICEYE_KRKNC0_20251206T094630Z_7713199_X42_SLED",
+   "group": "iceye",
+   "image": 60,
+   "strength": 0.192,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_SGD2BD_20251104T122615Z_6894472_X47_SLEDF",
+   "group": "iceye",
+   "image": 0,
+   "strength": 0.951,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_T8U2GU_20251109T171938Z_6990327_X46_SLP3L",
+   "group": "iceye",
+   "image": 185,
+   "strength": 0.184,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_1DS48U_20250106T083806Z_4441137_X6_SM",
+   "group": "iceye",
+   "image": 330,
+   "strength": 0.803,
+   "gap": 50
+  },
+  {
+   "id": "ICEYE_6M6S6E_20240608T064028Z_4114158_X25_SLEDF",
+   "group": "iceye",
+   "image": 195,
+   "strength": 0.701,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_W22P0J_20260204T034902Z_8730857_X61_SM",
+   "group": "iceye",
+   "image": 140,
+   "strength": 0.947,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_STW9BW_20260722T224139Z_10183224_X47_SLF",
+   "group": "iceye",
+   "image": 275,
+   "strength": 0.136,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_W21Z0X_20260827T153629Z_10399690_X61_SM",
+   "group": "iceye",
+   "image": 175,
+   "strength": 0.524,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_GFH1JM_20260419T225856Z_9537645_X50_SLEDF",
+   "group": "iceye",
+   "image": 170,
+   "strength": 0.371,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_KZ6WD3_20260314T105539Z_9238063_X53_SM",
+   "group": "iceye",
+   "image": 275,
+   "strength": 0.242,
+   "gap": 65
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240504T212332Z_4057901_X2_SLED",
+   "group": "iceye",
+   "image": 320,
+   "strength": 0.498,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_GCPJUC_20260212T141524Z_8813694_X52_SLED",
+   "group": "iceye",
+   "image": 5,
+   "strength": 0.276,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_ETH0SK_20260220T021324Z_8887186_X53_SM",
+   "group": "iceye",
+   "image": 240,
+   "strength": 0.049,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_GFH1JM_20260417T215039Z_9527255_X31_SLEDF",
+   "group": "iceye",
+   "image": 160,
+   "strength": 0.461,
+   "gap": 90
+  },
+  {
+   "id": "ICEYE_STT1R7_20251109T094946Z_6983691_X49_SLED",
+   "group": "iceye",
+   "image": 325,
+   "strength": 0.438,
+   "gap": 35
+  },
+  {
+   "id": "ICEYE_9RC7HE_20260805T191505Z_10253998_X61_SLEA",
+   "group": "iceye",
+   "image": 325,
+   "strength": 0.958,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_U4VE8P_20231218T001152Z_3134343_X23_SM",
+   "group": "iceye",
+   "image": 0,
+   "strength": 0.532,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240510T142705Z_4065750_X19_SLED",
+   "group": "iceye",
+   "image": 210,
+   "strength": 0.321,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_C5TGHU_20260519T210006Z_9694469_X35_SLEA",
+   "group": "iceye",
+   "image": 340,
+   "strength": 0.299,
+   "gap": 80
+  },
+  {
+   "id": "ICEYE_9G3U6B_20260817T194540Z_10331775_X55_SM",
+   "group": "iceye",
+   "image": 325,
+   "strength": 0.825,
+   "gap": 100
+  },
+  {
+   "id": "ICEYE_THM0KD_20251111T191026Z_7033932_X35_SLED",
+   "group": "iceye",
+   "image": 305,
+   "strength": 0.525,
+   "gap": 140
+  },
+  {
+   "id": "ICEYE_WWM74X_20251111T030818Z_7017995_X47_SLF",
+   "group": "iceye",
+   "image": 190,
+   "strength": 0.798,
+   "gap": 145
+  },
+  {
+   "id": "ICEYE_F244MX_20260410T185821Z_9482657_X55_SLEDF",
+   "group": "iceye",
+   "image": 60,
+   "strength": 0.27,
+   "gap": 100
+  },
+  {
+   "id": "ICEYE_EDKHWC_20260911T112840Z_10482047_X50_SLEA",
+   "group": "iceye",
+   "image": 95,
+   "strength": 0.094,
+   "gap": 90
+  },
+  {
+   "id": "ICEYE_MJG4B5_20260923T070620Z_10552272_X31_SM",
+   "group": "iceye",
+   "image": 40,
+   "strength": 0.293,
+   "gap": 170
+  },
+  {
+   "id": "ICEYE_GCVWDD_20251024T134817Z_6724571_X52_SLF",
+   "group": "iceye",
+   "image": 185,
+   "strength": 0.99,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_C718N0_20260501T193300Z_9619633_X42_SLEDF",
+   "group": "iceye",
+   "image": 60,
+   "strength": 0.107,
+   "gap": 20
+  },
+  {
+   "id": "ICEYE_9G3MZC_20260317T141841Z_9307864_X49_SLEDF",
+   "group": "iceye",
+   "image": 315,
+   "strength": 0.388,
+   "gap": 150
+  },
+  {
+   "id": "ICEYE_TSGHM5_20260722T124709Z_10178235_X47_SLEA",
+   "group": "iceye",
+   "image": 170,
+   "strength": 0.755,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_SFN9UN_20251104T200059Z_6901127_X44_SLEDF",
+   "group": "iceye",
+   "image": 30,
+   "strength": 0.293,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_QVSCW6_20260320T232133Z_9353325_X49_SLEDF",
+   "group": "iceye",
+   "image": 135,
+   "strength": 0.83,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_SWD4D2_20250101T011453Z_4435006_X13_SM",
+   "group": "iceye",
+   "image": 180,
+   "strength": 0.886,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_4EKGVZ_20251110T124428Z_7004635_X42_SLEDF",
+   "group": "iceye",
+   "image": 55,
+   "strength": 0.988,
+   "gap": 40
+  },
+  {
+   "id": "ICEYE_9Q5CSY_20260827T084640Z_10397575_X53_SM",
+   "group": "iceye",
+   "image": 345,
+   "strength": 0.469,
+   "gap": 130
+  },
+  {
+   "id": "ICEYE_U3CH3E_20251024T224112Z_6733323_X50_SLF",
+   "group": "iceye",
+   "image": 330,
+   "strength": 0.086,
+   "gap": 115
+  },
+  {
+   "id": "ICEYE_3ZYVUU_20251107T213442Z_6951870_X47_SLP2L",
+   "group": "iceye",
+   "image": 215,
+   "strength": 0.232,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_TGTYJD_20251110T215526Z_7012966_X49_SLH1L",
+   "group": "iceye",
+   "image": 130,
+   "strength": 0.366,
+   "gap": 135
+  },
+  {
+   "id": "ICEYE_KXSZ3F_20260922T110350Z_10546320_X56_SLEA",
+   "group": "iceye",
+   "image": 70,
+   "strength": 0.786,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_FE619N_20251110T180129Z_7010716_X56_SLEDF",
+   "group": "iceye",
+   "image": 230,
+   "strength": 0.277,
+   "gap": 105
+  },
+  {
+   "id": "ICEYE_GFH1JM_20240507T161247Z_4061774_X13_SLED",
+   "group": "iceye",
+   "image": 260,
+   "strength": 0.786,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_GEKPTR_20260817T134331Z_10330059_X35_SM",
+   "group": "iceye",
+   "image": 50,
+   "strength": 0.358,
+   "gap": 170
+  },
+  {
+   "id": "ICEYE_U03NFS_20260904T111524Z_10444710_X31_SLEDF",
+   "group": "iceye",
+   "image": 260,
+   "strength": 0.297,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_9RPQMV_20251104T174653Z_6898547_X46_SLF3L",
+   "group": "iceye",
+   "image": 285,
+   "strength": 0.505,
+   "gap": 165
+  },
+  {
+   "id": "ICEYE_GFJWYQ_20260106T213330Z_8308407_X31_SLED",
+   "group": "iceye",
+   "image": 150,
+   "strength": 0.867,
+   "gap": 60
+  },
+  {
+   "id": "ICEYE_W7JZXC_20251108T172814Z_6969329_X55_SLP1L",
+   "group": "iceye",
+   "image": 280,
+   "strength": 0.523,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_U6SCE0_20260827T053450Z_10397268_X63_SLF",
+   "group": "iceye",
+   "image": 340,
+   "strength": 0.664,
+   "gap": 5
+  },
+  {
+   "id": "ICEYE_KQ7KK5_20260922T090150Z_10545605_X61_SLF",
+   "group": "iceye",
+   "image": 310,
+   "strength": 0.672,
+   "gap": 15
+  },
+  {
+   "id": "ICEYE_6VDTWE_20250301T053104Z_4509151_X38_SM",
+   "group": "iceye",
+   "image": 265,
+   "strength": 0.451,
+   "gap": 55
+  },
+  {
+   "id": "ICEYE_SR60K1_20260901T015935Z_10424300_X72_SLEDP",
+   "group": "iceye",
+   "image": 65,
+   "strength": 0.515,
+   "gap": 10
+  },
+  {
+   "id": "ICEYE_2H5RNK_20241227T135848Z_4429492_X38_SM",
+   "group": "iceye",
+   "image": 210,
+   "strength": 0.604,
+   "gap": 80
+  },
+  {
+   "id": "ICEYE_WSN093_20251105T024036Z_6903389_X35_SLEDF",
+   "group": "iceye",
+   "image": 105,
+   "strength": 0.18,
+   "gap": 45
+  },
+  {
+   "id": "ICEYE_4S3498_20251111T141452Z_7025817_X31_SLED",
+   "group": "iceye",
+   "image": 195,
+   "strength": 0.476,
+   "gap": 30
+  },
+  {
+   "id": "ICEYE_9Q9HGV_20260818T060926Z_10334428_X42_SLED",
+   "group": "iceye",
+   "image": 295,
+   "strength": 0.521,
+   "gap": 25
+  },
+  {
+   "id": "ICEYE_KU1HZ4_20260922T083129Z_10545606_X80_SM",
+   "group": "iceye",
+   "image": 250,
+   "strength": 0.153,
+   "gap": 95
+  },
+  {
+   "id": "ICEYE_U4UZB7_20231218T001330Z_3140502_X25_SM",
+   "group": "iceye",
+   "image": 75,
+   "strength": 0.331,
+   "gap": 155
+  },
+  {
+   "id": "ICEYE_ETH0ST_20260218T021319Z_8865667_X53_SM",
+   "group": "iceye",
+   "image": 35,
+   "strength": 0.236,
+   "gap": 120
+  },
+  {
+   "id": "ICEYE_XN69HN_20260818T015736Z_10333126_X31_SLEA",
+   "group": "iceye",
+   "image": 145,
+   "strength": 0.436,
+   "gap": 50
+  },
+  {
+   "id": "ICEYE_GCVED4_20260113T213759Z_8396229_X31_SLED",
+   "group": "iceye",
+   "image": 290,
+   "strength": 0.984,
+   "gap": 40
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20260310064218_20260310064230",
+   "place": "長灘",
+   "group": "control",
+   "incidence": 49.37,
+   "away": 308.7,
+   "image": 325,
+   "strength": 0.907,
+   "gap": 16.3
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240515064353_20240515064425",
+   "place": "迪拜",
+   "group": "control",
+   "incidence": 37.01,
+   "away": 217.54,
+   "image": 215,
+   "strength": 0.587,
+   "gap": 2.5
+  },
+  {
+   "id": "CAPELLA_C06_SP_GEO_HH_20210726171652_20210726171721",
+   "place": "阿爾赫西拉斯",
+   "group": "control",
+   "incidence": 42.07,
+   "away": 141.11,
+   "image": 30,
+   "strength": 0.117,
+   "gap": 111.1
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250110214640_20250110214650",
+   "place": "帕薩迪納",
+   "group": "control",
+   "incidence": 40.02,
+   "away": 221.44,
+   "image": 90,
+   "strength": 0.646,
+   "gap": 131.4
+  },
+  {
+   "id": "CAPELLA_C15_SS_GEO_HH_20240820165132_20240820165146",
+   "place": "麥克默多站",
+   "group": "control",
+   "incidence": 43.26,
+   "away": 9.46,
+   "image": 200,
+   "strength": 0.952,
+   "gap": 169.5
+  },
+  {
+   "id": "CAPELLA_C14_SS_GEO_HH_20241001004539_20241001004553",
+   "place": "貝敦",
+   "group": "control",
+   "incidence": 20.06,
+   "away": 318.57,
+   "image": 310,
+   "strength": 0.9,
+   "gap": 8.6
+  },
+  {
+   "id": "CAPELLA_C14_SM_GEO_HH_20240617215749_20240617215753",
+   "place": "埃爾森特羅",
+   "group": "control",
+   "incidence": 38.07,
+   "away": 149.95,
+   "image": 120,
+   "strength": 0.391,
+   "gap": 29.9
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250427074753_20250427074803",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.56,
+   "away": 218.6,
+   "image": 180,
+   "strength": 0.808,
+   "gap": 38.6
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20250103135732_20250103135741",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 29.38,
+   "away": 136.85,
+   "image": 335,
+   "strength": 0.665,
+   "gap": 161.9
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20251018173511_20251018173521",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.58,
+   "away": 218.36,
+   "image": 180,
+   "strength": 0.647,
+   "gap": 38.4
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20241127003459_20241127003531",
+   "place": "奈洛比",
+   "group": "control",
+   "incidence": 31.55,
+   "away": 123.78,
+   "image": 25,
+   "strength": 0.271,
+   "gap": 98.8
+  },
+  {
+   "id": "CAPELLA_C15_SP_GEO_HH_20241128221922_20241128221954",
+   "place": "瓦加杜古",
+   "group": "control",
+   "incidence": 43.46,
+   "away": 258.36,
+   "image": 45,
+   "strength": 0.564,
+   "gap": 146.6
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_HH_20230328105312_20230328105316",
+   "place": "聖克魯斯",
+   "group": "control",
+   "incidence": 42.23,
+   "away": 133.49,
+   "image": 245,
+   "strength": 0.591,
+   "gap": 111.5
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250309221018_20250309221027",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 29.28,
+   "away": 309.05,
+   "image": 30,
+   "strength": 0.378,
+   "gap": 80.9
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_HH_20231109002053_20231109002057",
+   "place": "埃爾森特羅",
+   "group": "control",
+   "incidence": 56.55,
+   "away": 40.17,
+   "image": 30,
+   "strength": 0.212,
+   "gap": 10.2
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240605032146_20240605032214",
+   "place": "小鷹鎮",
+   "group": "control",
+   "incidence": 42.6,
+   "away": 202.73,
+   "image": 205,
+   "strength": 0.717,
+   "gap": 2.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241202085803_20241202085811",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 29.26,
+   "away": 308.53,
+   "image": 20,
+   "strength": 0.451,
+   "gap": 71.5
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_VV_20241124225547_20241124225603",
+   "place": "埃爾森特羅",
+   "group": "control",
+   "incidence": 40.93,
+   "away": 322.42,
+   "image": 0,
+   "strength": 0.995,
+   "gap": 37.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250512023135_20250512023144",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.57,
+   "away": 218.56,
+   "image": 180,
+   "strength": 0.865,
+   "gap": 38.6
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240725222904_20240725222931",
+   "place": "安達穆卡",
+   "group": "control",
+   "incidence": 38.53,
+   "away": 30.99,
+   "image": 15,
+   "strength": 0.161,
+   "gap": 16.0
+  },
+  {
+   "id": "CAPELLA_C09_SM_GEO_VV_20241115192041_20241115192044",
+   "place": "凱恩斯",
+   "group": "control",
+   "incidence": 18.8,
+   "away": 223.81,
+   "image": 105,
+   "strength": 0.655,
+   "gap": 118.8
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250704073214_20250704073224",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 37.07,
+   "away": 218.55,
+   "image": 185,
+   "strength": 0.77,
+   "gap": 33.6
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20241127044643_20241127044711",
+   "place": "努瓦克肖特",
+   "group": "control",
+   "incidence": 26.3,
+   "away": 224.23,
+   "image": 335,
+   "strength": 0.391,
+   "gap": 110.8
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240731001354_20240731001417",
+   "place": "阿加迪爾",
+   "group": "control",
+   "incidence": 29.93,
+   "away": 211.97,
+   "image": 20,
+   "strength": 0.404,
+   "gap": 168.0
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20251006214816_20251006214826",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.55,
+   "away": 218.35,
+   "image": 180,
+   "strength": 0.853,
+   "gap": 38.3
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240718115120_20240718115155",
+   "place": "奇科",
+   "group": "control",
+   "incidence": 48.86,
+   "away": 169.99,
+   "image": 220,
+   "strength": 0.787,
+   "gap": 50.0
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250524153407_20250524153419",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.1,
+   "away": 303.63,
+   "image": 155,
+   "strength": 0.227,
+   "gap": 148.6
+  },
+  {
+   "id": "CAPELLA_C10_SS_GEO_HH_20240906142501_20240906142519",
+   "place": "查爾斯頓",
+   "group": "control",
+   "incidence": 54.68,
+   "away": 39.36,
+   "image": 75,
+   "strength": 0.461,
+   "gap": 35.6
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20250201012316_20250201012328",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 56.17,
+   "away": 312.11,
+   "image": 15,
+   "strength": 0.419,
+   "gap": 62.9
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240802055239_20240802055313",
+   "place": "奇科",
+   "group": "control",
+   "incidence": 48.87,
+   "away": 170.05,
+   "image": 220,
+   "strength": 0.958,
+   "gap": 49.9
+  },
+  {
+   "id": "CAPELLA_C17_SS_GEO_HH_20260212182818_20260212182832",
+   "place": "蒙特里亞",
+   "group": "control",
+   "incidence": 35.09,
+   "away": 102.15,
+   "image": 190,
+   "strength": 0.065,
+   "gap": 87.9
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250114000157_20250114000210",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 55.82,
+   "away": 229.76,
+   "image": 180,
+   "strength": 0.63,
+   "gap": 49.8
+  },
+  {
+   "id": "CAPELLA_C08_SP_GEO_HH_20230421135351_20230421135415",
+   "place": "卡爾古利",
+   "group": "control",
+   "incidence": 46.98,
+   "away": 259.74,
+   "image": 255,
+   "strength": 0.929,
+   "gap": 4.7
+  },
+  {
+   "id": "CAPELLA_C03_SP_GEO_HH_20210708133748_20210708133811",
+   "place": "黑德蘭港姆",
+   "group": "control",
+   "incidence": 36.92,
+   "away": 259.25,
+   "image": 260,
+   "strength": 0.48,
+   "gap": 0.8
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240426203259_20240426203333",
+   "place": "松溪",
+   "group": "control",
+   "incidence": 51.94,
+   "away": 316.85,
+   "image": 320,
+   "strength": 0.133,
+   "gap": 3.1
+  },
+  {
+   "id": "CAPELLA_C13_SS_GEO_HH_20241116033538_20241116033554",
+   "place": "高雄市",
+   "group": "control",
+   "incidence": 48.64,
+   "away": 55.22,
+   "image": 65,
+   "strength": 0.672,
+   "gap": 9.8
+  },
+  {
+   "id": "CAPELLA_C02_SP_GEO_HH_20210611095609_20210611095633",
+   "place": "阿爾赫西拉斯",
+   "group": "control",
+   "incidence": 35.51,
+   "away": 35.28,
+   "image": 90,
+   "strength": 0.988,
+   "gap": 54.7
+  },
+  {
+   "id": "CAPELLA_C15_SP_GEO_HH_20240906213622_20240906213659",
+   "place": "温赖特",
+   "group": "control",
+   "incidence": 56.04,
+   "away": 275.59,
+   "image": 300,
+   "strength": 0.525,
+   "gap": 24.4
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250713213821_20250713213833",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.34,
+   "away": 303.96,
+   "image": 160,
+   "strength": 0.302,
+   "gap": 144.0
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241123044018_20241123044047",
+   "place": "柏林",
+   "group": "control",
+   "incidence": 24.39,
+   "away": 21.71,
+   "image": 200,
+   "strength": 0.664,
+   "gap": 178.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250619124907_20250619124917",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.57,
+   "away": 219.1,
+   "image": 175,
+   "strength": 0.879,
+   "gap": 44.1
+  },
+  {
+   "id": "CAPELLA_C08_SP_GEO_HH_20230610171815_20230610171836",
+   "place": "博爾德",
+   "group": "control",
+   "incidence": 42.0,
+   "away": 280.68,
+   "image": 140,
+   "strength": 0.329,
+   "gap": 140.7
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241123182848_20241123182919",
+   "place": "巴斯特尔",
+   "group": "control",
+   "incidence": 46.92,
+   "away": 313.9,
+   "image": 0,
+   "strength": 0.714,
+   "gap": 46.1
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20250320045730_20250320045802",
+   "place": "上海市",
+   "group": "control",
+   "incidence": 32.08,
+   "away": 135.3,
+   "image": 105,
+   "strength": 0.845,
+   "gap": 30.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241113132634_20241113132642",
+   "place": "雪梨",
+   "group": "control",
+   "incidence": 26.66,
+   "away": 132.18,
+   "image": 140,
+   "strength": 0.92,
+   "gap": 7.8
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_HH_20250321234817_20250321234819",
+   "place": "圖珀洛",
+   "group": "control",
+   "incidence": 46.45,
+   "away": 205.3,
+   "image": 200,
+   "strength": 0.874,
+   "gap": 5.3
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240810020718_20240810020747",
+   "place": "奇科",
+   "group": "control",
+   "incidence": 39.34,
+   "away": 163.71,
+   "image": 215,
+   "strength": 0.872,
+   "gap": 51.3
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240317055845_20240317055914",
+   "place": "安達穆卡",
+   "group": "control",
+   "incidence": 40.72,
+   "away": 30.91,
+   "image": 5,
+   "strength": 0.301,
+   "gap": 25.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20230413041159_20230413041228",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 35.93,
+   "away": 38.12,
+   "image": 20,
+   "strength": 0.645,
+   "gap": 18.1
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250604111750_20250604111759",
+   "place": "蘭開斯特",
+   "group": "control",
+   "incidence": 37.25,
+   "away": 138.8,
+   "image": 70,
+   "strength": 0.474,
+   "gap": 68.8
+  },
+  {
+   "id": "CAPELLA_C15_SP_GEO_HH_20250212082420_20250212082431",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 49.6,
+   "away": 256.38,
+   "image": 285,
+   "strength": 0.776,
+   "gap": 28.6
+  },
+  {
+   "id": "CAPELLA_C14_SS_GEO_HH_20250219164857_20250219164912",
+   "place": "洛杉磯",
+   "group": "control",
+   "incidence": 42.67,
+   "away": 320.71,
+   "image": 325,
+   "strength": 0.755,
+   "gap": 4.3
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240906211601_20240906211629",
+   "place": "巴塔",
+   "group": "control",
+   "incidence": 48.58,
+   "away": 312.84,
+   "image": 180,
+   "strength": 0.323,
+   "gap": 132.8
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250422031002_20250422031014",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.1,
+   "away": 304.01,
+   "image": 150,
+   "strength": 0.188,
+   "gap": 154.0
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250328214019_20250328214031",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 55.83,
+   "away": 229.67,
+   "image": 170,
+   "strength": 0.941,
+   "gap": 59.7
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_VV_20230901012910_20230901012928",
+   "place": "小鷹鎮",
+   "group": "control",
+   "incidence": 29.53,
+   "away": 32.95,
+   "image": 290,
+   "strength": 0.81,
+   "gap": 102.9
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250713042747_20250713042758",
+   "place": "聖安東尼奧",
+   "group": "control",
+   "incidence": 45.08,
+   "away": 52.07,
+   "image": 70,
+   "strength": 0.929,
+   "gap": 17.9
+  },
+  {
+   "id": "CAPELLA_C10_SS_GEO_HH_20240823201229_20240823201246",
+   "place": "查爾斯頓",
+   "group": "control",
+   "incidence": 50.65,
+   "away": 38.71,
+   "image": 45,
+   "strength": 0.927,
+   "gap": 6.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250318103340_20250318103410",
+   "place": "金斯頓",
+   "group": "control",
+   "incidence": 39.65,
+   "away": 28.56,
+   "image": 30,
+   "strength": 0.473,
+   "gap": 1.4
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240805190316_20240805190352",
+   "place": "馬拉喀什",
+   "group": "control",
+   "incidence": 51.86,
+   "away": 150.52,
+   "image": 180,
+   "strength": 0.946,
+   "gap": 29.5
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240328073900_20240328073908",
+   "place": "雷諾",
+   "group": "control",
+   "incidence": 20.09,
+   "away": 161.69,
+   "image": 60,
+   "strength": 0.375,
+   "gap": 101.7
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20260308044110_20260308044119",
+   "place": "邁阿密海灘",
+   "group": "control",
+   "incidence": 26.92,
+   "away": 307.91,
+   "image": 100,
+   "strength": 0.446,
+   "gap": 152.1
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250526211515_20250526211524",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.57,
+   "away": 218.55,
+   "image": 170,
+   "strength": 0.891,
+   "gap": 48.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241122061937_20241122062013",
+   "place": "阿斯馬拉",
+   "group": "control",
+   "incidence": 45.27,
+   "away": 232.55,
+   "image": 230,
+   "strength": 0.149,
+   "gap": 2.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250327155043_20250327155051",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 29.26,
+   "away": 308.74,
+   "image": 105,
+   "strength": 0.379,
+   "gap": 156.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240917081247_20240917081317",
+   "place": "松溪",
+   "group": "control",
+   "incidence": 48.28,
+   "away": 316.29,
+   "image": 335,
+   "strength": 0.85,
+   "gap": 18.7
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241122154056_20241122154122",
+   "place": "自由城",
+   "group": "control",
+   "incidence": 34.52,
+   "away": 135.39,
+   "image": 160,
+   "strength": 0.931,
+   "gap": 24.6
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240929213113_20240929213144",
+   "place": "阿卡普爾科",
+   "group": "control",
+   "incidence": 52.27,
+   "away": 139.34,
+   "image": 175,
+   "strength": 0.911,
+   "gap": 35.7
+  },
+  {
+   "id": "CAPELLA_C05_SP_GEO_HH_20220320114000_20220320114023",
+   "place": "塔奇納",
+   "group": "control",
+   "incidence": 36.37,
+   "away": 77.86,
+   "image": 40,
+   "strength": 0.805,
+   "gap": 37.9
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250113204212_20250113204222",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.54,
+   "away": 218.64,
+   "image": 185,
+   "strength": 0.781,
+   "gap": 33.6
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20241231235345_20241231235353",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 17.05,
+   "away": 224.47,
+   "image": 345,
+   "strength": 0.402,
+   "gap": 120.5
+  },
+  {
+   "id": "CAPELLA_C09_SM_GEO_HH_20250113174256_20250113174312",
+   "place": "邦美蜀市",
+   "group": "control",
+   "incidence": 41.93,
+   "away": 225.06,
+   "image": 270,
+   "strength": 0.994,
+   "gap": 44.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240227111009_20240227111109",
+   "place": "瓦倫西亞",
+   "group": "control",
+   "incidence": 36.06,
+   "away": 330.47,
+   "image": 175,
+   "strength": 0.778,
+   "gap": 155.5
+  },
+  {
+   "id": "CAPELLA_C09_SS_GEO_HH_20240826164052_20240826164109",
+   "place": "查爾斯頓",
+   "group": "control",
+   "incidence": 51.64,
+   "away": 204.97,
+   "image": 125,
+   "strength": 0.07,
+   "gap": 80.0
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_VV_20241205183335_20241205183351",
+   "place": "埃爾森特羅",
+   "group": "control",
+   "incidence": 19.16,
+   "away": 324.3,
+   "image": 5,
+   "strength": 0.975,
+   "gap": 40.7
+  },
+  {
+   "id": "CAPELLA_C06_SM_GEO_HH_20240121025802_20240121025806",
+   "place": "斯蒂爾沃特",
+   "group": "control",
+   "incidence": 36.0,
+   "away": 311.65,
+   "image": 95,
+   "strength": 0.633,
+   "gap": 143.4
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20230321101754_20230321101819",
+   "place": "伊斯坦堡",
+   "group": "control",
+   "incidence": 19.52,
+   "away": 168.2,
+   "image": 220,
+   "strength": 0.11,
+   "gap": 51.8
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20260816232748_20260816232757",
+   "place": "溫尼馬卡",
+   "group": "control",
+   "incidence": 26.86,
+   "away": 144.29,
+   "image": 315,
+   "strength": 0.446,
+   "gap": 170.7
+  },
+  {
+   "id": "CAPELLA_C20_SP_GEO_HH_20260823125202_20260823125209",
+   "place": "诺尔",
+   "group": "control",
+   "incidence": 20.0,
+   "away": 44.38,
+   "image": 120,
+   "strength": 0.972,
+   "gap": 75.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250221001207_20250221001216",
+   "place": "蘭開斯特",
+   "group": "control",
+   "incidence": 37.26,
+   "away": 139.07,
+   "image": 300,
+   "strength": 0.173,
+   "gap": 160.9
+  },
+  {
+   "id": "CAPELLA_C18_SM_GEO_HH_20260818222745_20260818222750",
+   "place": "索拉塔",
+   "group": "control",
+   "incidence": 47.02,
+   "away": 77.38,
+   "image": 110,
+   "strength": 0.937,
+   "gap": 32.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241003024738_20241003024817",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 55.49,
+   "away": 303.73,
+   "image": 160,
+   "strength": 0.338,
+   "gap": 143.7
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20241121035026_20241121035058",
+   "place": "努爾蘇丹",
+   "group": "control",
+   "incidence": 31.0,
+   "away": 331.9,
+   "image": 130,
+   "strength": 0.349,
+   "gap": 158.1
+  },
+  {
+   "id": "CAPELLA_C14_SM_GEO_VV_20251031140402_20251031140406",
+   "place": "瑪麗亞港",
+   "group": "control",
+   "incidence": 23.81,
+   "away": 224.49,
+   "image": 15,
+   "strength": 0.588,
+   "gap": 150.5
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250220042954_20250220043003",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 29.27,
+   "away": 308.52,
+   "image": 15,
+   "strength": 0.422,
+   "gap": 66.5
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240814010530_20240814010604",
+   "place": "奇科",
+   "group": "control",
+   "incidence": 48.85,
+   "away": 170.14,
+   "image": 220,
+   "strength": 0.93,
+   "gap": 49.9
+  },
+  {
+   "id": "CAPELLA_C15_SM_GEO_VV_20250317210639_20250317210643",
+   "place": "赫爾河畔京斯頓",
+   "group": "control",
+   "incidence": 54.78,
+   "away": 245.56,
+   "image": 325,
+   "strength": 0.389,
+   "gap": 79.4
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20251016115405_20251016115417",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.09,
+   "away": 304.15,
+   "image": 275,
+   "strength": 0.246,
+   "gap": 29.1
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20230629195701_20230629195731",
+   "place": "紐曼",
+   "group": "control",
+   "incidence": 41.0,
+   "away": 37.63,
+   "image": 25,
+   "strength": 0.939,
+   "gap": 12.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250616135224_20250616135233",
+   "place": "聖荷西",
+   "group": "control",
+   "incidence": 36.54,
+   "away": 218.57,
+   "image": 180,
+   "strength": 0.719,
+   "gap": 38.6
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240930235150_20240930235212",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 26.16,
+   "away": 139.46,
+   "image": 340,
+   "strength": 0.52,
+   "gap": 159.5
+  },
+  {
+   "id": "CAPELLA_C14_SS_GEO_HH_20241002005511_20241002005525",
+   "place": "貝敦",
+   "group": "control",
+   "incidence": 27.89,
+   "away": 144.66,
+   "image": 120,
+   "strength": 0.947,
+   "gap": 24.7
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250730151547_20250730151557",
+   "place": "蘭開斯特",
+   "group": "control",
+   "incidence": 37.26,
+   "away": 139.3,
+   "image": 75,
+   "strength": 0.465,
+   "gap": 64.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241123010005_20241123010029",
+   "place": "富纳富提",
+   "group": "control",
+   "incidence": 28.22,
+   "away": 313.29,
+   "image": 110,
+   "strength": 0.843,
+   "gap": 156.7
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241122142703_20241122142743",
+   "place": "卡拉卡斯",
+   "group": "control",
+   "incidence": 51.71,
+   "away": 56.61,
+   "image": 295,
+   "strength": 0.127,
+   "gap": 121.6
+  },
+  {
+   "id": "CAPELLA_C03_SP_GEO_HH_20210807095824_20210807095850",
+   "place": "阿爾赫西拉斯",
+   "group": "control",
+   "incidence": 42.52,
+   "away": 279.61,
+   "image": 280,
+   "strength": 0.257,
+   "gap": 0.4
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250210042811_20250210042847",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.11,
+   "away": 304.19,
+   "image": 155,
+   "strength": 0.267,
+   "gap": 149.2
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241010013332_20241010013358",
+   "place": "三亞市",
+   "group": "control",
+   "incidence": 43.67,
+   "away": 314.11,
+   "image": 345,
+   "strength": 0.454,
+   "gap": 30.9
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20241231121058_20241231121107",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 20.81,
+   "away": 54.27,
+   "image": 240,
+   "strength": 0.655,
+   "gap": 174.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20251217134529_20251217134541",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 52.09,
+   "away": 304.17,
+   "image": 160,
+   "strength": 0.333,
+   "gap": 144.2
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240731170215_20240731170249",
+   "place": "馬拉喀什",
+   "group": "control",
+   "incidence": 55.18,
+   "away": 318.91,
+   "image": 300,
+   "strength": 0.722,
+   "gap": 18.9
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240630171031_20240630171100",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 35.82,
+   "away": 313.47,
+   "image": 145,
+   "strength": 0.422,
+   "gap": 168.5
+  },
+  {
+   "id": "CAPELLA_C08_SP_GEO_HH_20230308212807_20230308212831",
+   "place": "鹿特丹",
+   "group": "control",
+   "incidence": 42.82,
+   "away": 80.96,
+   "image": 100,
+   "strength": 0.985,
+   "gap": 19.0
+  },
+  {
+   "id": "CAPELLA_C10_SM_GEO_VV_20241122234117_20241122234134",
+   "place": "埃爾森特羅",
+   "group": "control",
+   "incidence": 48.85,
+   "away": 320.9,
+   "image": 0,
+   "strength": 0.919,
+   "gap": 39.1
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20241129095320_20241129095351",
+   "place": "索菲亞",
+   "group": "control",
+   "incidence": 25.09,
+   "away": 40.24,
+   "image": 265,
+   "strength": 0.923,
+   "gap": 135.2
+  },
+  {
+   "id": "CAPELLA_C06_SP_GEO_HH_20220421064500_20220421064519",
+   "place": "尤金",
+   "group": "control",
+   "incidence": 35.86,
+   "away": 40.1,
+   "image": 60,
+   "strength": 0.437,
+   "gap": 19.9
+  },
+  {
+   "id": "CAPELLA_C09_SM_GEO_VV_20241116052137_20241116052140",
+   "place": "凱恩斯",
+   "group": "control",
+   "incidence": 50.52,
+   "away": 134.77,
+   "image": 50,
+   "strength": 0.427,
+   "gap": 84.8
+  },
+  {
+   "id": "CAPELLA_C03_SS_GEO_HH_20210512042408_20210512042422",
+   "place": "辛普森堡",
+   "group": "control",
+   "incidence": 26.93,
+   "away": 247.61,
+   "image": 265,
+   "strength": 0.95,
+   "gap": 17.4
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20250220084912_20250220084918",
+   "place": "希洛",
+   "group": "control",
+   "incidence": 35.06,
+   "away": 316.11,
+   "image": 335,
+   "strength": 0.576,
+   "gap": 18.9
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241121180041_20241121180106",
+   "place": "巴庫",
+   "group": "control",
+   "incidence": 33.76,
+   "away": 192.13,
+   "image": 350,
+   "strength": 0.385,
+   "gap": 157.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241123193206_20241123193229",
+   "place": "哈瓦那",
+   "group": "control",
+   "incidence": 25.24,
+   "away": 316.52,
+   "image": 325,
+   "strength": 0.496,
+   "gap": 8.5
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240319095913_20240319095945",
+   "place": "多佛",
+   "group": "control",
+   "incidence": 49.1,
+   "away": 178.53,
+   "image": 235,
+   "strength": 0.984,
+   "gap": 56.5
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20251208152335_20251208152347",
+   "place": "長灘",
+   "group": "control",
+   "incidence": 49.35,
+   "away": 309.13,
+   "image": 325,
+   "strength": 0.895,
+   "gap": 15.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241004001340_20241004001413",
+   "place": "松溪",
+   "group": "control",
+   "incidence": 54.77,
+   "away": 316.73,
+   "image": 305,
+   "strength": 0.444,
+   "gap": 11.7
+  },
+  {
+   "id": "CAPELLA_C05_SS_GEO_HH_20210822090802_20210822090816",
+   "place": "蘭開斯特",
+   "group": "control",
+   "incidence": 55.37,
+   "away": 253.68,
+   "image": 200,
+   "strength": 0.045,
+   "gap": 53.7
+  },
+  {
+   "id": "CAPELLA_C03_SP_GEO_HH_20211231164052_20211231164115",
+   "place": "博爾德",
+   "group": "control",
+   "incidence": 39.4,
+   "away": 279.76,
+   "image": 270,
+   "strength": 0.552,
+   "gap": 9.8
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241130154549_20241130154613",
+   "place": "巴斯特尔",
+   "group": "control",
+   "incidence": 26.62,
+   "away": 314.27,
+   "image": 180,
+   "strength": 0.287,
+   "gap": 134.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240921011229_20240921011257",
+   "place": "阿卡普爾科",
+   "group": "control",
+   "incidence": 46.49,
+   "away": 138.74,
+   "image": 160,
+   "strength": 0.997,
+   "gap": 21.3
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20250112071930_20250112071936",
+   "place": "洛杉磯",
+   "group": "control",
+   "incidence": 32.95,
+   "away": 209.78,
+   "image": 225,
+   "strength": 0.973,
+   "gap": 15.2
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_VV_20240514125342_20240514125415",
+   "place": "帕特森",
+   "group": "control",
+   "incidence": 37.81,
+   "away": 191.09,
+   "image": 220,
+   "strength": 0.943,
+   "gap": 28.9
+  },
+  {
+   "id": "CAPELLA_C09_SM_GEO_VV_20241117182551_20241117182607",
+   "place": "普拉瑟潘",
+   "group": "stated",
+   "incidence": 33.16,
+   "away": 223.6,
+   "image": 260,
+   "strength": 0.41,
+   "gap": 36.4
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240809203820_20240809203845",
+   "place": "馬拉喀什",
+   "group": "stated",
+   "incidence": 35.4,
+   "away": 37.8,
+   "image": 80,
+   "strength": 0.637,
+   "gap": 42.2
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240906025715_20240906025736",
+   "place": "實兌",
+   "group": "stated",
+   "incidence": 9.71,
+   "away": 38.1,
+   "image": 30,
+   "strength": 0.676,
+   "gap": 8.1
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240911041212_20240911041232",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 11.34,
+   "away": 313.3,
+   "image": 310,
+   "strength": 0.491,
+   "gap": 3.3
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240912035602_20240912035622",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 11.44,
+   "away": 138.7,
+   "image": 305,
+   "strength": 0.544,
+   "gap": 166.3
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240920131419_20240920131439",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 7.42,
+   "away": 225.9,
+   "image": 175,
+   "strength": 0.316,
+   "gap": 50.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240922230846_20240922230906",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 9.42,
+   "away": 308.1,
+   "image": 190,
+   "strength": 0.649,
+   "gap": 118.1
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20240923225103_20240923225123",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 9.6,
+   "away": 139.9,
+   "image": 65,
+   "strength": 0.85,
+   "gap": 74.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241122200245_20241122200310",
+   "place": "拿騷",
+   "group": "stated",
+   "incidence": 32.4,
+   "away": 145.5,
+   "image": 270,
+   "strength": 0.211,
+   "gap": 124.5
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241123051825_20241123051848",
+   "place": "斯里巴加湾市",
+   "group": "stated",
+   "incidence": 20.53,
+   "away": 318.5,
+   "image": 320,
+   "strength": 0.699,
+   "gap": 1.5
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241129151824_20241129151846",
+   "place": "史高比耶",
+   "group": "stated",
+   "incidence": 21.33,
+   "away": 191.9,
+   "image": 50,
+   "strength": 0.922,
+   "gap": 141.9
+  },
+  {
+   "id": "CAPELLA_C09_SP_GEO_HH_20241202032411_20241202032433",
+   "place": "蒙特維多",
+   "group": "stated",
+   "incidence": 24.23,
+   "away": 216.5,
+   "image": 280,
+   "strength": 0.173,
+   "gap": 63.5
+  },
+  {
+   "id": "CAPELLA_C09_SS_GEO_HH_20240809234349_20240809234407",
+   "place": "查爾斯頓",
+   "group": "stated",
+   "incidence": 54.75,
+   "away": 203.7,
+   "image": 230,
+   "strength": 0.775,
+   "gap": 26.3
+  },
+  {
+   "id": "CAPELLA_C09_SS_GEO_HH_20240810012352_20240810012409",
+   "place": "查爾斯頓",
+   "group": "stated",
+   "incidence": 51.74,
+   "away": 38.8,
+   "image": 20,
+   "strength": 0.882,
+   "gap": 18.8
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20230901170639_20230901170715",
+   "place": "布冧埠",
+   "group": "stated",
+   "incidence": 53.29,
+   "away": 37,
+   "image": 220,
+   "strength": 0.501,
+   "gap": 177
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20231014231817_20231014231847",
+   "place": "紐曼",
+   "group": "stated",
+   "incidence": 42.63,
+   "away": 36.9,
+   "image": 15,
+   "strength": 0.64,
+   "gap": 21.9
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240404034204_20240404034236",
+   "place": "多佛",
+   "group": "stated",
+   "incidence": 48.73,
+   "away": 180.4,
+   "image": 235,
+   "strength": 0.994,
+   "gap": 54.6
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240708120004_20240708120030",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 37.01,
+   "away": 315.5,
+   "image": 140,
+   "strength": 0.37,
+   "gap": 175.5
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240730014132_20240730014155",
+   "place": "馬拉喀什",
+   "group": "stated",
+   "incidence": 28.1,
+   "away": 37.8,
+   "image": 235,
+   "strength": 0.831,
+   "gap": 162.8
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240802233039_20240802233104",
+   "place": "阿加迪爾",
+   "group": "stated",
+   "incidence": 32.3,
+   "away": 210.2,
+   "image": 335,
+   "strength": 0.311,
+   "gap": 124.8
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240803004650_20240803004720",
+   "place": "奇科",
+   "group": "stated",
+   "incidence": 48.68,
+   "away": 329.3,
+   "image": 350,
+   "strength": 0.931,
+   "gap": 20.7
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240803010929_20240803010957",
+   "place": "聖克魯斯省",
+   "group": "stated",
+   "incidence": 42.59,
+   "away": 41.7,
+   "image": 90,
+   "strength": 0.13,
+   "gap": 48.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240905153223_20240905153248",
+   "place": "蘇加武眉",
+   "group": "stated",
+   "incidence": 33.62,
+   "away": 313.2,
+   "image": 340,
+   "strength": 0.997,
+   "gap": 26.8
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20240908154054_20240908154115",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 10.52,
+   "away": 41.2,
+   "image": 275,
+   "strength": 0.488,
+   "gap": 126.2
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241121053903_20241121053926",
+   "place": "巴斯特尔",
+   "group": "stated",
+   "incidence": 22.69,
+   "away": 45.7,
+   "image": 55,
+   "strength": 0.142,
+   "gap": 9.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241121090748_20241121090812",
+   "place": "布宜諾斯艾利斯",
+   "group": "stated",
+   "incidence": 23.31,
+   "away": 216.6,
+   "image": 0,
+   "strength": 0.872,
+   "gap": 143.4
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241121092453_20241121092526",
+   "place": "開普敦",
+   "group": "stated",
+   "incidence": 49.09,
+   "away": 334.6,
+   "image": 60,
+   "strength": 0.46,
+   "gap": 85.4
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20241121093316_20241121093344",
+   "place": "安塔那那利佛",
+   "group": "stated",
+   "incidence": 38.17,
+   "away": 315.9,
+   "image": 295,
+   "strength": 0.179,
+   "gap": 20.9
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20250205023005_20250205023011",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 19.42,
+   "away": 40.7,
+   "image": 205,
+   "strength": 0.315,
+   "gap": 164.3
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20250206062243_20250206062304",
+   "place": "烏魯木齊",
+   "group": "stated",
+   "incidence": 19.37,
+   "away": 13.6,
+   "image": 235,
+   "strength": 0.886,
+   "gap": 138.6
+  },
+  {
+   "id": "CAPELLA_C10_SP_GEO_HH_20250218052124_20250218052145",
+   "place": "凡城",
+   "group": "stated",
+   "incidence": 20.49,
+   "away": 21.5,
+   "image": 145,
+   "strength": 0.513,
+   "gap": 123.5
+  },
+  {
+   "id": "CAPELLA_C10_SS_GEO_HH_20250205114941_20250205114954",
+   "place": "傑貝阿里",
+   "group": "stated",
+   "incidence": 19.31,
+   "away": 37.7,
+   "image": 345,
+   "strength": 0.358,
+   "gap": 52.7
+  },
+  {
+   "id": "CAPELLA_C11_SP_GEO_HH_20241122171804_20241122171834",
+   "place": "瓦鐸爾",
+   "group": "stated",
+   "incidence": 20.17,
+   "away": 203.2,
+   "image": 270,
+   "strength": 0.434,
+   "gap": 66.8
+  },
+  {
+   "id": "CAPELLA_C11_SS_GEO_HH_20241116230728_20241116230743",
+   "place": "臺東市",
+   "group": "stated",
+   "incidence": 25.53,
+   "away": 305.3,
+   "image": 135,
+   "strength": 0.945,
+   "gap": 170.3
+  },
+  {
+   "id": "CAPELLA_C13_SM_GEO_VV_20240924045643_20240924045645",
+   "place": "濱海莫辛布瓦區",
+   "group": "stated",
+   "incidence": 13.32,
+   "away": 233.5,
+   "image": 350,
+   "strength": 0.281,
+   "gap": 116.5
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20241217034143_20241217034152",
+   "place": "紐曼",
+   "group": "stated",
+   "incidence": 28.89,
+   "away": 308.4,
+   "image": 20,
+   "strength": 0.471,
+   "gap": 71.6
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250201073802_20250201073838",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 51.74,
+   "away": 302.8,
+   "image": 155,
+   "strength": 0.187,
+   "gap": 147.8
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250224231138_20250224231214",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 52.05,
+   "away": 303,
+   "image": 155,
+   "strength": 0.128,
+   "gap": 148
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250601190844_20250601190853",
+   "place": "聖荷西",
+   "group": "stated",
+   "incidence": 37.09,
+   "away": 218.4,
+   "image": 175,
+   "strength": 0.356,
+   "gap": 43.4
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250601222828_20250601222840",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 56.4,
+   "away": 229.7,
+   "image": 165,
+   "strength": 0.881,
+   "gap": 64.7
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250710052541_20250710052551",
+   "place": "聖荷西",
+   "group": "stated",
+   "incidence": 36.45,
+   "away": 218.3,
+   "image": 180,
+   "strength": 0.765,
+   "gap": 38.3
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250710053048_20250710053058",
+   "place": "聖安東尼奧",
+   "group": "stated",
+   "incidence": 45.29,
+   "away": 52.2,
+   "image": 65,
+   "strength": 0.924,
+   "gap": 12.8
+  },
+  {
+   "id": "CAPELLA_C13_SP_GEO_HH_20250710224125_20250710224137",
+   "place": "希洛",
+   "group": "stated",
+   "incidence": 51.94,
+   "away": 304,
+   "image": 160,
+   "strength": 0.496,
+   "gap": 144
+  },
+  {
+   "id": "CAPELLA_C13_SS_GEO_HH_20241007072149_20241007072204",
+   "place": "貝敦",
+   "group": "stated",
+   "incidence": 18.06,
+   "away": 48.8,
+   "image": 80,
+   "strength": 0.551,
+   "gap": 31.2
+  },
+  {
+   "id": "CAPELLA_C14_SM_GEO_HH_20240806221608_20240806221613",
+   "place": "內薩瓦爾科約特爾城",
+   "group": "stated",
+   "incidence": 41.34,
+   "away": 315.7,
+   "image": 185,
+   "strength": 0.936,
+   "gap": 130.7
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240412031847_20240412031913",
+   "place": "波士頓",
+   "group": "stated",
+   "incidence": 26.95,
+   "away": 26.9,
+   "image": 5,
+   "strength": 0.885,
+   "gap": 21.9
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240803012232_20240803012311",
+   "place": "馬拉喀什",
+   "group": "stated",
+   "incidence": 56.23,
+   "away": 206.4,
+   "image": 275,
+   "strength": 0.852,
+   "gap": 68.6
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240803030352_20240803030424",
+   "place": "馬拉喀什",
+   "group": "stated",
+   "incidence": 45.27,
+   "away": 43.5,
+   "image": 70,
+   "strength": 0.713,
+   "gap": 26.5
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240803070839_20240803070849",
+   "place": "紐曼",
+   "group": "stated",
+   "incidence": 43.1,
+   "away": 135.1,
+   "image": 195,
+   "strength": 0.809,
+   "gap": 59.9
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240803210409_20240803210421",
+   "place": "紐曼",
+   "group": "stated",
+   "incidence": 52.31,
+   "away": 227.8,
+   "image": 280,
+   "strength": 0.483,
+   "gap": 52.2
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240809044501_20240809044511",
+   "place": "紐曼",
+   "group": "stated",
+   "incidence": 42.52,
+   "away": 135.1,
+   "image": 195,
+   "strength": 0.733,
+   "gap": 59.9
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240912075332_20240912075356",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 12.13,
+   "away": 140.7,
+   "image": 60,
+   "strength": 0.638,
+   "gap": 80.7
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240921041013_20240921041036",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 6.7,
+   "away": 317.3,
+   "image": 220,
+   "strength": 0.967,
+   "gap": 97.3
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20240924025648_20240924025712",
+   "place": "阿卡普爾科",
+   "group": "stated",
+   "incidence": 6.35,
+   "away": 318,
+   "image": 90,
+   "strength": 0.52,
+   "gap": 132
+  },
+  {
+   "id": "CAPELLA_C14_SP_GEO_HH_20250117040427_20250117040502",
+   "place": "錫永",
+   "group": "stated",
+   "incidence": 45.56,
+   "away": 25.4,
+   "image": 40,
+   "strength": 0.116,
+   "gap": 14.6
+  },
+  {
+   "id": "CAPELLA_C15_SP_GEO_HH_20241028233818_20241028233844",
+   "place": "艾奴爾米諾",
+   "group": "stated",
+   "incidence": 20.75,
+   "away": 115,
+   "image": 145,
+   "strength": 0.672,
+   "gap": 30
+  },
+  {
+   "id": "CAPELLA_C15_SP_GEO_HH_20241127185111_20241127185138",
+   "place": "路易港",
+   "group": "stated",
+   "incidence": 22.55,
+   "away": 261.1,
+   "image": 45,
+   "strength": 0.525,
+   "gap": 143.9
+  }
+ ]
+}

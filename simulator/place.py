@@ -17,6 +17,12 @@ def metres(lat):
     p = math.radians(lat); return 111412.84 * math.cos(p) - 93.5 * math.cos(3 * p), 111132.95 - 559.82 * math.cos(2 * p) + 1.175 * math.cos(4 * p)
 
 
+def incidence_at(centre, altitude_km, offset):
+    """由場景中心的入射角（度）推算沿遠離雷達方向 offset 公尺處的入射角：球面地球、同一衛星高度。"""
+    R, S = 6371e3, 6371e3 + altitude_km * 1e3; t = math.radians(centre); g = t - math.asin(R * math.sin(t) / S) + offset / R
+    return math.degrees(math.atan2(S * math.sin(g), S * math.cos(g) - R))
+
+
 def geometry(product, props, lon, lat):
     """該點的入射角、遠離雷達的方位角與解析度。地理編碼影像（北方朝上）由 sarsim:away 提供方位角。"""
     if props.get("iceye:orientation") != "shadows-down": raise ValueError("這一景沒有註明影像方向，無法模擬")
@@ -27,6 +33,8 @@ def geometry(product, props, lon, lat):
     if not (0 <= row < h and 0 <= col < w): raise ValueError("模型位置不在影像內")
     f = row / h; x, y = product.locator.to_lonlat(np.array([row - 50, row + 50]), np.array([col, col])); ex, ny = metres(lat); a, b = (x[1] - x[0]) * ex, (y[1] - y[0]) * ny
     angle = near + (far - near) * f
+    if props.get("sarsim:altitude_km"):      # 只有場景中心角度的影像（Capella）：依離中心的距離推算
+        cx, cy = props["sarsim:centre"]; t = math.radians(props["sarsim:away"]); angle = incidence_at(mid, props["sarsim:altitude_km"], ((lon - cx + 180) % 360 - 180) * ex * math.sin(t) + (lat - cy) * ny * math.cos(t))
     if not 10 <= angle <= 70: raise ValueError(f"這一點的入射角為 {angle:.1f}°，超出可模擬的範圍（10°–70°）")
     r0, r1 = props.get("iceye:resolution_range_near"), props.get("iceye:resolution_range_far"); rr = r0 + (r1 - r0) * f if r0 and r1 else props.get("sar:resolution_range"); ra = props.get("sar:resolution_azimuth")
     if not (rr and ra): raise ValueError("這一景沒有解析度資料，無法模擬")

@@ -3,7 +3,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const I = [[1,0,0],[0,1,0],[0,0,1]], TURN = { z:[[0,-1,0],[1,0,0],[0,0,1]], flip:[[-1,0,0],[0,-1,0],[0,0,1]], x:[[1,0,0],[0,0,-1],[0,1,0]], y:[[0,0,1],[0,1,0],[-1,0,0]] };
 const mul = (a, b) => a.map(r => b[0].map((_, j) => r.reduce((s, v, k) => s + v * b[k][j], 0) + 0));
-let list = [], cur = null, turn = I, raw = null, shot = null, kind = 'image', pending = 0;
+let shared = false, list = [], cur = null, turn = I, raw = null, shot = null, kind = 'image', pending = 0;
 
 const say = (text = '', error = false) => { $('#message').textContent = text; $('#message').className = error ? 'error' : ''; };
 async function api(url, opt) {
@@ -57,7 +57,7 @@ $('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(
 $('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d, given }); say('尺寸已套用'); ready(); $('#step3').open = true; });
 function cuts() {   // 去背結果；數字是目前模型與該照片輪廓的吻合度
   const c = cur.candidates.find(x => x.photo === cur.chosen), low = c.match.map((m, i) => m < .8 ? i + 1 : 0).filter(Boolean);
-  $('#cuts').replaceChildren(...cur.candidates.map((x, k) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', x.photo === cur.chosen); b.title = `改用依照片 ${k + 1} 建立的模型`; t.textContent = `${Math.round(c.match[k] * 100)}%`; t.className = c.match[k] < .8 ? 'low' : ''; b.append(Object.assign(new Image(), { src:`/api/sim/models/${cur.id}/photo/${k}`, alt:`照片 ${k + 1} 去背` }), t); b.onclick = guard(async () => { if (x.photo === cur.chosen) return; await send(`/api/sim/models/${cur.id}/choose`, { photo:x.photo }); await open(cur.id); }); return b; }));
+  $('#cuts').replaceChildren(...cur.candidates.map((x, k) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', x.photo === cur.chosen); b.disabled = shared; b.title = `改用依照片 ${k + 1} 建立的模型`; t.textContent = `${Math.round(c.match[k] * 100)}%`; t.className = c.match[k] < .8 ? 'low' : ''; b.append(Object.assign(new Image(), { src:`/api/sim/models/${cur.id}/photo/${k}`, alt:`照片 ${k + 1} 去背` }), t); b.onclick = guard(async () => { if (x.photo === cur.chosen) return; await send(`/api/sim/models/${cur.id}/choose`, { photo:x.photo }); await open(cur.id); }); return b; }));
   $('#cut-note').textContent = (cur.candidates.length > 1 ? `目前採用依照片 ${cur.chosen + 1} 建立的模型，選擇分數最高。點其他照片可改用它的模型。` : '只有一張照片，看不到的那一面是推測的。') + (low.length ? `照片 ${low.join('、')} 吻合度偏低，可能去背不完整或不是同一個目標。` : '');
   if (cur.candidates.length > 1 && cur.chosen !== cur.candidates.reduce((a, b) => (b.rank ?? b.mean) > (a.rank ?? a.mean) ? b : a).photo) $('#cut-note').textContent = cur.prefer === cur.chosen ? `採用依照片 ${cur.chosen + 1} 建立的模型。這是人工檢視後指定的：其他照片多為側面，輪廓吻合但甲板形狀不對。` : `目前採用依照片 ${cur.chosen + 1} 建立的模型（手動選擇，不是選擇分數最高的）。`;
 }
@@ -67,14 +67,14 @@ function why() {     // 選擇依據：修正前的平均吻合度扣掉拉伸�
   $('#why tbody').replaceChildren(...C.map(c => { const r = document.createElement('tr'); if (c.photo === cur.chosen) r.className = 'on'; r.append(...[`照片 ${c.photo + 1}${c.photo === cur.chosen ? '（採用）' : ''}`, (c.fit ?? c.rank + pen(c)).toFixed(3), `${c.stretch.toFixed(2)} 倍`, c.rank.toFixed(3)].map(t => el('td', t))); return r; }));
   const fit = c => c.fit ?? c.rank + pen(c), best = C.reduce((a, b) => fit(b) > fit(a) ? b : a); $('#why p').textContent = '選擇分數＝平均吻合度－0.12×|ln(拉伸倍率)|，由程式選最高者。吻合度只描述輸入照片的輪廓，不代表三維尺寸的精度。' + (best.photo !== top.photo ? `這次照片 ${best.photo + 1} 的平均吻合度最高，但需要拉伸 ${best.stretch.toFixed(2)} 倍才符合已知的寬度，所以照片 ${top.photo + 1} 的選擇分數較高。` : '');
 }
-function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.map((x, i) => `${'長寬高'[i]} ${x} m（${{ true:'輸入', false:'推估' }[cur.given[i]] ?? '來源未記錄'}）`).join('、')}` : ''}`; } }
+function ready() { const ok = cur?.state === 'ready'; $('#pose').disabled = !ok || shared; $('#radar').disabled = !(ok && cur.dims); $('#obj').hidden = !(ok && cur.dims); if (ok) { $('#obj').href = `/api/sim/models/${cur.id}/model.obj`; $('#model-info').textContent = `${cur.name}｜${raw.n.toLocaleString()} 個三角形${cur.dims ? `｜${cur.dims.map((x, i) => `${'長寬高'[i]} ${x} m（${{ true:'輸入', false:'推估' }[cur.given[i]] ?? '來源未記錄'}）`).join('、')}` : ''}`; } }
 
 // ---- 模型清單 ----
 function models() {
   $('#models').replaceChildren(...list.map(m => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small'), x = document.createElement('button'); li.className = m.state; b.type = x.type = 'button'; b.className = 'pick'; b.textContent = m.name; b.setAttribute('aria-current', m.id === cur?.id); s.textContent = m.state === 'ready' ? `${m.photos} 張照片，${new Date(m.created * 1000).toLocaleString('zh-TW', { dateStyle:'short', timeStyle:'short' })}` : m.text; b.append(s); b.disabled = m.state !== 'ready'; b.onclick = guard(() => open(m.id));
     if (['waiting', 'running'].includes(m.state)) { const p = document.createElement('progress'); p.value = m.done; b.append(p); }
-    x.textContent = '刪除'; x.disabled = m.state === 'running'; x.setAttribute('aria-label', `刪除 ${m.name}`); x.onclick = guard(async () => { if (!confirm(`刪除「${m.name}」與它的所有模擬影像？無法復原。`)) return; await api(`/api/sim/models/${m.id}`, { method:'DELETE' }); if (cur?.id === m.id) location.reload(); else await refresh(); }); li.append(b, x); return li;
+    x.textContent = '刪除'; x.disabled = m.state === 'running'; x.setAttribute('aria-label', `刪除 ${m.name}`); x.onclick = guard(async () => { if (!confirm(`刪除「${m.name}」與它的所有模擬影像？無法復原。`)) return; await api(`/api/sim/models/${m.id}`, { method:'DELETE' }); if (cur?.id === m.id) location.reload(); else await refresh(); }); li.append(b); if (!shared) li.append(x); return li;
   }));
 }
 // ---- 艦艇庫 ----
@@ -124,5 +124,11 @@ $('#shoot').onsubmit = guard(async e => {
   try { const s = await send(`/api/sim/models/${cur.id}/shots`, { incidence:+f.incidence, heading:+f.heading, look:f.look, range_res:+f.res, azimuth_res:+f.res, looks:+f.looks, surface:f.surface, material:f.material, draft:+f.draft || 0 }); cur.shots = [s, ...cur.shots].slice(0, 40); shots(); pick(s); say('完成'); } finally { b.disabled = false; }
 });
 
-guard(async () => { const o = await (await api('/api/sim/options')).json(); $('#note').textContent = o.note; const ex = await (await api('/api/sim/examples')).json(); $('#examples').replaceChildren(...ex.map(x => { const b = document.createElement('button'), s = document.createElement('span'), t = document.createElement('small'); b.type = 'button'; b.className = 'example'; s.textContent = `載入範例：${x.name}`; t.textContent = `${x.photos} 張照片。${x.text}`; s.append(t); b.append(Object.assign(new Image(), { src:`/api/sim/examples/${x.id}/2.png`, alt:'' }), s); b.onclick = guard(async () => { b.disabled = true; try { cur = null; await api(`/api/sim/examples/${x.id}`, { method:'POST' }); say('範例開始處理：自動去背、建模、成像'); await refresh(); } finally { b.disabled = false; } }); return b; }));
+function forVisitors() {     // 公開版：只用已建好的模型成像
+  shared = true; document.title = $('h1').textContent = 'SAR 成像模擬';
+  for (const x of $$('#step1, #made, #build-all, #pose .row, #by-ratio, #save')) x.style.display = 'none';
+  $('#step2 summary').textContent = '模型資料與照片來源'; $('#step3 summary').textContent = '雷達成像';
+  $('#library .note').textContent = '解放軍海軍萬噸以上水面艦艇，以艦級建模，同級各艦共用一個模型。模型由 Wikimedia Commons 的公開照片推測而成，不是測繪資料；開啟模型後可查看各照片的作者與授權。公開版不能上傳照片或修改模型，模擬結果由所有訪客共用。';
+}
+guard(async () => { const o = await (await api('/api/sim/options')).json(); $('#note').textContent = o.note; if (o.public) forVisitors(); const ex = await (await api('/api/sim/examples')).json(); $('#examples').replaceChildren(...ex.map(x => { const b = document.createElement('button'), s = document.createElement('span'), t = document.createElement('small'); b.type = 'button'; b.className = 'example'; s.textContent = `載入範例：${x.name}`; t.textContent = `${x.photos} 張照片。${x.text}`; s.append(t); b.append(Object.assign(new Image(), { src:`/api/sim/examples/${x.id}/2.png`, alt:'' }), s); b.onclick = guard(async () => { b.disabled = true; try { cur = null; await api(`/api/sim/examples/${x.id}`, { method:'POST' }); say('範例開始處理：自動去背、建模、成像'); await refresh(); } finally { b.disabled = false; } }); return b; }));
   for (const k of ['surface', 'material']) $(`[name=${k}]`).replaceChildren(...Object.entries(o[k + 's']).map(([v, t]) => new Option(t, v))); await refresh(); if (list[0]?.state === 'ready') await open(list[0].id); })();

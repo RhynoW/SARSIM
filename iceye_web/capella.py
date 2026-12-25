@@ -30,7 +30,7 @@ def load(listing=os.path.join(HERE, "capella.json.gz")):
         entries = json.load(f)
     scenes = {}
     for entry in entries:
-        scene = {k: v for k, v in entry.items() if k not in ("files", "ring", "scale", "calibration", "incidence", "away", "skew", "resolution", "looks", "use")}
+        scene = {k: v for k, v in entry.items() if k not in ("files", "ring", "scale", "calibration", "incidence", "away", "skew", "altitude", "reference", "resolution", "looks", "use")}
         geo = BUCKET + entry["files"]["GEO"]
         stem = geo.removesuffix(".tif")
         scene["assets"] = {"qlk-cog": stem + "_preview.tif", "grd-cog": geo} | {SHORT[k]: BUCKET + v for k, v in entry["files"].items() if k in SHORT}
@@ -56,8 +56,11 @@ def properties(scene, path):
     if "_entry" not in scene:
         return product_properties(scene, path)
     e = scene["_entry"]
+    # 斜視又沿航向移動的條帶、滑動聚束，不能由單一衛星位置推算各點入射角，沿用中心值
+    fixed = e["mode"] == "spotlight" or abs(e["skew"]) < 0.3
     return {"iceye:orientation": "shadows-down", "view:incidence_angle": e["incidence"], "sar:resolution_range": e["resolution"][0],
-            "sar:resolution_azimuth": e["resolution"][1], "sar:looks_range": 1, "sar:looks_azimuth": e["looks"], "sarsim:away": e["away"], "sarsim:skew": e["skew"]}
+            "sar:resolution_azimuth": e["resolution"][1], "sar:looks_range": 1, "sar:looks_azimuth": e["looks"], "sarsim:away": e["away"], "sarsim:skew": e["skew"],
+            "sarsim:altitude_km": e["altitude"] if fixed else None, "sarsim:centre": e["reference"]}
 
 
 class _WithPoints:

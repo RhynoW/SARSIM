@@ -1,18 +1,25 @@
-"""模型建立與 SAR 成像模擬的網頁介面（Flask Blueprint）。只供本機使用：需要 GPU、TripoSplat 權重，並會寫入檔案。"""
+"""模型建立與 SAR 成像模擬的網頁介面（Flask Blueprint）。
+
+本機版：照片建模需要 GPU 與 TripoSplat 權重，並會寫入檔案。
+公開版（public=True）：只用 export_public.py 匯出的模型做成像模擬與影像比對；不接受上傳、建立、修改或刪除。"""
 import io, json, os, queue, re, shutil, subprocess, sys, threading, time, uuid
 from dataclasses import fields
+from functools import wraps
 from pathlib import Path
 import cv2, numpy as np
 from flask import Blueprint, Response, abort, current_app, jsonify, request, send_from_directory
 from PIL import Image, ImageOps, UnidentifiedImageError
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
+import sar  # noqa: E402
 from build_model import installed  # noqa: E402
 from place import outline, overlay  # noqa: E402
 from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture, simulate  # noqa: E402
 
 FLEET = H / "fleet.json"
 MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
+PUBLIC_POSTS = "simulator.shoot", "simulator.place_on_scene"      # 公開版唯二接受的寫入要求：只計算，不改模型
+PUBLIC_PIXELS, PUBLIC_RAYS, PUBLIC_WAITING = 6_000_000, 2_000_000, 3      # 公開版只有 CPU：限制單次工作量與排隊人數
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 
@@ -159,11 +166,25 @@ def tiff(power, info):
         return m.read()
 
 
-def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=FLEET):
-    b, S = Blueprint("simulator", __name__), Store(folder, builder); b.store = S
+def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=FLEET, public=False):
+    b, S = Blueprint("simulator", __name__), Store(folder, builder); b.store = S; turn_in, places = threading.Lock(), threading.BoundedSemaphore(PUBLIC_WAITING + 1)
+    if public: samples = Path(folder) / "none"      # 範例含未授權公開的自備照片，公開版一律不提供
+    if public: sar.MAX_PIXELS, sar.MAX_RAYS = PUBLIC_PIXELS, PUBLIC_RAYS
+
+    def limited(work):
+        """公開版一次只算一個，另外最多幾人排隊；其餘請稍後再試，避免佔滿網站的執行緒。"""
+        @wraps(work)
+        def run(*a, **k):
+            if not public: return work(*a, **k)
+            if not places.acquire(blocking=False): return jsonify(error="目前使用模擬的人較多，請稍後再試"), 429
+            try:
+                with turn_in: return work(*a, **k)
+            finally: places.release()
+        return run
 
     @b.before_request
     def same_site():
+        if public and request.method not in ("GET", "HEAD", "OPTIONS") and request.endpoint not in PUBLIC_POSTS: return jsonify(error="公開網站只提供已建好的模型，不能上傳、修改或刪除"), 403
         if request.method != "GET" and request.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"): return jsonify(error="不接受其他網站發出的要求"), 403
         if request.content_length and request.content_length > MAX_PHOTOS * MAX_BYTES: return jsonify(error="照片總量過大"), 413
 
@@ -177,7 +198,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def asset(name): return send_from_directory(H / "static", name)
 
     @b.get("/api/sim/options")
-    def options(): return jsonify(note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
+    def options(): return jsonify(public=public, note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
 
     @b.get("/api/sim/models")
     def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos", "fleet")} for m in S.all()])
@@ -205,6 +226,9 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         for m in reversed(S.all()):                            # 新的蓋過舊的；失敗的不算
             if m.get("fleet") and m["state"] != "failed": M[m["fleet"]] = dict(id=m["id"], state=m["state"])
         for c in F["classes"]: p = pictures(c); c.update(ready=len(p) > 0 and len(p) == len(c["photos"] or c.get("local_photos", [])), model=M.get(c["id"]), thumb=f"/api/sim/examples/{c.get('folder', c['id'])}/1.png" if p else None)
+        if public:
+            F["classes"] = [c for c in F["classes"] if c["model"]]
+            for c in F["classes"]: k = c["model"]["id"]; c["thumb"] = f"/api/sim/models/{k}/photo/{S.meta(k)['chosen']}"
         return jsonify(F)
 
     @b.post("/api/sim/fleet/<name>")
@@ -253,6 +277,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")
 
     @b.post("/api/sim/models/<i>/shots")
+    @limited
     def shoot(i):
         j = request.get_json(); known = {x.name for x in fields(Shot)}
         if not isinstance(j, dict) or set(j) - known: raise ValueError("含有不認得的參數")
@@ -270,6 +295,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     props = {}
 
     @b.post("/api/sim/models/<i>/overlay")
+    @limited
     def place_on_scene(i):
         """在一景 GRD 的指定位置模擬。body：scene, lon, lat, heading（真方位），可選 low, high, surface, material, draft。"""
         j = request.get_json(); known = {"scene", "lon", "lat", "heading", "low", "high", "surface", "material", "draft"}

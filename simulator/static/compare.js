@@ -1,8 +1,8 @@
-// 在真實 SAR 畫面放入三維模型，依該點的拍攝幾何模擬，做視覺比對。只在本機版載入；沿用 app.js 的 map、viewer、el、$、api。
+// 在真實 SAR 畫面放入三維模型，依該點的拍攝幾何模擬，做視覺比對。公開版只能選用已建好的模型；沿用 app.js 的 map、viewer、el、$、api。
 "use strict";
 (() => {
   const STAGE = $("#stage"), items = [];
-  let models = [], active = null, view = "sim", blink = null, last = "", serial = 0;
+  let shared = false, models = [], active = null, view = "sim", blink = null, last = "", serial = 0;
   const post = (url, data) => api(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
   const wrapDeg = (x) => ((Math.round(x * 10) / 10) % 360 + 360) % 360;
   const open = () => !!viewer?.state; // GRD 已就緒
@@ -24,7 +24,7 @@
     try { models = (await api("/api/sim/models")).filter((m) => m.state === "ready"); } catch (e) { menu.replaceChildren(el("p", { className: "note", textContent: "無法讀取模型：" + e.message })); return; }
     if (menu.hidden) return;
     menu.replaceChildren(el("p", { className: "title", textContent: "選擇要加入的模型" }), ...models.map((m) => entry(m.name, () => { hide(); add(m.id, latlng); })),
-      models.length ? "" : el("p", { className: "note", textContent: "還沒有模型。" }), el("a", { href: "/simulator", target: "_blank", rel: "noopener", textContent: "用照片建立新模型…" }));
+      models.length ? "" : el("p", { className: "note", textContent: "還沒有模型。" }), el("a", { href: "/simulator", target: "_blank", rel: "noopener", textContent: shared ? "檢視模型與來源…" : "用照片建立新模型…" }));
     fit(x, y);
   }
   function popup(latlng, x, y) {
@@ -120,7 +120,7 @@
     [`${current.id}　${current.provider || "ICEYE"} Open Data, ${current.license || "CC BY 4.0"}`, `位置 ${p.lat.toFixed(6)}, ${p.lng.toFixed(6)}　船頭 ${m.heading}°　入射角 ${r.geometry.incidence}°　寬 ${r.metres[0]} 公尺，船頭朝右`, "下圖為模擬，不是實際觀測；亮度未校準，相似不代表確認艦型。"].forEach((t, i) => x.fillText(t, 4, 2 * h + 80 + i * 19));
     const url = URL.createObjectURL(await new Promise((ok) => c.toBlob(ok))); el("a", { href: url, download: `${current.id}_compare.png` }).click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
-  api("/api/sim/options").then((o) => surface.replaceChildren(...Object.entries(o.surfaces).map(([k, t]) => new Option(t, k)))).catch(() => {});
+  api("/api/sim/options").then((o) => (shared = o.public, surface.replaceChildren(...Object.entries(o.surfaces).map(([k, t]) => new Option(t, k))))).catch(() => {});
 
   // 縮放鈕下方的入口：觸控與鍵盤也能使用，放在畫面中心
   const entrance = L.control({ position: "topleft" });
