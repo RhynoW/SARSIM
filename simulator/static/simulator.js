@@ -46,7 +46,7 @@ async function loadMesh(id) {
 const boxes = ['#L', '#W', '#H'].map($);
 function dims() { const d = boxes.map(b => +b.value); return d.every(x => x >= .5 && x <= 1000) ? d : null; }
 function ratio() {
-  const e = extent(), d = dims(), p = $('#ratio'); p.className = 'note'; p.textContent = `由照片推估的比例：長 1：寬 ${(e[1] / e[0]).toFixed(2)}：高 ${(e[2] / e[0]).toFixed(2)}`;
+  const e = extent(), d = dims(), p = $('#ratio'); p.className = 'note'; p.textContent = `由照片推估的比例（未經驗證，可能差很多）：長 1：寬 ${(e[1] / e[0]).toFixed(2)}：高 ${(e[2] / e[0]).toFixed(2)}`;
   if (d) { const s = d.map((x, i) => x / e[i]), off = Math.max(...s) / Math.min(...s); if (off > 1.3) { p.className = 'note warn'; p.textContent += `。你輸入的尺寸與此相差 ${Math.round((off - 1) * 100)}%，形狀會被拉伸；請確認方向與數字。`; } }
 }
 const dirty = () => { $('#radar').disabled = true; show(); };

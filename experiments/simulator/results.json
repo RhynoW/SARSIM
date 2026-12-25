@@ -1,0 +1,180 @@
+{
+ "classes": 12,
+ "beam_error_percent": {
+  "median": 22.1,
+  "max": 164.5,
+  "within_15": 4
+ },
+ "held_out": {
+  "photos": 33,
+  "mean": 0.8375,
+  "min": 0.6797
+ },
+ "rows": [
+  {
+   "id": "003",
+   "photos": 2,
+   "true": 0.2405,
+   "estimated": 0.2307,
+   "error_percent": -4.1,
+   "height_ratio": 0.2209,
+   "used": 0.9253
+  },
+  {
+   "id": "002",
+   "photos": 5,
+   "true": 0.2459,
+   "estimated": 0.2074,
+   "error_percent": -15.7,
+   "height_ratio": 0.1763,
+   "used": 0.8557,
+   "held_out": [
+    0.8291,
+    0.7486,
+    0.7322,
+    0.8156,
+    0.8829
+   ],
+   "held_out_mean": 0.8017
+  },
+  {
+   "id": "001",
+   "photos": 4,
+   "true": 0.2463,
+   "estimated": 0.2241,
+   "error_percent": -9.0,
+   "height_ratio": 0.2008,
+   "used": 0.8844,
+   "held_out": [
+    0.761,
+    0.8639,
+    0.8077,
+    0.8551
+   ],
+   "held_out_mean": 0.8219
+  },
+  {
+   "id": "076",
+   "photos": 2,
+   "true": 0.2,
+   "estimated": 0.2618,
+   "error_percent": 30.9,
+   "height_ratio": 0.2481,
+   "used": 0.8796
+  },
+  {
+   "id": "075",
+   "photos": 4,
+   "true": 0.1586,
+   "estimated": 0.2552,
+   "error_percent": 60.9,
+   "height_ratio": 0.2206,
+   "used": 0.9011,
+   "held_out": [
+    0.9178,
+    0.9085,
+    0.9083,
+    0.802
+   ],
+   "held_out_mean": 0.8841
+  },
+  {
+   "id": "071",
+   "photos": 4,
+   "true": 0.1333,
+   "estimated": 0.1035,
+   "error_percent": -22.4,
+   "height_ratio": 0.1918,
+   "used": 0.8859,
+   "held_out": [
+    0.8458,
+    0.888,
+    0.8667,
+    0.7908
+   ],
+   "held_out_mean": 0.8478
+  },
+  {
+   "id": "055",
+   "photos": 4,
+   "true": 0.1111,
+   "estimated": 0.1145,
+   "error_percent": 3.1,
+   "height_ratio": 0.2151,
+   "used": 0.8654,
+   "held_out": [
+    0.8844,
+    0.8484,
+    0.8683,
+    0.8087
+   ],
+   "held_out_mean": 0.8525
+  },
+  {
+   "id": "901",
+   "photos": 4,
+   "true": 0.1292,
+   "estimated": 0.2122,
+   "error_percent": 64.3,
+   "height_ratio": 0.1837,
+   "used": 0.8821,
+   "held_out": [
+    0.839,
+    0.8831,
+    0.8394,
+    0.8871
+   ],
+   "held_out_mean": 0.8621
+  },
+  {
+   "id": "903",
+   "photos": 4,
+   "true": 0.1389,
+   "estimated": 0.1086,
+   "error_percent": -21.8,
+   "height_ratio": 0.206,
+   "used": 0.8831,
+   "held_out": [
+    0.8584,
+    0.899,
+    0.8457,
+    0.8605
+   ],
+   "held_out_mean": 0.8659
+  },
+  {
+   "id": "908",
+   "photos": 1,
+   "true": 0.1414,
+   "estimated": 0.374,
+   "error_percent": 164.5,
+   "height_ratio": 0.465,
+   "used": 0.884
+  },
+  {
+   "id": "920",
+   "photos": 4,
+   "true": 0.1348,
+   "estimated": 0.1176,
+   "error_percent": -12.8,
+   "height_ratio": 0.2259,
+   "used": 0.8155,
+   "held_out": [
+    0.8053,
+    0.7903,
+    0.816,
+    0.6797
+   ],
+   "held_out_mean": 0.7728
+  },
+  {
+   "id": "904",
+   "photos": 1,
+   "true": 0.1449,
+   "estimated": 0.082,
+   "error_percent": -43.4,
+   "height_ratio": 0.1975,
+   "used": 0.8648
+  }
+ ]
+}

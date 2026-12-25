@@ -69,7 +69,7 @@ def bow_forward(aligned, mask, bow):
 @torch.no_grad()
 def proportions(aligned, masks, limit=1.6, fixed_width=False):
     """固定長度，調整寬、高倍率使全部照片的平均 IoU 最大。aligned 須已轉正（長軸沿 x）。回傳 (寬倍率, 高倍率, 每張 IoU)。
-    精度約 10–15%；使用者知道實際尺寸時應以實際尺寸為準。只有一張照片時深度方向無從判斷，不調整。
+    寬度的實測誤差很大：12 級艦艇中位數 22%，最大 165%（experiments/simulator/results.json）；使用者知道實際尺寸時應以實際尺寸為準。只有一張照片時深度方向無從判斷，不調整。
     fixed_width：寬度已知並已套用，只調整高度。"""
     P = points(aligned); T = [torch.tensor(m, dtype=torch.float32, device=P.device) for m in masks]
     def at(w, h, pose=None): F = [fit(P * torch.tensor([1, w, h], device=P.device), m, None if pose is None else pose[k]) for k, m in enumerate(T)]; return [f[0] for f in F], [f[1] for f in F], w, h
