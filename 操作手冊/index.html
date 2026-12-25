@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICEYE 影像瀏覽器操作手冊</title>
-<meta name="claude:search" content="ICEYE Open Data 影像瀏覽器的圖文操作手冊（user manual、quick start guide）。以大字與編號截圖，逐步說明找場景、查看 Umbra 與 Capella 影像、開啟 SAR 影像、調整明暗、與光學影像比對、查詢像素值、匯出、分享連結與回饋審查意見，並附注意事項與疑難排解。">
+<meta name="claude:search" content="ICEYE Open Data 影像瀏覽器的圖文操作手冊（user manual、quick start guide）。以大字與編號截圖，逐步說明找場景、查看 Umbra 與 Capella 影像、加入船艦模型比對、產生模擬雷達影像、開啟 SAR 影像、調整明暗、與光學影像比對、查詢像素值、匯出、分享連結與回饋審查意見，並附注意事項與疑難排解。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#14222a,#eef4f6);--soft:light-dark(#e3eff1,#1b2b32);--line:light-dark(#b9c9ce,#3c5059);--link:light-dark(#075a6c,#8fd6e4);--mark:#c4005f;--note:light-dark(#fff0f6,#3a1427)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -54,7 +54,7 @@ header{margin-top:13mm;border-radius:2mm;padding-inline:8mm}header .wrap{padding
 h2{font-size:25pt}h3,dt{font-size:16pt}figcaption{font-size:12.5pt}
 section{padding-block:0;border:0;break-before:page}section.first{break-before:auto;padding-top:6mm}section#help{break-before:auto;padding-top:9mm}section .wrap{gap:5mm}
 ol.keys{gap:2.5mm}ol.keys li{padding-left:13mm}figure,li,.tip,dl>div,tr{break-inside:avoid}h2,h3{break-after:avoid}
-#pixel figure,#sea figure,#umbra figure,#umbra2 figure,#capella figure,#capella2 figure{width:78%;margin-inline:auto}#pixel .wrap,#sea .wrap,#umbra .wrap,#umbra2 .wrap,#capella .wrap,#capella2 .wrap{gap:3.5mm}
+#pixel figure,#sea figure,#umbra figure,#umbra2 figure,#capella figure,#capella2 figure,#place figure,#place2 figure,#sim figure{width:78%;margin-inline:auto}#pixel .wrap,#sea .wrap,#umbra .wrap,#umbra2 .wrap,#capella .wrap,#capella2 .wrap,#place .wrap,#place2 .wrap,#sim .wrap{gap:3.5mm}
 .three{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.go{grid-template-columns:repeat(4,minmax(0,1fr))}.go b{font-size:16pt}
 table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width:52mm}footer{font-size:10pt;line-height:1.45;padding-block:3mm 0}}
 </style>
@@ -67,7 +67,7 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <img src="img/cover.jpg" alt="秘魯卡亞俄港：雷達影像與光學衛星影像混合顯示">
 </div></header>
 <nav aria-label="章節"><div class="wrap">
-<a href="#start">開始之前</a><a href="#screen">認識畫面</a><a href="#find">找場景</a><a href="#open">開啟影像</a><a href="#tone">放大與明暗</a><a href="#optical">光學影像</a><a href="#compare">三種比對</a><a href="#pixel">像素值</a><a href="#sea">海上位置</a><a href="#umbra">Umbra 影像</a><a href="#capella">Capella 影像</a><a href="#export">匯出</a><a href="#share">分享與回饋</a><a href="#care">注意事項</a><a href="#help">遇到問題</a>
+<a href="#start">開始之前</a><a href="#screen">認識畫面</a><a href="#find">找場景</a><a href="#open">開啟影像</a><a href="#tone">放大與明暗</a><a href="#optical">光學影像</a><a href="#compare">三種比對</a><a href="#pixel">像素值</a><a href="#sea">海上位置</a><a href="#umbra">Umbra 影像</a><a href="#capella">Capella 影像</a><a href="#place">加入模型</a><a href="#sim">模擬影像</a><a href="#export">匯出</a><a href="#share">分享與回饋</a><a href="#care">注意事項</a><a href="#help">遇到問題</a>
 </div></nav>
 <main>
 <section class="first" id="start"><div class="wrap">
@@ -263,6 +263,44 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 </dl>
 </div></section>
 
+<section id="place"><div class="wrap">
+<h2>把船艦模型放到影像上比對</h2>
+<p>想知道某型船艦在這張雷達影像裡大約會長什麼樣子，可以放一個三維模型上去，網站會依這一景的拍攝角度算出模擬影像。</p>
+<figure><img src="img/place_menu.jpg" alt="在雷達影像上開啟選單，列出可加入的船艦模型"></figure>
+<ol class="keys">
+<li>先開啟影像並放大到要比對的地方，再按<b>「加入模型」</b>。也可以在影像上按滑鼠右鍵，選「加入模型」。</li>
+<li>從清單選一種船艦。第一次通常要等幾秒。</li>
+</ol>
+<p class="tip"><b>使用平板或手機？</b>可以長按影像叫出選單。如果沒有出現，請改按左上角的「加入模型」按鈕。</p>
+<p class="tip"><b>沒有看到「加入模型」按鈕？</b>請先按場景資料中的「開啟影像」。</p>
+</div></section>
+<section id="place2"><div class="wrap">
+<h3>移動、轉向，再和真實影像對照</h3>
+<figure><img src="img/place_model.jpg" alt="模擬的船艦疊在雷達影像上，右側面板並排顯示真實與模擬影像"></figure>
+<ol class="keys">
+<li><b>移動</b>：拖動黃色的十字圓點。面板上的箭頭可以微調。</li>
+<li><b>轉向</b>：拖動船頭前方的旋轉圓點，或在面板輸入船頭方向。</li>
+<li><b>模擬／真實</b>：切換地圖上顯示哪一種。按「交替顯示」會自動輪流切換。</li>
+<li><b>並排比較</b>：上面是真實影像，下面是模擬影像，比例相同，船頭都朝右。</li>
+</ol>
+<p>往下捲動面板，可以「下載對照圖」或「移除模型」。</p>
+<p class="tip"><b>看起來相似，不代表就是那一型船艦。</b>模型是由照片推測的，看不到的部分是程式猜的，模擬亮度也沒有校準。請只用來比較長度、輪廓和陰影，不要單獨作為判定依據。</p>
+</div></section>
+
+<section id="sim"><div class="wrap">
+<h2>單獨產生模擬雷達影像</h2>
+<p>按左側工具列的<b>「模擬」</b>，可以不靠真實影像，看同一艘船在不同角度下的樣子。</p>
+<figure><img src="img/sim_page.jpg" alt="模擬頁面，左側是船艦清單與雷達設定，右側是三維模型與模擬影像"></figure>
+<ol class="keys">
+<li><b>選船艦</b>：共 11 種，按「開啟」。三維模型可以用滑鼠拖動旋轉。</li>
+<li><b>調整設定</b>：先試<b>入射角</b>和<b>船頭方向</b>，其他可以不動。</li>
+<li>按<b>「產生 SAR 影像」</b>，通常幾秒就好。若顯示使用的人較多，請等十幾秒再試。</li>
+<li><b>模擬結果</b>：上方是靠近雷達的一側。</li>
+<li><b>下載</b>：PNG 適合放進簡報，TIFF 適合用軟體分析。</li>
+</ol>
+<p class="tip"><b>產生的影像大家都看得到。</b>模擬結果由所有使用者共用，網站重新啟動後會清空。這裡不能上傳自己的照片。</p>
+</div></section>
+
 <section id="export"><div class="wrap">
 <h2>框選並匯出</h2>
 <figure><img src="img/export.jpg" alt="框選範圍後出現 GeoTIFF 與 PNG 按鈕"></figure>
@@ -313,7 +351,7 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <tr><th>結果是 0 個場景</th><td>按「清除條件」，再重新查詢。</td></tr>
 <tr><th>畫面怪怪的</th><td>按 <kbd>F5</kbd> 重新整理。目前的場景和位置會保留。</td></tr>
 </tbody></table>
-<footer>影像：ICEYE Open Data、Umbra Open Data、Capella Space Open Data（皆為 CC BY 4.0），經投影、重採樣、裁切與對比調整。光學影像：Powered by Esri｜Esri, Maxar, Earthstar Geographics, and the GIS User Community。街道圖：© OpenStreetMap contributors。本工具與 ICEYE、Umbra、Capella 無隸屬或背書關係。畫面截於 2026 年 12 月 24 日至 25 日，介面更新後可能略有不同。</footer>
+<footer>影像：ICEYE Open Data、Umbra Open Data、Capella Space Open Data（皆為 CC BY 4.0），經投影、重採樣、裁切與對比調整。光學影像：Powered by Esri｜Esri, Maxar, Earthstar Geographics, and the GIS User Community。街道圖：© OpenStreetMap contributors。船艦模型：依 Wikimedia Commons 照片推測，作者與授權見「模擬」頁。本工具與 ICEYE、Umbra、Capella 無隸屬或背書關係。截圖日期：2026 年 12 月 24–25 日。</footer>
 </div></section>
 </main>
 </body>
