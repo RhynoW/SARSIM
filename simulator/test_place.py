@@ -89,3 +89,17 @@ def test_geocoded_image_uses_the_given_bearing():
     R = overlay(f, p, *box(), [20, 20, 20], LON, LAT, 0.); im = picture(R["image"]); (s, w), (n, e) = R["bounds"]; H, W = im.shape[:2]
     def patch(b, d): t = math.radians(b); x, y = LON + d * math.sin(t) / metres(LAT)[0], LAT + d * math.cos(t) / metres(LAT)[1]; c, q = int((x - w) / (e - w) * W), int((n - y) / (n - s) * H); return im[q - 3:q + 4, c - 3:c + 4, 0].mean()
     assert patch(60, 17) + 15 < patch(60, 45) and patch(60, 17) + 15 < patch(240, 45)
+
+
+def test_steep_scenes_are_refused_with_a_reason():
+    p = {k: v for k, v in PROPS.items() if "incidence" not in k} | {"view:incidence_angle": 5.7}
+    with pytest.raises(ValueError, match="5.7°.*10°–70°"): geometry(Fake(), p, LON, LAT)
+
+
+@pytest.mark.parametrize("scene,status", [([], 400), ({}, 400), (5, 400), ("unknown", 404)])
+def test_bad_scene_field_is_not_a_server_error(tmp_path, scene, status):
+    from types import SimpleNamespace
+    from flask import Flask
+    import web
+    app = Flask("x"); app.register_blueprint(web.blueprint(tmp_path)); app.extensions["iceye"] = {"catalog": SimpleNamespace(scenes={})}
+    assert app.test_client().post("/api/sim/models/123456789abc/overlay", json=dict(scene=scene, lon=0, lat=0, heading=0)).status_code == status

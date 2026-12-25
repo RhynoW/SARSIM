@@ -89,6 +89,31 @@ def test_layover_keeps_range_and_doppler(forward):
     assert (abs(g["skew"]) < 1e-3) == (forward == 0)
 
 
+def test_each_scene_uses_its_own_azimuth(tmp_path, monkeypatch):
+    """中繼資料矛盾的場景改用產品標示的方位角；必須是該景自己的，不是前一景的。"""
+    import build_capella as build
+
+    when, keys, items, details = "2025-01-01T00:00:05Z", [], {}, {}
+    stated = {f"CAPELLA_C01_SP_GEO_HH_2025010100000{i}_20250101000010": 40.0 + 100 * i for i in range(3)}
+    for name, azimuth in stated.items():
+        keys += [f"data/2025/1/1/{name}/{name}{end}" for end in (".tif", "_preview.tif", "_thumb.png", "_extended.json")]
+        items[name] = {"use": [], "geometry": {"coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]}, "properties": {
+            "capella:collect_id": name, "proj:centroid": {"lat": 0, "lon": 0}, "platform": "x", "datetime": when, "start_datetime": when, "end_datetime": when,
+            "sar:instrument_mode": "spotlight", "sar:polarizations": ["HH"], "view:azimuth": azimuth}}
+        details[name] = {"states": [], "image": {"scale_factor": 1, "calibration": "full", "ground_range_resolution": 1, "azimuth_resolution": 1,
+                                                 "center_pixel": {"center_time": when, "incidence_angle": 40, "squint_angle": 0}}}
+    monkeypatch.setattr(build, "HERE", tmp_path)
+    monkeypatch.setattr(build, "Where", lambda folder: lambda lon, lat: dict(place="", sea="", country="", place_original="", place_country="", place_km=0))
+    monkeypatch.setattr(build, "cached", lambda folder, name, make: {"keys": keys, "stac": items, "extended": details}[name])
+    monkeypatch.setattr(build, "look", lambda *a: {"incidence": 50.0, "away": 0.0, "skew": 0.5})
+    monkeypatch.setattr(build, "fetch", lambda url: b"")
+    monkeypatch.setattr(build, "shrink", lambda data: data)
+    monkeypatch.setattr(build, "brighten", lambda data: data)
+    build.build(tmp_path)
+    made = capella.load(str(tmp_path / "capella.json.gz"))
+    assert {i: s["_entry"]["away"] for i, s in made.items()} == {i: (a + 180) % 360 for i, a in stated.items()}
+
+
 @pytest.mark.online
 @pytest.mark.parametrize("mode", ["spotlight", "stripmap", "sliding_spotlight"])
 def test_streaming(client, mode):

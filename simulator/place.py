@@ -26,9 +26,11 @@ def geometry(product, props, lon, lat):
     row, col = (float(v) for v in product.locator.to_pixel(lon, lat)); h, w = product.shape
     if not (0 <= row < h and 0 <= col < w): raise ValueError("模型位置不在影像內")
     f = row / h; x, y = product.locator.to_lonlat(np.array([row - 50, row + 50]), np.array([col, col])); ex, ny = metres(lat); a, b = (x[1] - x[0]) * ex, (y[1] - y[0]) * ny
+    angle = near + (far - near) * f
+    if not 10 <= angle <= 70: raise ValueError(f"這一點的入射角為 {angle:.1f}°，超出可模擬的範圍（10°–70°）")
     r0, r1 = props.get("iceye:resolution_range_near"), props.get("iceye:resolution_range_far"); rr = r0 + (r1 - r0) * f if r0 and r1 else props.get("sar:resolution_range"); ra = props.get("sar:resolution_azimuth")
     if not (rr and ra): raise ValueError("這一景沒有解析度資料，無法模擬")
-    return dict(incidence=round(near + (far - near) * f, 2), skew=float(np.clip(props.get("sarsim:skew") or 0., -3, 3)), away=props.get("sarsim:away", round(math.degrees(math.atan2(a, b)) % 360, 2)), range_res=round(float(np.clip(rr, .1, 20)), 3), azimuth_res=round(float(np.clip(ra, .1, 20)), 3), looks=int(np.clip((props.get("sar:looks_range") or 1) * (props.get("sar:looks_azimuth") or 1), 1, 16)))
+    return dict(incidence=round(angle, 2), skew=float(np.clip(props.get("sarsim:skew") or 0., -3, 3)), away=props.get("sarsim:away", round(math.degrees(math.atan2(a, b)) % 360, 2)), range_res=round(float(np.clip(rr, .1, 20)), 3), azimuth_res=round(float(np.clip(ra, .1, 20)), 3), looks=int(np.clip((props.get("sar:looks_range") or 1) * (props.get("sar:looks_azimuth") or 1), 1, 16)))
 
 
 def outline(v, f, dims):

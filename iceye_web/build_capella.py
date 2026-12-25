@@ -194,7 +194,8 @@ def build(folder):
         scenes = []
         for name in wanted:
             item, image = items[name], details[name]["image"]
-            p, geometry = item["properties"], geometry_of(image, details[name]["states"], item["properties"]["start_datetime"], item["properties"]["end_datetime"], p.get("view:azimuth"))
+            p = item["properties"]
+            geometry = geometry_of(image, details[name]["states"], p["start_datetime"], p["end_datetime"], p.get("view:azimuth"))
             lon, lat = p["proj:centroid"]["lon"], p["proj:centroid"]["lat"]
             others = siblings.get((p["capella:collect_id"], name.split("_")[4]), {})
             scenes.append({

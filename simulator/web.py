@@ -274,6 +274,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         """在一景 GRD 的指定位置模擬。body：scene, lon, lat, heading（真方位），可選 low, high, surface, material, draft。"""
         j = request.get_json(); known = {"scene", "lon", "lat", "heading", "low", "high", "surface", "material", "draft"}
         if not isinstance(j, dict) or set(j) - known or not {"scene", "lon", "lat", "heading"} <= set(j): raise ValueError("參數不完整或含有不認得的參數")
+        if not isinstance(j["scene"], str): raise ValueError("scene 須為場景編號（文字）")
         site = current_app.extensions.get("iceye") or abort(404); scene = site["catalog"].scenes.get(j.pop("scene")) or abort(404); v, f, m = sized(i)
         if "grd-json" not in scene["assets"] and "_entry" not in scene: raise ValueError("這一景沒有 GRD 拍攝資料，無法模擬")
         product = site["viewer"].product(scene, "GRD")
