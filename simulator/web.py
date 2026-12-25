@@ -17,7 +17,7 @@ from place import outline, overlay  # noqa: E402
 from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture, simulate  # noqa: E402
 
 FLEET = H / "fleet.json"
-MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT = 8, 25_000_000, 40, 1800
+MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT, MAX_STL = 8, 25_000_000, 40, 1800, 100_000_000
 PUBLIC_POSTS = "simulator.shoot", "simulator.place_on_scene"      # 公開版唯二接受的寫入要求：只計算，不改模型
 PUBLIC_PIXELS, PUBLIC_RAYS, PUBLIC_WAITING = 6_000_000, 2_000_000, 3      # 公開版只有 CPU：限制單次工作量與排隊人數
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
@@ -48,9 +48,10 @@ class Store:
 
     def all(self): return sorted((self.meta(p.parent.name) for p in self.dir.glob("*/meta.json") if ID.fullmatch(p.parent.name)), key=lambda m: -m["created"]) if self.dir.exists() else []
 
-    def add(self, name, images, known=(None, None, None), **extra):
+    def add(self, name, images, known=(None, None, None), stl=None, **extra):
         i = uuid.uuid4().hex[:12]; d = self.dir / i; d.mkdir(parents=True)
         for k, im in enumerate(images): im.save(d / f"photo_in_{k:02}.png")
+        if stl: stl.save(d / "source.stl")
         self.write(i, dict(id=i, name=name, created=time.time(), photos=len(images), state="waiting", text="等待中", done=0, turn=np.eye(3, dtype=int).tolist(), dims=None, known=list(known), candidates=[], chosen=0, shots=[], **extra)); self.jobs.put(i); return self.meta(i)
 
     def _work(self):
@@ -65,7 +66,7 @@ class Store:
         if not (d / "meta.json").exists(): return
         m = self.update(i, state="running", text="啟動中"); bow, size = m.get("bow"), m["known"]; last = {}
         with open(d / "build.log", "w", encoding="utf8") as err:
-            p = subprocess.Popen([*self.builder, str(d), *(["--bow=" + ",".join(bow)] if bow else []), *([f"--wide={size[1] / size[0]:.4f}"] if size[0] and size[1] else []), *(["--symmetric=1"] if m.get("symmetric") else []), *([f"--prefer={m['prefer']}"] if m.get("prefer") is not None else []), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
+            src = m.get("source"); p = subprocess.Popen([sys.executable, "-X", "utf8", str(H / "import_stl.py"), str(d), f"--length={size[0]}", f"--up={src['up']}", *(["--keep-all=1"] if src["keep_all"] else [])] if src else [*self.builder, str(d), *(["--bow=" + ",".join(bow)] if bow else []), *([f"--wide={size[1] / size[0]:.4f}"] if size[0] and size[1] else []), *(["--symmetric=1"] if m.get("symmetric") else []), *([f"--prefer={m['prefer']}"] if m.get("prefer") is not None else []), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
             try:
                 for line in p.stdout:
                     try: last = json.loads(line); self.update(i, text=last["text"], done=min(last["done"], .99))
@@ -75,9 +76,10 @@ class Store:
         if code or not last.get("candidates"):
             tail = [x for x in (d / "build.log").read_text(encoding="utf8", errors="replace").splitlines() if x.strip()][-1:]; return self.update(i, state="failed", text="建立失敗：" + ("GPU 記憶體不足，請先關閉其他 GPU 程式" if tail and "out of memory" in tail[0] else tail[0][:200] if tail else "程式中斷"))
         m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
+        if src: m = self.update(i, source={**src, "removed": last["removed"]}); (self.dir / i / "source.stl").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
         note = "完成"
         if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
-            d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"])
+            d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"], bool(src))
             if d:
                 self.update(i, dims=d, given=[k is not None for k in m["known"]])
                 try: self.shoot(i, Shot(range_res=1., azimuth_res=1., looks=4))
@@ -111,11 +113,11 @@ def turn_of(x):
     return a.astype(int).tolist()
 
 
-def estimate(known, extent):
+def estimate(known, extent, stl=False):
     """已知長度時，依照片比例補上留白的寬、高。回傳 (尺寸, 說明)；補出的值超出可用範圍時尺寸為 None，由使用者補填，不套用無法使用的數字。"""
     d = [k or (lambda v: round(v, 1 if v >= 10 else 2))(known[0] * x / extent[0]) for k, x in zip(known, extent)]
     bad = [f"{n} {v:g} m" for n, k, v in zip("長寬高", known, d) if not k and not SIZE[0] <= v <= SIZE[1]]
-    return (None, f"模型完成，但由照片推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
+    return (None, f"模型完成，但{"由 STL" if stl else "由照片"}推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
 
 
 SOURCE = {True: ("輸入", "given"), False: ("推估", "estimated"), None: ("來源未記錄", "source not recorded")}
@@ -155,6 +157,15 @@ def photos_of(files):
         im = ImageOps.exif_transpose(im); im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB"); im.thumbnail((2048, 2048)); im.info = {}; out.append(im)      # 重新編碼並去除 EXIF（含拍攝位置）
         if min(im.size) < 64: raise ValueError("照片太小，短邊至少 64 像素")
     return out
+
+
+def stl_of(f):
+    """先擋掉明顯不是 STL 的檔案；內容由背景程式檢查。"""
+    if not f or not f.filename: raise ValueError("請選擇 STL 檔")
+    s = f.stream; n = s.seek(0, 2); s.seek(0); head = s.read(84); s.seek(0)
+    if n > MAX_STL: raise ValueError(f"STL 檔不可超過 {MAX_STL // 1_000_000} MB")
+    if not (n > 84 and n == 84 + 50 * int.from_bytes(head[80:84], "little")) and not head.lstrip().lower().startswith(b"solid"): raise ValueError("這不是有效的 STL 檔")
+    return f
 
 
 def tiff(power, info):
@@ -207,6 +218,16 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     @b.post("/api/sim/models")
     def create():
         im = photos_of(request.files.getlist("photos")); name = " ".join(request.form.get("name", "").split())[:60] or "未命名目標"; return jsonify(S.add(name, im, known_of(request.form))), 202
+
+    @b.post("/api/sim/import")
+    def import_stl():
+        """匯入 STL。選了艦級時，它會成為艦艇庫中該艦級採用的模型。"""
+        q = request.form; f = stl_of(request.files.get("stl")); known = known_of(q); up = q.get("up", "z"); c = None
+        if not known[0]: raise ValueError("請填長度")
+        if up not in ("z", "y"): raise ValueError("模型上方只能是 Z 或 Y")
+        if q.get("class"): c = next((c for c in classes()["classes"] if c["id"] == q["class"]), None) or abort(404)
+        file = Path(f.filename.replace("\\", "/")).name[:80]; name = " ".join(q.get("name", "").split())[:60] or (c["name"] if c else file.rsplit(".", 1)[0][:60])
+        return jsonify(S.add(name + "｜STL", [], known, stl=f, credits=[], source=dict(kind="stl", file=file, up=up, keep_all=bool(q.get("keep_all"))), **({"fleet": c["id"]} if c else {}))), 202
 
     @b.get("/api/sim/examples")
     def examples(): return jsonify([dict(json.loads(p.read_text(encoding="utf8")), id=p.parent.name, photos=len(list(p.parent.glob("*.png")))) for p in sorted(Path(samples).glob("*/example.json"))])

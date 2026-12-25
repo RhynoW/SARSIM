@@ -57,7 +57,7 @@ $('#by-ratio').onclick = () => { const e = extent(), L = +boxes[0].value; if (!(
 $('#save').onclick = guard(async () => { const d = dims(); if (!d) throw Error('長、寬、高須介於 0.5 與 1000 公尺'); cur = await send(`/api/sim/models/${cur.id}/pose`, { turn, dims:d, given }); say('尺寸已套用'); ready(); $('#step3').open = true; });
 function cuts() {   // 去背結果；數字是目前模型與該照片輪廓的吻合度
   $('#cuts').previousElementSibling.textContent = cur.source ? '模型來源' : '去背結果與吻合度';
-  if (cur.source) { const s = cur.source.stretch, w = Math.round(Math.abs(s - 1) * 100); $('#cuts').replaceChildren(); $('#cut-note').textContent = `由 STL 檔「${cur.source.file}」匯入，不是由照片推測。` + (w ? `為符合實艦的長寬，寬度${s < 1 ? '縮小' : '放大'}了 ${w}%。` : '') + '原作者與授權未記錄，請勿公開。'; return; }
+  if (cur.source) { const e = extent(), d = cur.dims, s = d ? d[1] / d[0] / (e[1] / e[0]) : 1, w = Math.round(Math.abs(s - 1) * 100); $('#cuts').replaceChildren(); $('#cut-note').textContent = `由 STL 檔「${cur.source.file}」匯入，不是由照片推測。` + (cur.source.removed ? `已移除 ${cur.source.removed} 個與主體分離的零件。` : '') + (w ? `為符合設定的長寬，寬度${s < 1 ? '縮小' : '放大'}了 ${w}%。` : '') + '原作者與授權未記錄，請勿公開。'; return; }
   const c = cur.candidates.find(x => x.photo === cur.chosen), low = c.match.map((m, i) => m < .8 ? i + 1 : 0).filter(Boolean);
   $('#cuts').replaceChildren(...cur.candidates.map((x, k) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.setAttribute('aria-pressed', x.photo === cur.chosen); b.disabled = shared; b.title = `改用依照片 ${k + 1} 建立的模型`; t.textContent = `${Math.round(c.match[k] * 100)}%`; t.className = c.match[k] < .8 ? 'low' : ''; b.append(Object.assign(new Image(), { src:`/api/sim/models/${cur.id}/photo/${k}`, alt:`照片 ${k + 1} 去背` }), t); b.onclick = guard(async () => { if (x.photo === cur.chosen) return; await send(`/api/sim/models/${cur.id}/choose`, { photo:x.photo }); await open(cur.id); }); return b; }));
   $('#cut-note').textContent = (cur.candidates.length > 1 ? `目前採用依照片 ${cur.chosen + 1} 建立的模型，選擇分數最高。點其他照片可改用它的模型。` : '只有一張照片，看不到的那一面是推測的。') + (low.length ? `照片 ${low.join('、')} 吻合度偏低，可能去背不完整或不是同一個目標。` : '');
@@ -83,7 +83,7 @@ function models() {
 const el = (tag, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent:text, className:cls });
 let classes = [];
 async function fleet() {
-  const f = await (await api('/api/sim/fleet')).json(); classes = f.classes; $('#library').hidden = !classes.length; const keep = $('#fleet').scrollTop; $('#fleet-count').textContent = `${classes.length} 級 ${classes.reduce((n, c) => n + c.ships.length, 0)} 艘`;
+  const f = await (await api('/api/sim/fleet')).json(); classes = f.classes; $('#library').hidden = !classes.length; const pickClass = $('#stl-form [name=class]'); if (pickClass.options.length !== classes.length + 1) pickClass.replaceChildren(pickClass.options[0], ...classes.map(c => new Option(c.name, c.id))); const keep = $('#fleet').scrollTop; $('#fleet-count').textContent = `${classes.length} 級 ${classes.reduce((n, c) => n + c.ships.length, 0)} 艘`;
   const busy = c => c.model && c.model.state !== 'ready', role = [...new Set(classes.map(c => c.role))];
   $('#fleet').replaceChildren(...role.flatMap(r => [el('h2', r), ...classes.filter(c => c.role === r).map(c => {
     const row = el('div', '', 'ship'), t = el('div'), b = el('button', busy(c) ? '建立中' : c.model ? '開啟' : c.ready ? '建立' : c.photos.length ? '缺照片' : '無照片'); row.dataset.id = c.id; b.type = 'button'; b.disabled = busy(c) || !c.model && !c.ready; b.setAttribute('aria-label', `${b.textContent} ${c.name}`); if (c.model?.state === 'ready') b.className = 'on';
@@ -109,6 +109,9 @@ const input = $('[name=photos]');
 input.onchange = () => { $$('#thumbs img').forEach(i => URL.revokeObjectURL(i.src)); $('#thumbs').replaceChildren(...[...input.files].map(f => Object.assign(new Image(), { src:URL.createObjectURL(f), alt:f.name }))); };
 for (const [n, on] of [['dragover', true], ['dragleave', false], ['drop', false]]) $('#drop').addEventListener(n, e => { e.preventDefault(); $('#drop').classList.toggle('over', on); if (n === 'drop' && e.dataTransfer.files.length) { input.files = e.dataTransfer.files; input.onchange(); } });
 $('#upload').onsubmit = guard(async e => { e.preventDefault(); const b = $('#upload button'); b.disabled = true; try { cur = null; await api('/api/sim/models', { method:'POST', body:new FormData(e.target) }); e.target.reset(); input.onchange(); say('開始處理，每張照片約需半分鐘到一分鐘'); await refresh(); } finally { b.disabled = false; } });
+const box = n => $(`#stl-form [name=${n}]`);     // form.elements.length 是欄位數，不能用來取「長」
+box('class').onchange = () => { const c = classes.find(x => x.id === box('class').value); $('#stl-class').hidden = !c; ['length', 'width', 'height'].forEach((k, i) => box(k).value = c?.dims[i] ?? ''); };
+$('#stl-form').onsubmit = guard(async e => { e.preventDefault(); const b = $('#stl-form button'); b.disabled = true; try { cur = null; await api('/api/sim/import', { method:'POST', body:new FormData(e.target) }); e.target.reset(); box('class').onchange(); say('開始整理 STL，約需半分鐘'); await refresh(); } finally { b.disabled = false; } });
 
 // ---- 成像 ----
 const file = (s, k) => `/api/sim/models/${cur.id}/shots/${s.id}/${k}`;
@@ -128,7 +131,7 @@ $('#shoot').onsubmit = guard(async e => {
 
 function forVisitors() {     // 公開版：只用已建好的模型成像
   shared = true; document.title = $('h1').textContent = 'SAR 成像模擬';
-  for (const x of $$('#step1, #made, #build-all, #pose .row, #by-ratio, #save')) x.style.display = 'none';
+  for (const x of $$('#step1, #stl, #made, #build-all, #pose .row, #by-ratio, #save')) x.style.display = 'none';
   $('#step2 summary').textContent = '模型資料與照片來源'; $('#step3 summary').textContent = '雷達成像';
   $('#library .note').textContent = '解放軍海軍萬噸以上水面艦艇，以艦級建模，同級各艦共用一個模型。模型由 Wikimedia Commons 的公開照片推測而成，不是測繪資料；開啟模型後可查看各照片的作者與授權。公開版不能上傳照片或修改模型，模擬結果由所有訪客共用。';
 }

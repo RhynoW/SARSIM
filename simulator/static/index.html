@@ -25,6 +25,21 @@
       </form>
       <div id="examples"></div>
     </details>
+    <details id="stl"><summary><b>1</b> 匯入 STL 模型</summary>
+      <form id="stl-form">
+        <label>STL 檔（100 MB 以內）<input type="file" name="stl" accept=".stl" required></label>
+        <label>艦級（選填）<select name="class"><option value="">不屬於艦艇庫</option></select></label>
+        <p class="note" id="stl-class" hidden>匯入後，艦艇庫的這個艦級會改用此模型。原有模型仍保留在「已建立的模型」。</p>
+        <label>目標名稱<input name="name" maxlength="60" placeholder="留白則用艦級或檔案名稱"></label>
+        <div class="three"><label>長（m）<input name="length" type="number" min="0.5" max="1000" step="any" required></label><label>寬（m）<input name="width" type="number" min="0.5" max="1000" step="any"></label><label>總高（m）<input name="height" type="number" min="0.5" max="1000" step="any"></label></div>
+        <p class="note">長度必填，因為 STL 沒有記錄單位。寬、高留白時依模型比例換算。</p>
+        <label>模型的上方<select name="up"><option value="z">Z 軸（多數 CAD、3D 列印檔）</option><option value="y">Y 軸（部分動畫、遊戲模型）</option></select></label>
+        <label class="check"><input type="checkbox" name="keep_all" value="1"> 保留與主體分離的零件</label>
+        <p class="note">預設會移除分離的展示物、壓平 15 公分以內的凸起標線，並移除外面看不到的內部牆面。</p>
+        <button class="main">匯入並產生 SAR 影像</button>
+        <p class="note">檔案只在這台電腦處理。完成後請確認船頭朝紅色箭頭；若相反，按「頭尾對調」再「套用尺寸」。</p>
+      </form>
+    </details>
     <details open id="made"><summary>已建立的模型</summary><ul id="models"></ul></details>
     <details id="step2"><summary><b>2</b> 尺寸與方向</summary>
       <fieldset id="pose" disabled>

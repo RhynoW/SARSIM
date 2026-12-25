@@ -13,7 +13,7 @@ ship = trimesh.util.concatenate([p for p in parts if p.bounds[0][1] <= 60]); e =
 dims = [LENGTH, WIDTH, round(float(e[2] * LENGTH / e[0]), 1)]
 print("面數", len(m.faces), "→", len(ship.faces), "移除零件", len(aside), "原始長寬高", e.round(1), "採用", dims, "等比例寬", round(e[1] * LENGTH / e[0], 1))
 raw = ship.vertices.copy(), ship.faces
-t, _, _ = clean(sys.argv[1], LENGTH, 60, (20, 20.1)); v, f = t.reshape(-1, 3), np.arange(3 * len(t)).reshape(-1, 3)
+t, _, _ = clean(sys.argv[1], LENGTH); v, f = t.reshape(-1, 3), np.arange(3 * len(t)).reshape(-1, 3)
 dims[2] = round(float(np.ptp(v[:, 2])), 1)
 photo = H.parents[1] / "simulator/models/768248278b0e"; meta = json.loads((photo / "meta.json").read_text(encoding="utf8")); z = np.load(photo / f"mesh_{meta['chosen']:02}.npz")
 CASES = {f"h{h:03}_i{i}": dict(heading=h, incidence=i) for h, i in [(0, 35), (45, 35), (90, 35), (180, 35), (45, 20), (45, 55)]}
