@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ICEYE 影像瀏覽器操作手冊</title>
-<meta name="claude:search" content="ICEYE Open Data 影像瀏覽器的圖文操作手冊（user manual、quick start guide）。以大字與編號截圖，逐步說明找場景、開啟 SAR 影像、調整明暗、與光學影像比對、查詢像素值、匯出、分享連結與回饋審查意見，並附注意事項與疑難排解。">
+<meta name="claude:search" content="ICEYE Open Data 影像瀏覽器的圖文操作手冊（user manual、quick start guide）。以大字與編號截圖，逐步說明找場景、查看 Umbra 影像、開啟 SAR 影像、調整明暗、與光學影像比對、查詢像素值、匯出、分享連結與回饋審查意見，並附注意事項與疑難排解。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#14222a,#eef4f6);--soft:light-dark(#e3eff1,#1b2b32);--line:light-dark(#b9c9ce,#3c5059);--link:light-dark(#075a6c,#8fd6e4);--mark:#c4005f;--note:light-dark(#fff0f6,#3a1427)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -54,7 +54,7 @@ header{margin-top:13mm;border-radius:2mm;padding-inline:8mm}header .wrap{padding
 h2{font-size:25pt}h3,dt{font-size:16pt}figcaption{font-size:12.5pt}
 section{padding-block:0;border:0;break-before:page}section.first{break-before:auto;padding-top:6mm}section#help{break-before:auto;padding-top:9mm}section .wrap{gap:5mm}
 ol.keys{gap:2.5mm}ol.keys li{padding-left:13mm}figure,li,.tip,dl>div,tr{break-inside:avoid}h2,h3{break-after:avoid}
-#pixel figure,#sea figure{width:78%;margin-inline:auto}#pixel .wrap,#sea .wrap{gap:3.5mm}
+#pixel figure,#sea figure,#umbra figure,#umbra2 figure{width:78%;margin-inline:auto}#pixel .wrap,#sea .wrap,#umbra .wrap,#umbra2 .wrap{gap:3.5mm}
 .three{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.go{grid-template-columns:repeat(4,minmax(0,1fr))}.go b{font-size:16pt}
 table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width:52mm}footer{font-size:11pt;padding-block:6mm 0}}
 </style>
@@ -62,12 +62,12 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <body>
 <header><div class="wrap">
 <h1>ICEYE 影像瀏覽器操作手冊</h1>
-<p>用瀏覽器就能查看 ICEYE 公開的雷達衛星（SAR）影像，並和光學衛星影像對照。不必安裝軟體，也不必登入。</p>
+<p>用瀏覽器就能查看 ICEYE 公開的雷達衛星（SAR）影像，並和光學衛星影像對照。另收錄 6 景 Umbra 影像。不必安裝軟體，也不必登入。</p>
 <p class="site">網址：<a href="https://rhynowu-iceye-open-data-viewer.hf.space">rhynowu-iceye-open-data-viewer.hf.space</a></p>
 <img src="img/cover.jpg" alt="秘魯卡亞俄港：雷達影像與光學衛星影像混合顯示">
 </div></header>
 <nav aria-label="章節"><div class="wrap">
-<a href="#start">開始之前</a><a href="#screen">認識畫面</a><a href="#find">找場景</a><a href="#open">開啟影像</a><a href="#tone">放大與明暗</a><a href="#optical">光學影像</a><a href="#compare">三種比對</a><a href="#pixel">像素值</a><a href="#sea">海上位置</a><a href="#export">匯出</a><a href="#share">分享與回饋</a><a href="#care">注意事項</a><a href="#help">遇到問題</a>
+<a href="#start">開始之前</a><a href="#screen">認識畫面</a><a href="#find">找場景</a><a href="#open">開啟影像</a><a href="#tone">放大與明暗</a><a href="#optical">光學影像</a><a href="#compare">三種比對</a><a href="#pixel">像素值</a><a href="#sea">海上位置</a><a href="#umbra">Umbra 影像</a><a href="#export">匯出</a><a href="#share">分享與回饋</a><a href="#care">注意事項</a><a href="#help">遇到問題</a>
 </div></nav>
 <main>
 <section class="first" id="start"><div class="wrap">
@@ -95,7 +95,7 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <p>以秘魯的卡亞俄港為例：</p>
 <figure><img src="img/search.jpg" alt="在關鍵字輸入卡亞俄，結果出現一個場景"></figure>
 <ol class="keys">
-<li>在「關鍵字」輸入<b>卡亞俄</b>。也可以輸入國家、衛星名稱或場景 ID。</li>
+<li>在「關鍵字」輸入<b>卡亞俄</b>。也可以輸入國家、衛星名稱或場景 ID；輸入 <b>umbra</b> 可列出 <a href="#umbra">Umbra 影像</a>。</li>
 <li>確認這裡的場景數量。若是 0，請減少條件。</li>
 <li>點選想看的場景。</li>
 </ol>
@@ -199,7 +199,39 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <li>地圖上的<b>白點</b>就是修正後的位置。相距不到 10 公尺時不會出現白點。</li>
 </ol>
 <p class="tip"><b>白點落在影像的陸地上？</b>這是正常的。影像本身沒有移動，白點標的是地圖上的位置。</p>
-<p class="tip"><b>只適用海面上的目標。</b>點選陸地時請忽略這一行。內陸場景不會顯示。匯出的檔案也沒有修正。結果沒有計入潮位、波浪和船身高度，仍是近似值。</p>
+<p class="tip"><b>只適用海面上的目標。</b>點選陸地時請忽略這一行。內陸場景和 Umbra 影像不會顯示。匯出的檔案也沒有修正。結果沒有計入潮位、波浪和船身高度，仍是近似值。</p>
+</div></section>
+
+<section id="umbra"><div class="wrap">
+<h2>查看 Umbra 影像</h2>
+<p>除了 ICEYE，網站另收錄 6 景 Umbra 公司的公開雷達影像，都是港口或海島。</p>
+<figure><img src="img/umbra_list.jpg" alt="在關鍵字輸入 umbra，結果列出六個場景"></figure>
+<ol class="keys">
+<li>在「關鍵字」輸入<b>umbra</b>。也可以直接輸入地名，例如「湛江」或「麥寮」。</li>
+<li>點選場景，再按「開啟影像」。</li>
+</ol>
+<table><thead><tr><th>地點</th><th>拍攝日（UTC）</th><th>顯示單位</th></tr></thead><tbody>
+<tr><td>湛江港</td><td>2024-02-06</td><td>σ⁰（已校正）</td></tr>
+<tr><td>永興島</td><td>2023-08-26</td><td>σ⁰（已校正）</td></tr>
+<tr><td>陽江河口漁業碼頭</td><td>2023-07-11</td><td>σ⁰（已校正）</td></tr>
+<tr><td>三亞榆林港</td><td>2023-04-12</td><td>σ⁰（已校正）</td></tr>
+<tr><td>葫蘆島港</td><td>2023-01-25</td><td>振幅（未校正）</td></tr>
+<tr><td>麥寮港</td><td>2023-01-24</td><td>振幅（未校正）</td></tr>
+</tbody></table>
+</div></section>
+<section id="umbra2"><div class="wrap">
+<h3>操作相同，判讀時有三點不同</h3>
+<figure><img src="img/umbra_open.jpg" alt="永興島的 Umbra 雷達影像，標出場景名稱、目前顯示的產品與影像來源"></figure>
+<ol class="keys">
+<li><b>場景名稱</b>：顯示國家或地區，以及港口或島名。</li>
+<li><b>目前顯示</b>：放大後會換成全解析度的 GRD，和 ICEYE 影像相同。</li>
+<li><b>影像來源</b>：這裡會標示 Umbra。引用影像時請註明來源。</li>
+</ol>
+<dl>
+<div><dt>高的目標會往旁邊倒</dt><dd>雷達影像中，高塔、建築和船的上層會往雷達方向傾倒。除了麥寮港，這些影像是斜著拍的，所以還會偏向一側。量測位置時，請看目標的底部。</dd></div>
+<div><dt>沒有海上位置修正</dt><dd>點選海上目標時，不會出現「若為海面目標」這一行。</dd></div>
+<div><dt>兩種單位不能直接比較</dt><dd>葫蘆島和麥寮只有振幅，明暗數值不能和其他場景的 σ⁰ 相比。</dd></div>
+</dl>
 </div></section>
 
 <section id="export"><div class="wrap">
@@ -252,7 +284,7 @@ table{font-size:13.5pt}td,th{padding-block:2mm}#help th{white-space:normal;width
 <tr><th>結果是 0 個場景</th><td>按「清除條件」，再重新查詢。</td></tr>
 <tr><th>畫面怪怪的</th><td>按 <kbd>F5</kbd> 重新整理。目前的場景和位置會保留。</td></tr>
 </tbody></table>
-<footer>影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。光學影像：Powered by Esri｜Esri, Maxar, Earthstar Geographics, and the GIS User Community。街道圖：© OpenStreetMap contributors。本工具與 ICEYE 無隸屬或背書關係。畫面截於 2026 年 12 月 24 日，介面更新後可能略有不同。</footer>
+<footer>影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。Umbra 影像：Umbra Open Data（CC BY 4.0），經投影、重採樣與對比調整。光學影像：Powered by Esri｜Esri, Maxar, Earthstar Geographics, and the GIS User Community。街道圖：© OpenStreetMap contributors。本工具與 ICEYE、Umbra 無隸屬或背書關係。畫面截於 2026 年 12 月 24 日至 25 日，介面更新後可能略有不同。</footer>
 </div></section>
 </main>
 </body>
