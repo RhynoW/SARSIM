@@ -37,6 +37,8 @@
     if (!open()) return;
     const a = map.getContainer().getBoundingClientRect(), s = STAGE.getBoundingClientRect(); popup(e.latlng, a.left - s.left + e.containerPoint.x, a.top - s.top + e.containerPoint.y);
   });
+  // Safari 長按不會產生右鍵事件，改由 Leaflet 模擬；iPad 預設以電腦版身分瀏覽，Leaflet 不會自動啟用
+  if (L.Browser.safari && navigator.maxTouchPoints > 0) { map.tapHold.enable(); map.getContainer().classList.add("sim-hold"); }
   map.on("movestart zoomstart click", hide);
   document.addEventListener("pointerdown", (e) => { if (!menu.contains(e.target)) hide(); });
   menu.addEventListener("keydown", (e) => {
@@ -123,7 +125,7 @@
   // 縮放鈕下方的入口：觸控與鍵盤也能使用，放在畫面中心
   const entrance = L.control({ position: "topleft" });
   entrance.onAdd = () => {
-    const box = el("div", { className: "leaflet-bar" }, button("加入模型", () => { const s = map.getSize(), a = map.getContainer().getBoundingClientRect(), b = STAGE.getBoundingClientRect(); choose(map.getCenter(), a.left - b.left + 80, a.top - b.top + 80); }, { id: "sim-add", title: "加到畫面中心；也可以在影像上按滑鼠右鍵" }));
+    const box = el("div", { className: "leaflet-bar" }, button("加入模型", () => { const s = map.getSize(), a = map.getContainer().getBoundingClientRect(), b = STAGE.getBoundingClientRect(); choose(map.getCenter(), a.left - b.left + 80, a.top - b.top + 80); }, { id: "sim-add", title: "加到畫面中心；也可以在影像上按滑鼠右鍵，或用手指長按" }));
     L.DomEvent.disableClickPropagation(box); return box;
   };
   map.on("viewchange", () => {

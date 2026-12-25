@@ -18,3 +18,4 @@
 .sim-grip { display:flex; align-items:center; justify-content:center; border:2px solid #18242c; border-radius:50%; background:#ffd400; color:#18242c; font:700 16px/1 sans-serif; cursor:grab; }
 .sim-grip.off { opacity:.55; }
 @media (max-width:900px) { #sim-panel { top:auto; bottom:10px; max-height:50%; } }
+.sim-hold { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
