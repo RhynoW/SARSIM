@@ -12,7 +12,7 @@ short_description: Stream and inspect ICEYE open SAR images on a map
 
 # ICEYE Open Data 瀏覽器
 
-在地圖上搜尋並直接瀏覽 ICEYE 公開 SAR 影像：不必下載整個檔案，可查詢像素值，並匯出小範圍 GeoTIFF 或 PNG。另收錄 6 景 Umbra 港口與海島影像（三亞、湛江、陽江、永興島、葫蘆島、麥寮），搜尋 `umbra` 即可列出。
+在地圖上搜尋並直接瀏覽 ICEYE 公開 SAR 影像：不必下載整個檔案，可查詢像素值，並匯出小範圍 GeoTIFF 或 PNG。另收錄 6 景 Umbra 港口與海島影像（三亞、湛江、陽江、永興島、葫蘆島、麥寮），搜尋 `umbra` 即可列出；以及 2,285 景 Capella 影像，搜尋 `capella` 即可列出。
 
 **這是階段成果，公開徵求同儕審查。** 測試方法、結果與限制見 [測試報告](https://rhynowu-iceye-open-data-viewer.hf.space/report)，意見請留在 Community 討論區。
 
@@ -26,7 +26,7 @@ short_description: Stream and inspect ICEYE open SAR images on a map
 
 ## English
 
-Search 728 ICEYE Open Data scenes, plus 6 Umbra Open Data scenes of ports and islands (search `umbra`), and view them on a map without downloading full files. Query pixel values and export small GeoTIFF or PNG subsets. The interface and report are in Traditional Chinese; the report includes an English summary.
+Search 728 ICEYE Open Data scenes, plus 6 Umbra scenes of ports and islands (search `umbra`) and 2,285 Capella scenes (search `capella`), and view them on a map without downloading full files. Query pixel values and export small GeoTIFF or PNG subsets. The interface and report are in Traditional Chinese; the report includes an English summary.
 
 **This is an interim result, published for peer review.** Geolocation has no terrain correction, and absolute accuracy has not been validated. Use the copy-link button in the viewer to share the exact view you are commenting on. Rendered tiles are shared between visitors until the Space restarts. Please comment in the Community tab.
 
@@ -48,10 +48,11 @@ Search 728 ICEYE Open Data scenes, plus 6 Umbra Open Data scenes of ports and is
 ## 資料來源與授權
 
 - SAR 影像與目錄：ICEYE Open Data，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；經裁切、重採樣與對比調整。
+- Capella 影像：Capella Space Open Data，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；由 Capella 公開儲存區即時讀取，經重採樣與對比調整。使用與轉散布另須遵守美國制裁與出口管制規定。
 - Umbra 影像：Umbra Open Data，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；由 SICD 投影到地面、重採樣並轉為整數振幅。最近城市：GeoNames（CC BY 4.0）。
 - 光學影像：Contains modified Copernicus Sentinel data 2025–2026.
 - 地名比對：Natural Earth。底圖：© OpenStreetMap contributors。
 - 光學圖層：Esri World Imagery 與 Wayback（Powered by Esri）；[Sentinel-2 cloudless](https://s2maps.eu) by EOX（CC BY-NC-SA 4.0，限非商業使用）；Bing Maps 與 Azure Maps 需自備金鑰。圖磚由瀏覽器直接向供應者讀取，各依其條款使用。
 - 地圖元件：Leaflet（BSD-2-Clause）。
 
-本專案與 ICEYE、Umbra 無隸屬或背書關係。程式碼採 [MIT 授權](LICENSE)；影像、目錄與第三方元件依上列各自的授權。
+本專案與 ICEYE、Umbra、Capella 無隸屬或背書關係。程式碼採 [MIT 授權](LICENSE)；影像、目錄與第三方元件依上列各自的授權。

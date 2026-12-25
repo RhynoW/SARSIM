@@ -1,4 +1,4 @@
-"""「查看 Umbra 影像」一節與首頁、查詢的截圖：python capture_umbra.py [網址]。預設拍公開網站，畫面才與讀者看到的一致。標記方式與 capture.py 相同。"""
+"""「查看 Umbra 影像」「查看 Capella 影像」兩節與首頁、查詢的截圖：python capture_umbra.py [網址]。預設拍公開網站，畫面才與讀者看到的一致。標記方式與 capture.py 相同。"""
 import re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -18,4 +18,13 @@ with sync_playwright() as p:
     for k in ("#filters", "#results"):
         if g.is_visible(k + " .collapse"): g.click(k + " .collapse")
     g.evaluate("map.setView([16.8345,112.3400],15,{animate:false});void 0"); g.wait_for_timeout(2500); g.wait_for_function("()=>!base.isLoading()&&!viewer.qlk.refining()&&!viewer.grd.refining()"); g.wait_for_timeout(2000)
-    shot("umbra_open", [["#detail h2", "om"], [tag("[...document.querySelectorAll('#detail p')].find(x=>x.textContent.startsWith('目前顯示'))", "now"), "om"], [".leaflet-control-attribution", "rt"]]); print(g.inner_text("#detail")[:200]); b.close()
+    shot("umbra_open", [["#detail h2", "om"], [tag("[...document.querySelectorAll('#detail p')].find(x=>x.textContent.startsWith('目前顯示'))", "now"), "om"], [".leaflet-control-attribution", "rt"]]); print(g.inner_text("#detail")[:200])
+    # Capella：台灣場景清單與臺北 101
+    g.set_viewport_size({"width": 1280, "height": 760}); g.goto("about:blank"); g.goto(U + "/"); g.evaluate("localStorage.clear()"); g.reload(); g.wait_for_selector("#list img[src]"); g.fill("[name=q]", "capella 台灣"); g.wait_for_function("()=>$('#count').textContent.startsWith('11 ')"); g.wait_for_timeout(3000)
+    shot("capella_list", [["[name=q]", "rm"], ["#list", "rm"]], dict(x=0, y=0, width=700, height=540))
+    g.set_viewport_size({"width": 1000, "height": 700}); g.goto("about:blank"); g.goto(U + "/#scene=CAPELLA_C14_SP_GEO_HH_20241129091507_20241129091550&pos=25.0325,121.5662,16&view=1&product=GRD"); g.wait_for_function("()=>typeof viewer!=='undefined'&&viewer?.grd&&!viewer.grd.isLoading()&&!viewer.grd.refining()"); g.wait_for_timeout(2500)
+    for k in ("#filters", "#results"):
+        if g.is_visible(k + " .collapse"): g.click(k + " .collapse")
+    g.evaluate("map.setView([25.0325,121.5662],16,{animate:false});void 0"); g.wait_for_timeout(2500); g.wait_for_function("()=>!base.isLoading()&&!viewer.grd.isLoading()&&!viewer.grd.refining()"); g.wait_for_timeout(1500)
+    g.evaluate("()=>[['c1',25.03384,121.5645],['c2',25.0320,121.5666]].forEach(([i,a,o])=>{const d=document.createElement('i'),q=map.latLngToContainerPoint([a,o]),m=$('#map').getBoundingClientRect();d.id=i;d.style.cssText=`position:fixed;width:30px;height:30px;left:${m.left+q.x-15}px;top:${m.top+q.y-15}px`;document.body.append(d)})")
+    shot("capella_open", [["#c1", "om"], ["#c2", "Rm"], [".leaflet-control-attribution", "rt"]]); b.close()
