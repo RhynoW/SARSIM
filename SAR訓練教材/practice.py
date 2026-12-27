@@ -47,4 +47,6 @@ for n in (1, 2, 4, 8, 16):
 W = 7  # 濾波視窗邊長，可改為 3 或 5（進階練習 1）
 print(f"三、{W}×{W} 濾波後最亮點的變化（圖 9）")
 cut = 3 - W // 2; crop = ship[cut:466 - cut, cut:466 - cut]; w = np.lib.stride_tricks.sliding_window_view(crop, (W, W)); peak = ship[3:-3, 3:-3].max()  # 不論視窗多大，都比較同一塊 460×460
-for name, k in (("平均", w.mean((2, 3))), ("中位數", np.median(w, (2, 3)))): print(f"  {name}：{db(k.max() / peak):.1f} dB")
+mean, var, cv2 = w.mean((2, 3)), w.var((2, 3)), (sea.std() / sea.mean()) ** 2
+vx = np.maximum((var + mean ** 2) / (1 + cv2) - mean ** 2, 0); lee = mean + vx / (vx + mean ** 2 * cv2) * (crop[W // 2:-(W // 2), W // 2:-(W // 2)] - mean)  # Lee：越不均勻，越保留原值
+for name, k in (("平均", mean), ("中位數", np.median(w, (2, 3))), ("Lee", lee)): print(f"  {name}：{db(k.max() / peak):.1f} dB")

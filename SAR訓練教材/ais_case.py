@@ -22,6 +22,7 @@ def run():
     t0, t1 = sec(m["iceye:zero_doppler_start_datetime"]), sec(m["iceye:zero_doppler_end_datetime"]); orbit = m["iceye:orbit_states"]; speed = math.hypot(*orbit[len(orbit) // 2]["velocity"])
     at = lambda r, c: [float(a[0]) for a in L.to_lonlat(np.array([r]), np.array([c]))]
     look = east_north(at(nr / 2, nc / 2), at(nr / 2 + 1000, nc / 2)); look /= np.hypot(*look)  # 列增加 = 遠離雷達
+    for row, k in ((0, "near"), (nr, "far")): assert abs(np.polyval(m["iceye:incidence_angle_coeffs"][::-1], row) - m[f"iceye:incidence_angle_{k}"]) < .01
     ships = {}
     for r in csv.DictReader(open(H / "ais_case.csv", encoding="utf8")): ships.setdefault(r["name"], []).append((sec(r["time_utc"]), float(r["lon"]), float(r["lat"]), r))
     out = []
@@ -30,7 +31,8 @@ def run():
         for _ in range(5):  # 行的位置決定成像時刻
             r, c = (float(a[0]) for a in np.asarray(L.to_pixel(*(np.array([np.interp(t, T, [a[i] for a in P])]) for i in (1, 2)))).reshape(2, -1)); r += float(s.lift(r)); t = t0 + (t1 - t0) * c / nc
         j = int(np.searchsorted(T, t)); a, b = P[j - 1], P[j]; ve = east_north(a[1:3], b[1:3]) / (b[0] - a[0])
-        inc = math.radians(np.polyval(m["iceye:incidence_angle_coeffs"][::-1], r * s.row_m)); R = float(np.interp(r, [0, nr], [m["iceye:range_near"], m["iceye:range_far"]])); away = float(ve @ look) * math.sin(inc)
+        # 入射角係數的自變數是列數，不是公尺（代入 0 與總列數，正好得到檔案的近端與遠端入射角）
+        inc = math.radians(np.polyval(m["iceye:incidence_angle_coeffs"][::-1], r)); R = float(np.interp(r, [0, nr], [m["iceye:range_near"], m["iceye:range_far"]])); away = float(ve @ look) * math.sin(inc)
         I = chip(SCENE, round(r), round(c), HALF); sea = np.median(I[I > 0]); d = 10 * np.log10(np.maximum(cv2.GaussianBlur(I, (0, 0), 1) / sea, 1e-3)); yy, xx = np.mgrid[:2 * HALF, :2 * HALF]; X, Y = (xx - HALF) * s.col_m, (yy - HALF) * s.row_m; near = np.hypot(X, Y) < 300; size = {}
         for th in (12, 15, 18):
             lab, n = ndimage.label(cv2.morphologyEx(((d > th) & near).astype("uint8"), cv2.MORPH_CLOSE, np.ones((7, 7), "uint8")), np.ones((3, 3)))

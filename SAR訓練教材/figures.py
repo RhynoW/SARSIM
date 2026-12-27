@@ -47,6 +47,17 @@ def geometry():
     ax.add_patch(mp.Arc(t, 3, 3, theta1=90, theta2=90 + a, color=ORANGE, lw=2)); ax.text(5.75, 1.65, "入射角 θ", ha="right", color=INK); ax.text(2.55, 2.55, "斜距", ha="center"); ax.text(4, -.42, "近距", ha="center"); ax.text(9, -.42, "遠距", ha="center"); arrow(ax, (0, -.75), (6.3, -.75), style="<|-|>"); ax.text(3.0, -1.08, "地距", ha="center"); ax.text(6.3, -.42, "目標", ha="center"); ax.text(-.12, 2.4, "高度", ha="right"); ax.text(7.55, .22, "成像刈幅", ha="center", color=INK); save(f, "geometry")
 
 
+def angles():
+    """四種角度。左：視角、俯角、入射角（地面畫成平的，所以視角等於入射角）；右：傾斜坡面的局部入射角。"""
+    f, (a, b) = plt.subplots(1, 2, figsize=(11, 4.6), gridspec_kw=dict(width_ratios=[1.15, 1])); s, t = np.array([0, 5.]), np.array([4.6, 0]); th = math.degrees(math.atan2(4.6, 5)); arc = lambda ax, c, r, x, y, col: ax.add_patch(mp.Arc(c, 2 * r, 2 * r, theta1=x, theta2=y, color=col, lw=2.4))
+    a.plot([-.8, 7], [0, 0], color=INK, lw=2); a.plot([0, 0], [0, 5], "--", color=SOFT, lw=1.2); a.plot([0, 3.4], [5, 5], "--", color=SOFT, lw=1.2); a.plot([4.6, 4.6], [0, 3.2], "--", color=SOFT, lw=1.2); a.plot(*zip(s, t), color=INK, lw=2); a.plot(*s, "s", ms=14, color=INK)
+    arc(a, s, 1.5, 270, 270 + th, BLUE); a.text(.12, 3.0, "視角"); arc(a, s, 1.9, 270 + th, 360, AQUA); a.text(1.95, 4.15, "俯角"); arc(a, t, 1.5, 90, 90 + th, ORANGE); a.text(3.55, 1.75, "入射角", ha="center"); a.text(-.25, 5.4, "衛星"); a.text(4.6, -.5, "目標", ha="center"); a.text(-.12, 1.6, "鉛直線", ha="right", color=SOFT); a.text(4.72, 2.7, "鉛直線", color=SOFT); a.set_title("平坦地面")
+    g = 18; d = np.array([-math.sin(math.radians(th)), math.cos(math.radians(th))]); u = np.array([math.cos(math.radians(g)), math.sin(math.radians(g))]); n = np.array([-u[1], u[0]]); o = np.zeros(2); p = -3 * u; e = 2.6 * u
+    b.add_patch(mp.Polygon([p, e, (e[0], p[1])], color="#c9d0d6", lw=0)); b.plot(*zip(p, e), color=INK, lw=2); b.plot(*zip(o, 4.6 * d), color=INK, lw=2); b.plot([0, 0], [0, 3.6], "--", color=SOFT, lw=1.2); b.plot(*zip(o, 3.6 * n), color=ORANGE, lw=1.6, ls="--")
+    arc(b, o, 2.9, 90, 90 + th, ORANGE); arc(b, o, 1.6, 90 + g, 90 + th, BLUE); b.text(.12, 3.2, "鉛直線", color=SOFT); b.text(*(3.75 * n + (0, .1)), "坡面垂直線", ha="center", color=SOFT); b.text(-3.5, 2.0, "入射角", ha="right"); arrow(b, (-3.4, 2.1), 2.95 * np.array([math.cos(math.radians(90 + th - 4)), math.sin(math.radians(90 + th - 4))]), color=SOFT, lw=1); b.text(-3.0, .75, "局部入射角", ha="right"); arrow(b, (-2.9, .85), 1.6 * np.array([math.cos(math.radians(90 + th - 6)), math.sin(math.radians(90 + th - 6))]), color=SOFT, lw=1); b.text(*(4.75 * d), "往雷達", ha="center"); b.set_title("面向雷達的坡面")
+    a.set(xlim=(-1.8, 7), ylim=(-.8, 5.9), aspect="equal"); b.set(xlim=(-5.4, 2.8), ylim=(-1.2, 4.4), aspect="equal"); a.axis("off"); b.axis("off"); save(f, "angles")
+
+
 def resolution():
     """地距解析度 = c / (2B sinθ)。點為教材例題兩景的檔案標示值。"""
     f, ax = plt.subplots(figsize=(8.6, 4.3)); x = np.linspace(10, 60, 200)
@@ -154,7 +165,7 @@ def insar():
     f.subplots_adjust(wspace=.3); save_png(f, "insar"); print("模糊高度", round(ha, 1), "m；展開後誤差標準差", round(float((u - h).std()), 1), "m")
 
 
-ALL = dict(bands=bands, geometry=geometry, resolution=resolution, distortion=distortion, tower=tower, scattering=scattering, looks=looks, filters=filters, scale=scale, taipei101=taipei101, lookalikes=lookalikes, insar=insar)
+ALL = dict(bands=bands, geometry=geometry, angles=angles, resolution=resolution, distortion=distortion, tower=tower, scattering=scattering, looks=looks, filters=filters, scale=scale, taipei101=taipei101, lookalikes=lookalikes, insar=insar)
 if __name__ == "__main__":
     I.mkdir(exist_ok=True)
     for n in [a for a in sys.argv[1:] if a in ALL] or ALL: ALL[n]()
