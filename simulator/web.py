@@ -7,7 +7,7 @@ from dataclasses import fields
 from functools import wraps
 from pathlib import Path
 import cv2, numpy as np
-from flask import Blueprint, Response, abort, current_app, jsonify, request, send_from_directory
+from flask import Blueprint, Response, abort, current_app, jsonify, request, send_file, send_from_directory
 from PIL import Image, ImageOps, UnidentifiedImageError
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
@@ -19,17 +19,42 @@ from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture,
 FLEET = H / "fleet.json"
 MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT, MAX_STL = 8, 25_000_000, 40, 1800, 100_000_000
 PUBLIC_POSTS = "simulator.shoot", "simulator.place_on_scene"      # 公開版唯二接受的寫入要求：只計算，不改模型
+PUBLIC_SHOT_BYTES = 200_000_000                                      # 公開版成像結果只放記憶體，合計上限
 PUBLIC_PIXELS, PUBLIC_RAYS, PUBLIC_WAITING = 6_000_000, 2_000_000, 3      # 公開版只有 CPU：限制單次工作量與排隊人數
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
 IMPORTED = "模擬影像，不是實際觀測。模型由 STL 檔匯入，形狀與尺寸未經測繪資料核對；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 
 
+class Recent:
+    """公開版的成像結果：只放記憶體，不寫入模型資料夾。每個模型最多 MAX_SHOTS 次，全部合計不超過 limit 位元組，先移除最舊的。"""
+    def __init__(self, limit): self.limit, self.size, self.items, self.lock = limit, 0, {}, threading.Lock()      # {成像編號: (模型編號, 紀錄, {檔名: 內容})}，依加入順序
+
+    def _drop(self, s): self.size -= sum(map(len, self.items.pop(s)[2].values()))
+
+    def add(self, i, entry, files):
+        n = sum(map(len, files.values()))
+        if n > self.limit: raise ValueError("成像結果過大，請縮小範圍或降低解析度")
+        with self.lock:
+            mine = [s for s, x in self.items.items() if x[0] == i]
+            for s in mine[:max(0, len(mine) - MAX_SHOTS + 1)]: self._drop(s)
+            while self.size + n > self.limit: self._drop(next(iter(self.items)))
+            self.items[entry["id"]] = i, entry, files; self.size += n
+
+    def of(self, i):
+        with self.lock: return [x[1] for x in reversed(self.items.values()) if x[0] == i]
+
+    def file(self, i, s, name):
+        with self.lock: x = self.items.get(s)
+        return x[2].get(name) if x and x[0] == i else None
+
+
 class Store:
     """每個模型一個資料夾：meta.json、photo_in_XX.png、mesh_XX.npz、shots/。一次只建立一個模型，避免用盡記憶體。"""
-    def __init__(self, folder, builder=None):
+    def __init__(self, folder, builder=None, recent=None):
+        self.recent = recent                                 # 有值時為公開版：模型資料夾只讀不寫
         self.dir, self.lock, self.jobs, self.now = Path(folder), threading.RLock(), queue.Queue(), None; self.builder = builder or [sys.executable, "-X", "utf8", str(H / "build_model.py")]
-        for m in self.all():
+        for m in [] if recent else self.all():
             if m["state"] in ("waiting", "running"): self.update(m["id"], state="failed", text="服務曾重新啟動，請重新建立")
         threading.Thread(target=self._work, daemon=True).start()
 
@@ -38,9 +63,11 @@ class Store:
         return self.dir / i
 
     def meta(self, i):
-        with self.lock: return json.loads((self.path(i) / "meta.json").read_text(encoding="utf8"))
+        with self.lock: m = json.loads((self.path(i) / "meta.json").read_text(encoding="utf8"))
+        return {**m, "shots": self.recent.of(i)} if self.recent else m
 
     def write(self, i, m):
+        if self.recent: raise RuntimeError("公開版的模型資料夾只讀不寫")
         with self.lock: t = self.dir / i / "meta.tmp"; t.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf8"); os.replace(t, self.dir / i / "meta.json")
 
     def update(self, i, **k):
@@ -95,11 +122,18 @@ class Store:
     def shoot(self, i, shot):
         v, f, _, m = self.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
-        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; d = self.path(i) / "shots"; d.mkdir(exist_ok=True); info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=IMPORTED if m.get("source") else NOTE, **({"source": m["source"]} if m.get("source") else {}), **({"photo_credits": m["credits"]} if m.get("credits") else {}))
-        for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1])): (d / f"{s}_{name}.png").write_bytes(cv2.imencode(".png", a)[1])
-        (d / f"{s}.tif").write_bytes(tiff(R["power"], info)); (d / f"{s}.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf8")
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=IMPORTED if m.get("source") else NOTE, **({"source": m["source"]} if m.get("source") else {}), **({"photo_credits": m["credits"]} if m.get("credits") else {}))
+        files = {f"{s}_{name}.png": cv2.imencode(".png", a)[1].tobytes() for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1]))}
+        files |= {f"{s}.tif": tiff(R["power"], info), f"{s}.json": json.dumps(info, ensure_ascii=False, indent=1).encode("utf8")}; entry = dict(id=s, info=R["info"], created=time.time())
+        if self.recent: self.recent.add(i, entry, files); return entry
+        d = self.path(i) / "shots"; d.mkdir(exist_ok=True)
+        try:
+            for name, b in files.items(): (d / name).write_bytes(b)
+        except OSError:                                      # 例如磁碟已滿：不留下沒有登錄的檔案
+            for name in files: (d / name).unlink(missing_ok=True)
+            raise
         with self.lock:
-            new = [dict(id=s, info=R["info"], created=time.time()), *self.meta(i)["shots"]]
+            new = [entry, *self.meta(i)["shots"]]
             for x in new[MAX_SHOTS:]:
                 for p in d.glob(x["id"] + "*"): p.unlink()
             self.update(i, shots=new[:MAX_SHOTS])
@@ -168,6 +202,21 @@ def stl_of(f):
     return f
 
 
+LICENCES = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"}
+
+
+def credit_lines(m):
+    """OBJ 檔頭的出處：照片作者、來源頁與授權、改作說明，以及模型本身的授權。沒有照片授權紀錄的模型只說明這一點。"""
+    C = m.get("credits") or []; one = lambda x: " ".join(str(x or "").split())
+    if not C: return [] if m.get("source") else ["No licence is recorded for the source photos; check your rights before sharing this file."]
+    kinds = {x["license"] for x in C}; used = next((k for k in ("CC BY-SA 4.0", "CC BY 4.0") if k in kinds), None)
+    if kinds - {*LICENCES, "Public domain"}: own = "Licence of this model: subject to the licences of all source photos listed below."
+    elif used: own = f"Licence of this model: {used} {LICENCES[used]}"
+    else: own = "Licence of this model: all source photos are marked public domain; no further restriction is added."
+    return [f"Model: {one(m['name'])}", own, "Changes: backgrounds removed, photos cropped, 3D shape and unseen sides inferred by software (TripoSplat, SARSIM), then scaled.",
+            *(f"Source photo {k}: {one(x.get('file'))} | {one(x['author'])} | {' '.join(filter(None, (one(x['license']), one(x.get('license_url')))))} | {one(x['page'])}" for k, x in enumerate(C, 1))]
+
+
 def tiff(power, info):
     from rasterio.io import MemoryFile
     from rasterio.transform import from_origin
@@ -179,7 +228,7 @@ def tiff(power, info):
 
 
 def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=FLEET, public=False):
-    b, S = Blueprint("simulator", __name__), Store(folder, builder); b.store = S; turn_in, places = threading.Lock(), threading.BoundedSemaphore(PUBLIC_WAITING + 1)
+    b, S = Blueprint("simulator", __name__), Store(folder, builder, Recent(PUBLIC_SHOT_BYTES) if public else None); b.store = S; turn_in, places = threading.Lock(), threading.BoundedSemaphore(PUBLIC_WAITING + 1)
     if public: samples = Path(folder) / "none"      # 範例含未授權公開的自備照片，公開版一律不提供
     if public: sar.MAX_PIXELS, sar.MAX_RAYS = PUBLIC_PIXELS, PUBLIC_RAYS
 
@@ -293,7 +342,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         v, f, c, m = S.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
         e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
-        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; " + ("imported from STL" if m.get("source") else "generated from photos") + ", not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; " + ("imported from STL" if m.get("source") else "generated from photos") + ", not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); t = "".join(f"# {x}\n" for x in credit_lines(m)) + t; return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
 
     @b.get("/api/sim/models/<i>/photo/<int:k>")
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")
@@ -335,6 +384,8 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def shot_file(i, s, kind):
         names = dict(image=f"{s}_image.png", parts=f"{s}_parts.png", tif=f"{s}.tif", json=f"{s}.json")
         if not ID.fullmatch(s) or kind not in names: abort(404)
+        if S.recent:
+            S.path(i); b = S.recent.file(i, s, names[kind]) or abort(404); return send_file(io.BytesIO(b), as_attachment="download" in request.args, download_name="simulated_" + names[kind])
         return send_from_directory(S.path(i) / "shots", names[kind], as_attachment="download" in request.args, download_name="simulated_" + names[kind])
 
     return b

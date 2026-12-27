@@ -153,7 +153,8 @@ def test_public_site_can_simulate_but_not_change_anything(tmp_path, monkeypatch)
     assert post(p, photo()).status_code == 403 and p.delete(f"/api/sim/models/{i}").status_code == 403
     for u in (f"models/{i}/pose", f"models/{i}/choose", "examples/x", "fleet/x"): assert p.post("/api/sim/" + u, json={}).status_code == 403
     assert p.get(f"/api/sim/models/{i}").json == before
-    assert p.post(f"/api/sim/models/{i}/shots", json=dict(incidence=40)).status_code == 200
+    files = lambda: {str(q): (q.stat().st_mtime_ns, q.read_bytes()) for q in (tmp_path / "models").rglob("*") if q.is_file()}; disk = files()
+    r = p.post(f"/api/sim/models/{i}/shots", json=dict(incidence=40)); assert r.status_code == 200; s = r.json["id"]
     r = p.post(f"/api/sim/models/{i}/shots", json=dict(margin=2000, range_res=.5, azimuth_res=.5)); assert r.status_code == 400 and "影像過大" in r.json["error"]
     hold, inside = threading.Event(), threading.Event(); real = web.simulate      # 一人計算、三人排隊時，第五人得到 429
     monkeypatch.setattr(web, "simulate", lambda *k: (inside.set(), hold.wait(20), real(*k))[2]); got = []
@@ -162,6 +163,38 @@ def test_public_site_can_simulate_but_not_change_anything(tmp_path, monkeypatch)
     inside.wait(10); time.sleep(.5); busy = p.post(f"/api/sim/models/{i}/shots", json={}).status_code; hold.set()
     for t in T: t.join()
     assert busy == 429 and got == [200] * 4
+    assert files() == disk      # 成功成像後，模型資料夾一個位元組都沒變
+    m = p.get(f"/api/sim/models/{i}").json; assert len(m["shots"]) == 5 and m["shots"][-1]["id"] == s and c.get(f"/api/sim/models/{i}").json["shots"] == json.loads((tmp_path / "models" / i / "meta.json").read_text(encoding="utf8"))["shots"]
+    for k, head in (("image", b"\x89PNG"), ("parts", b"\x89PNG"), ("tif", b"II*"), ("json", b"{")): assert p.get(f"/api/sim/models/{i}/shots/{s}/{k}?download").data.startswith(head)
+    assert p.get(f"/api/sim/models/{i}/shots/{'0' * 12}/image").status_code == 404 and p.get(f"/api/sim/models/{'0' * 12}/shots/{s}/image").status_code == 404
+
+
+def test_public_results_are_limited_by_bytes_and_count():
+    q = web.Recent(100); add = lambda i, s, n: q.add(i, dict(id=s), {s + ".tif": bytes(n)})
+    add("a", "1", 40); add("b", "2", 40); add("a", "3", 40); assert q.size == 80 and q.file("a", "1", "1.tif") is None and q.file("b", "2", "2.tif") and q.file("a", "2", "2.tif") is None
+    with pytest.raises(ValueError): add("a", "4", 101)
+    assert q.size == 80 and [x["id"] for x in q.of("a")] == ["3"]
+    for k in range(web.MAX_SHOTS + 5): add("c", f"c{k}", 0)
+    assert [x["id"] for x in q.of("c")][::web.MAX_SHOTS - 1] == [f"c{web.MAX_SHOTS + 4}", "c5"] and len(q.of("b")) == 1
+
+
+def test_failed_write_leaves_no_files(tmp_path, monkeypatch):
+    c = make(tmp_path); i = post(c, photo(), length="60", width="12", height="18").json["id"]; wait(c, i); d = tmp_path / "models" / i / "shots"; before = sorted(d.iterdir()); real = web.Path.write_bytes
+    def full(q, b):
+        if q.suffix == ".tif": real(q, b[:10]); raise OSError("disk full")
+        return real(q, b)
+    monkeypatch.setattr(web.Path, "write_bytes", full)
+    assert c.post(f"/api/sim/models/{i}/shots", json={}).status_code == 500 and sorted(d.iterdir()) == before
+
+
+def test_obj_carries_photo_credits_and_licence(tmp_path):
+    c = make(tmp_path); i = post(c, photo(), length="60", width="12", height="18").json["id"]; wait(c, i); u = f"/api/sim/models/{i}/model.obj"; p = tmp_path / "models" / i / "meta.json"; m = json.loads(p.read_text(encoding="utf8"))
+    assert b"No licence is recorded" in c.get(u).data
+    x = dict(file="a.jpg", author="日本防衛省\nv 1 2 3", license="CC BY 4.0", license_url="https://x/by", page="https://p/1"); y = dict(file="b.jpg", author="EditQ", license="CC BY-SA 4.0", license_url="https://x/by-sa", page="https://p/2"); z = dict(file="c.jpg", author="N", license="Public domain", page="https://p/3")
+    def body(*k): p.write_text(json.dumps({**m, "credits": list(k)}), encoding="utf8"); return c.get(u).data
+    b = body(x, y, z); t = b.decode("utf8"); assert "Licence of this model: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/" in t and "Changes:" in t and all(k in t for k in ("# Source photo 1: a.jpg | 日本防衛省 v 1 2 3 | CC BY 4.0 https://x/by | https://p/1\n", "EditQ", "https://p/3"))
+    assert np.allclose(trimesh.load(io.BytesIO(b), file_type="obj").extents, (60, 12, 18), atol=.01)      # 作者欄的換行不會變成頂點
+    assert b"model: CC BY 4.0 " in body(x, z) and b"public domain" in body(z) and b"subject to the licences" in body(x, dict(y, license="GFDL"))
 
 
 def test_only_models_with_clear_licences_are_exported():

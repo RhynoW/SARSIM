@@ -25,7 +25,7 @@ CHINA, TAIWAN = ("中華人民共和國", "China"), ("中華民國", "Taiwan")
 SITES = {
     "20230412T020417": ("三亞榆林港", CHINA, "", "三亞市", "Sanya", 5.2, "VV", "4b388fdc-6045-4966-a149-6c214ecc1043/2023-04-12-02-04-15_UMBRA-05"),
     "20240206T020423": ("湛江港", CHINA, "", "湛江市", "Zhanjiang", 4.9, "VV", "709d9bb7-1de6-49af-a50f-3377a6ae0bd0/2024-02-06-02-04-22_UMBRA-04"),
-    "20230711T133823": ("陽江河口漁業碼頭", CHINA, "", "陽江市", "Yangjiang", 11.4, "HH", "ea83e3be-3d0b-44e3-a76a-e1162ecd6dbd/2023-07-11-13-38-22_UMBRA-05"),
+    "20230711T133823": ("陽江河口", CHINA, "", "陽江市", "Yangjiang", 11.4, "HH", "ea83e3be-3d0b-44e3-a76a-e1162ecd6dbd/2023-07-11-13-38-22_UMBRA-05"),
     "20230826T022126": ("永興島", ("西沙群島", ""), "南海", "", "", None, "VV", "9fc2fff1-8b86-4b18-917c-35ced621816b/2023-08-26-02-21-25_UMBRA-05"),
     "20230125T011257": ("葫蘆島港", CHINA, "", "葫蘆島市", "Huludao", 15.7, "VV", "7731cf9c-1c76-4ed3-ae52-552ee24adb2f/2023-01-25-01-12-55_UMBRA-04"),
     "20230124T133602": ("麥寮港", TAIWAN, "", "二林", "Erlin", 22.2, "VV", "6ea5491e-15e3-4fba-85a6-6bdd0bebd1f5/2023-01-24-13-36-00_UMBRA-04"),
@@ -57,7 +57,7 @@ class Ground:
         self.valid = np.c_[(x - self.left) / self.step, (y - self.top) / self.step]  # 行、列
 
     def lonlat(self, row, col):
-        """網格像素中心 -> 經緯度；高度固定在 self.height。"""
+        """整數列、行（像素中心）-> 經緯度；高度固定在 self.height。"""
         x, y = self.left + np.asarray(col, float) * self.step, self.top + np.asarray(row, float) * self.step
         enu = np.c_[np.outer(x, self.right) + np.outer(y, self.down), np.zeros(x.size)]
         return self._to_geo(self._to_ecf(enu, self._origin))[:, 1::-1]
@@ -81,6 +81,7 @@ def write(path, data, gcps, **extra):
     with rasterio.open(path, "w", driver="GTiff", width=data.shape[1], height=data.shape[0], count=1, dtype=data.dtype, nodata=0,
                        tiled=True, blockxsize=512, blockysize=512, compress="deflate", predictor=2) as out:
         out.gcps = gcps, "EPSG:4326"
+        out.update_tags(GCP_PIXEL_CENTRE="0.5")  # umbra.py 據此換回網站的整數像素中心
         if scale:
             out.scales = (scale,)
         out.update_tags(**extra)
@@ -125,7 +126,8 @@ def convert(source, folder):
     lat = np.linspace(0, height - 1, 12), np.linspace(0, width - 1, 12)
     gr, gc = (a.ravel() for a in np.meshgrid(*lat, indexing="ij"))
     position = ground.lonlat(gr, gc)
-    points = lambda k: [GroundControlPoint((r + .5) / k - .5, (c + .5) / k - .5, lon, lat, ground.height) for r, c, (lon, lat) in zip(gr, gc, position)]
+    # GDAL 慣例：左上像素的中心是 (0.5, 0.5)，QGIS 等外部軟體才會放在正確位置
+    points = lambda k: [GroundControlPoint((r + .5) / k, (c + .5) / k, lon, lat, ground.height) for r, c, (lon, lat) in zip(gr, gc, position)]
     out = folder / scene_id
     out.mkdir(parents=True, exist_ok=True)
     credit = {"SOURCE": "Umbra Open Data, CC BY 4.0; ground projected from SICD"}

@@ -3,6 +3,9 @@
 沒有轉好的檔案時（例如公開網站），這些場景不會出現。imagery.py 的內容決定圖磚版本，因此 Umbra 的差異都放在這裡。"""
 import json
 import os
+from contextlib import contextmanager
+
+from rasterio.control import GroundControlPoint
 
 from catalog import finish, fold
 from imagery import Product, Viewer
@@ -43,6 +46,31 @@ def thumbs(scenes):
     return found
 
 
+class _CentredPoints:
+    """把 GDAL 慣例的控制點（左上像素中心為 0.5, 0.5）換成網站慣例（0, 0），其餘都轉交原物件。
+
+    只換有 GCP_PIXEL_CENTRE 標籤的檔案；沒有標籤的是舊版轉檔，控制點本來就以整數為中心。"""
+
+    def __init__(self, dataset):
+        self._dataset = dataset
+
+    def __getattr__(self, name):
+        return getattr(self._dataset, name)
+
+    @property
+    def gcps(self):
+        points, crs = self._dataset.gcps
+        centre = float(self._dataset.tags().get("GCP_PIXEL_CENTRE", 0))
+        return [GroundControlPoint(p.row - centre, p.col - centre, p.x, p.y, p.z) for p in points], crs
+
+
+class UmbraProduct(Product):
+    @contextmanager
+    def dataset(self, index=0):
+        with super().dataset(index) as d:
+            yield _CentredPoints(d)
+
+
 class LocalViewer(Viewer):
     """Umbra 場景讀本機檔案，其餘與 Viewer 相同。"""
 
@@ -54,7 +82,7 @@ class LocalViewer(Viewer):
 
         def make():
             with self._opening:
-                return Product(os.path.join(scene["_folder"], file), scene, name, self._blocks)
+                return UmbraProduct(os.path.join(scene["_folder"], file), scene, name, self._blocks)
 
         return self._once((scene["id"], name), make)
 
