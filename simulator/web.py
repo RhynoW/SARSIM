@@ -17,13 +17,22 @@ from place import outline, overlay  # noqa: E402
 from sar import MATERIALS, SIZE, SURFACES, Shot, check_dims, composite, picture, simulate  # noqa: E402
 
 FLEET = H / "fleet.json"
-MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT, MAX_STL = 8, 25_000_000, 40, 1800, 100_000_000
+MAX_PHOTOS, MAX_BYTES, MAX_SHOTS, TIMEOUT, MAX_MODEL = 8, 25_000_000, 40, 1800, 100_000_000
+BOWS = "left", "right", "near", "far"                                  # 與 agree.BOWS 相同；公開版沒有 torch，不能匯入該檔
+KINDS = "stl", "obj", "ply", "glb"                                      # 可匯入的格式，與 import_stl.KINDS 相同
 PUBLIC_POSTS = "simulator.shoot", "simulator.place_on_scene"      # 公開版唯二接受的寫入要求：只計算，不改模型
 PUBLIC_SHOT_BYTES = 200_000_000                                      # 公開版成像結果只放記憶體，合計上限
 PUBLIC_PIXELS, PUBLIC_RAYS, PUBLIC_WAITING = 6_000_000, 2_000_000, 3      # 公開版只有 CPU：限制單次工作量與排隊人數
 ID = re.compile(r"[0-9a-f]{12}"); Image.MAX_IMAGE_PIXELS = 100_000_000
-IMPORTED = "模擬影像，不是實際觀測。模型由 STL 檔匯入，形狀與尺寸未經測繪資料核對；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
+IMPORTED = "模擬影像，不是實際觀測。模型由 {} 檔匯入，形狀與尺寸未經測繪資料核對；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
+
+
+BEAM = json.loads((H / "beam.json").read_text(encoding="utf8"))
+HULLS = {k: dict(label=t["label"], ratio=round(float(np.median(r)), 4), low=round(float(min(r)), 3), high=round(float(max(r)), 3)) for k, t in BEAM["types"].items() for r in [[s["beam"] / s["length"] for s in t["ships"]]]}      # 船型 → 同類船的寬長比
+
+
+def note_of(m): return IMPORTED.format(m["source"]["kind"].upper()) if m.get("source") else NOTE
 
 
 class Recent:
@@ -75,10 +84,10 @@ class Store:
 
     def all(self): return sorted((self.meta(p.parent.name) for p in self.dir.glob("*/meta.json") if ID.fullmatch(p.parent.name)), key=lambda m: -m["created"]) if self.dir.exists() else []
 
-    def add(self, name, images, known=(None, None, None), stl=None, **extra):
+    def add(self, name, images, known=(None, None, None), model=None, **extra):
         i = uuid.uuid4().hex[:12]; d = self.dir / i; d.mkdir(parents=True)
         for k, im in enumerate(images): im.save(d / f"photo_in_{k:02}.png")
-        if stl: stl.save(d / "source.stl")
+        if model: model.save(d / f"source.{extra['source']['kind']}")
         self.write(i, dict(id=i, name=name, created=time.time(), photos=len(images), state="waiting", text="等待中", done=0, turn=np.eye(3, dtype=int).tolist(), dims=None, known=list(known), candidates=[], chosen=0, shots=[], **extra)); self.jobs.put(i); return self.meta(i)
 
     def _work(self):
@@ -93,7 +102,7 @@ class Store:
         if not (d / "meta.json").exists(): return
         m = self.update(i, state="running", text="啟動中"); bow, size = m.get("bow"), m["known"]; last = {}
         with open(d / "build.log", "w", encoding="utf8") as err:
-            src = m.get("source"); p = subprocess.Popen([sys.executable, "-X", "utf8", str(H / "import_stl.py"), str(d), f"--length={size[0]}", f"--up={src['up']}", *(["--keep-all=1"] if src["keep_all"] else [])] if src else [*self.builder, str(d), *(["--bow=" + ",".join(bow)] if bow else []), *([f"--wide={size[1] / size[0]:.4f}"] if size[0] and size[1] else []), *(["--symmetric=1"] if m.get("symmetric") else []), *([f"--prefer={m['prefer']}"] if m.get("prefer") is not None else []), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
+            src = m.get("source"); p = subprocess.Popen([sys.executable, "-X", "utf8", str(H / "import_stl.py"), str(d), *([f"--length={size[0]}"] if size[0] else []), f"--up={src['up']}", *(["--keep-all=1"] if src["keep_all"] else [])] if src else [*self.builder, str(d), *(["--bow=" + ",".join(bow)] if bow else []), *([f"--wide={size[1] / size[0]:.4f}"] if size[0] and size[1] else [f"--wide={m['hull']['ratio']}"] if m.get("hull") else []), *(["--symmetric=1"] if m.get("symmetric") else []), *([f"--seed={m['seed']}"] if m.get("seed") else []), *([f"--prefer={m['prefer']}"] if m.get("prefer") is not None else []), *map(str, sorted(d.glob("photo_in_*.png")))], stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf8"); timer = threading.Timer(TIMEOUT, p.kill); timer.start()
             try:
                 for line in p.stdout:
                     try: last = json.loads(line); self.update(i, text=last["text"], done=min(last["done"], .99))
@@ -103,12 +112,12 @@ class Store:
         if code or not last.get("candidates"):
             tail = [x for x in (d / "build.log").read_text(encoding="utf8", errors="replace").splitlines() if x.strip()][-1:]; return self.update(i, state="failed", text="建立失敗：" + ("GPU 記憶體不足，請先關閉其他 GPU 程式" if tail and "out of memory" in tail[0] else tail[0][:200] if tail else "程式中斷"))
         m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
-        if src: m = self.update(i, source={**src, "removed": last["removed"]}); (self.dir / i / "source.stl").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
+        if src: m = self.update(i, source={**src, **{k: last[k] for k in ("removed", "faces", "cell")}}, known=[m["known"][0] or last["length"], *m["known"][1:]], given=[k is not None for k in m["known"]]); (self.dir / i / f"source.{src['kind']}").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
         note = "完成"
         if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
             d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"], bool(src))
             if d:
-                self.update(i, dims=d, given=[k is not None for k in m["known"]])
+                self.update(i, dims=d, given=m["given"] if src else [k is not None for k in m["known"]])
                 try: self.shoot(i, Shot(range_res=1., azimuth_res=1., looks=4))
                 except ValueError as x: note = f"模型完成，但未能自動成像：{x}"
         self.update(i, state="ready", text=note, done=1)
@@ -122,7 +131,7 @@ class Store:
     def shoot(self, i, shot):
         v, f, _, m = self.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
-        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=IMPORTED if m.get("source") else NOTE, **({"source": m["source"]} if m.get("source") else {}), **({"photo_credits": m["credits"]} if m.get("credits") else {}))
+        R = simulate(v, f, m["dims"], shot); s = uuid.uuid4().hex[:12]; info = dict(R["info"], model_id=i, target=m["name"], turn=m["turn"], from_photo=m["chosen"] + 1, dims_given=given_of(m), note=note_of(m), **({"source": m["source"]} if m.get("source") else {}), **({"photo_credits": m["credits"]} if m.get("credits") else {}))
         files = {f"{s}_{name}.png": cv2.imencode(".png", a)[1].tobytes() for name, a in (("image", picture(R["power"])), ("parts", composite(R["parts"])[..., ::-1]))}
         files |= {f"{s}.tif": tiff(R["power"], info), f"{s}.json": json.dumps(info, ensure_ascii=False, indent=1).encode("utf8")}; entry = dict(id=s, info=R["info"], created=time.time())
         if self.recent: self.recent.add(i, entry, files); return entry
@@ -151,7 +160,7 @@ def estimate(known, extent, stl=False):
     """已知長度時，依照片比例補上留白的寬、高。回傳 (尺寸, 說明)；補出的值超出可用範圍時尺寸為 None，由使用者補填，不套用無法使用的數字。"""
     d = [k or (lambda v: round(v, 1 if v >= 10 else 2))(known[0] * x / extent[0]) for k, x in zip(known, extent)]
     bad = [f"{n} {v:g} m" for n, k, v in zip("長寬高", known, d) if not k and not SIZE[0] <= v <= SIZE[1]]
-    return (None, f"模型完成，但{"由 STL" if stl else "由照片"}推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
+    return (None, f"模型完成，但{"由模型" if stl else "由照片"}推估的{'、'.join(bad)} 超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入寬、高後按「套用尺寸」") if bad else (check_dims(d), "完成")
 
 
 SOURCE = {True: ("輸入", "given"), False: ("推估", "estimated"), None: ("來源未記錄", "source not recorded")}
@@ -193,13 +202,34 @@ def photos_of(files):
     return out
 
 
-def stl_of(f):
-    """先擋掉明顯不是 STL 的檔案；內容由背景程式檢查。"""
-    if not f or not f.filename: raise ValueError("請選擇 STL 檔")
+def hull_of(form, known):
+    """選填的船型：沒填寬度時，用同類船的寬長比。實際採用的比例記在模型內，日後更新參考資料也不影響舊模型。"""
+    k = form.get("hull")
+    if not k: return {}
+    if k not in HULLS: raise ValueError("沒有這種船型")
+    if known[1]: return {}                                   # 已知寬度優先
+    if not known[0] or known[0] < BEAM["min_length"]: raise ValueError(f"依船型推估寬度，須填長度且至少 {BEAM['min_length']} m；較小的船比例不同，請直接填寬度")
+    return {"hull": dict(type=k, **HULLS[k])}
+
+
+def bows_of(form, n):
+    """每張照片的船頭方向（選填）與是否左右對稱。"""
+    b = form.getlist("bow"); even = bool(form.get("symmetric"))
+    if b and (len(b) != n or set(b) - {*BOWS, ""}): raise ValueError("船頭方向須與照片一一對應")
+    if even and not {"left", "right"} & set(b): raise ValueError("勾選「左右對稱」時，至少一張照片要標明船頭在左或在右")
+    return {**({"bow": b} if any(b) else {}), **({"symmetric": True} if even else {})}
+
+
+def model_of(f):
+    """先擋掉明顯不符的檔案；內容由背景程式檢查。回傳 (檔案, 格式)。"""
+    if not f or not f.filename: raise ValueError("請選擇 3D 模型檔")
+    kind = f.filename.rsplit(".", 1)[-1].lower()
+    if kind not in KINDS: raise ValueError("只接受 STL、OBJ、PLY、GLB 檔" + ("；請把 glTF 存成單一的 GLB 檔" if kind == "gltf" else ""))
     s = f.stream; n = s.seek(0, 2); s.seek(0); head = s.read(84); s.seek(0)
-    if n > MAX_STL: raise ValueError(f"STL 檔不可超過 {MAX_STL // 1_000_000} MB")
-    if not (n > 84 and n == 84 + 50 * int.from_bytes(head[80:84], "little")) and not head.lstrip().lower().startswith(b"solid"): raise ValueError("這不是有效的 STL 檔")
-    return f
+    if n > MAX_MODEL: raise ValueError(f"模型檔不可超過 {MAX_MODEL // 1_000_000} MB")
+    if kind == "stl" and not (n > 84 and n == 84 + 50 * int.from_bytes(head[80:84], "little")) and not head.lstrip().lower().startswith(b"solid"): raise ValueError("這不是有效的 STL 檔")
+    if n < 12 or kind == "glb" and head[:4] != b"glTF" or kind == "ply" and head[:3] != b"ply" or kind == "obj" and b"\0" in head: raise ValueError(f"這不是有效的 {kind.upper()} 檔")
+    return f, kind
 
 
 LICENCES = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/"}
@@ -208,7 +238,8 @@ LICENCES = {"CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/", "CC BY-
 def credit_lines(m):
     """OBJ 檔頭的出處：照片作者、來源頁與授權、改作說明，以及模型本身的授權。沒有照片授權紀錄的模型只說明這一點。"""
     C = m.get("credits") or []; one = lambda x: " ".join(str(x or "").split())
-    if not C: return [] if m.get("source") else ["No licence is recorded for the source photos; check your rights before sharing this file."]
+    if m.get("source"): return [f"Source file: {one(m['source']['file'])}", f"Origin and licence as entered by the user, not verified: {one(m['source'].get('origin')) or 'not recorded'}. Check your rights before sharing this file."]
+    if not C: return ["No licence is recorded for the source photos; check your rights before sharing this file."]
     kinds = {x["license"] for x in C}; used = next((k for k in ("CC BY-SA 4.0", "CC BY 4.0") if k in kinds), None)
     if kinds - {*LICENCES, "Public domain"}: own = "Licence of this model: subject to the licences of all source photos listed below."
     elif used: own = f"Licence of this model: {used} {LICENCES[used]}"
@@ -259,24 +290,34 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
     def asset(name): return send_from_directory(H / "static", name)
 
     @b.get("/api/sim/options")
-    def options(): return jsonify(public=public, note=NOTE, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
+    def options(): return jsonify(public=public, note=NOTE, hulls=HULLS, surfaces={k: v["label"] for k, v in SURFACES.items()}, materials={k: v["label"] for k, v in MATERIALS.items()}, max_photos=MAX_PHOTOS, defaults={f.name: f.default for f in fields(Shot)})
 
     @b.get("/api/sim/models")
     def listing(): return jsonify([{k: m.get(k) for k in ("id", "name", "state", "text", "done", "created", "photos", "fleet", "source")} for m in S.all()])
 
     @b.post("/api/sim/models")
     def create():
-        im = photos_of(request.files.getlist("photos")); name = " ".join(request.form.get("name", "").split())[:60] or "未命名目標"; return jsonify(S.add(name, im, known_of(request.form))), 202
+        im = photos_of(request.files.getlist("photos")); name = " ".join(request.form.get("name", "").split())[:60] or "未命名目標"; known = known_of(request.form); return jsonify(S.add(name, im, known, **bows_of(request.form, len(im)), **hull_of(request.form, known))), 202
+
+    @b.post("/api/sim/models/<i>/retry")
+    def retry(i):
+        """同一組照片換亂數再建一次，成為新的模型；原模型不變。不列入艦艇庫，避免較差的結果取代原有模型。"""
+        m = S.meta(i); p = sorted(S.path(i).glob("photo_in_*.png"))
+        if m.get("source") or not p: raise ValueError("這個模型不是由照片建立，不能重試")
+        if m["state"] in ("waiting", "running"): raise ValueError("模型還在建立中")
+        known = [d if g else k for d, g, k in zip(m["dims"] or m["known"], given_of(m), m["known"])]; seed = max(x.get("seed", 42) for x in S.all()) + 100
+        return jsonify(S.add(m["name"].split("｜重試")[0] + "｜重試", [Image.open(x).copy() for x in p], known, seed=seed, **{k: m[k] for k in ("bow", "symmetric", "credits", "hull") if m.get(k)})), 202
 
     @b.post("/api/sim/import")
-    def import_stl():
-        """匯入 STL。選了艦級時，它會成為艦艇庫中該艦級採用的模型。"""
-        q = request.form; f = stl_of(request.files.get("stl")); known = known_of(q); up = q.get("up", "z"); c = None
-        if not known[0]: raise ValueError("請填長度")
+    def import_model():
+        """匯入 3D 模型檔。選了艦級時，它會成為艦艇庫中該艦級採用的模型。"""
+        q = request.form; f, kind = model_of(request.files.get("model")); known = known_of(q); up = q.get("up") or "auto"; c = None
+        if up == "auto": up = "y" if kind == "glb" else "z"      # glTF 規定 Y 軸向上
+        if not known[0] and kind != "glb": raise ValueError(f"請填長度：{kind.upper()} 檔沒有記錄單位")
         if up not in ("z", "y"): raise ValueError("模型上方只能是 Z 或 Y")
         if q.get("class"): c = next((c for c in classes()["classes"] if c["id"] == q["class"]), None) or abort(404)
         file = Path(f.filename.replace("\\", "/")).name[:80]; name = " ".join(q.get("name", "").split())[:60] or (c["name"] if c else file.rsplit(".", 1)[0][:60])
-        return jsonify(S.add(name + "｜STL", [], known, stl=f, credits=[], source=dict(kind="stl", file=file, up=up, keep_all=bool(q.get("keep_all"))), **({"fleet": c["id"]} if c else {}))), 202
+        return jsonify(S.add(f"{name}｜{kind.upper()}", [], known, model=f, credits=[], source=dict(kind=kind, file=file, up=up, keep_all=bool(q.get("keep_all")), origin=" ".join(q.get("origin", "").split())[:200]), **({"fleet": c["id"]} if c else {}))), 202
 
     @b.get("/api/sim/examples")
     def examples(): return jsonify([dict(json.loads(p.read_text(encoding="utf8")), id=p.parent.name, photos=len(list(p.parent.glob("*.png")))) for p in sorted(Path(samples).glob("*/example.json"))])
@@ -320,7 +361,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         return jsonify(S.update(i, chosen=k, turn=np.eye(3, dtype=int).tolist(), given=given_of(m), known=known if m["dims"] else m["known"], **new))
 
     @b.get("/api/sim/models/<i>")
-    def one(i): m = S.meta(i); return jsonify({**m, "given": given_of(m), "note": IMPORTED if m.get("source") else NOTE})
+    def one(i): m = S.meta(i); return jsonify({**m, "given": given_of(m), "note": note_of(m)})
 
     @b.delete("/api/sim/models/<i>")
     def remove(i):
@@ -342,7 +383,7 @@ def blueprint(folder=H / "models", builder=None, samples=H / "examples", fleet=F
         v, f, c, m = S.mesh(i)
         if not m["dims"]: raise ValueError("請先設定長、寬、高")
         e = np.ptp(v, axis=0); v = (v - [(v[:, 0].max() + v[:, 0].min()) / 2, (v[:, 1].max() + v[:, 1].min()) / 2, v[:, 2].min()]) * np.array(m["dims"]) / e
-        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; " + ("imported from STL" if m.get("source") else "generated from photos") + ", not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); t = "".join(f"# {x}\n" for x in credit_lines(m)) + t; return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
+        t = trimesh.Trimesh(v, f, vertex_colors=c, process=False).export(file_type="obj", header="x bow, y port, z up; metres; " + (f"imported from {m['source']['kind'].upper()}" if m.get("source") else "generated from photos") + ", not a survey; " + ", ".join(f"{n} {d:g} {SOURCE[g][1]}" for n, d, g in zip(("length", "width", "height"), m["dims"], given_of(m)))); t = "".join(f"# {x}\n" for x in credit_lines(m)) + t; return Response(t, mimetype="text/plain", headers={"Content-Disposition": f"attachment; filename=model_{i}.obj"})
 
     @b.get("/api/sim/models/<i>/photo/<int:k>")
     def photo(i, k): return send_from_directory(S.path(i), f"photo_{k:02}.png")

@@ -1,0 +1,362 @@
+{
+ "note": "同類船的全長與最大寬（公尺，含飛行甲板；依條目所列）。寬長比取中位數，供未填寬度時推估。不含艦艇庫的 12 級，因此可用艦艇庫檢驗。來源：英文維基百科，rev 為取用的版本（https://en.wikipedia.org/?oldid=…），2026-12-27 讀取。",
+ "min_length": 100,
+ "types": {
+  "surface": {
+   "label": "一般水面艦（驅逐、登陸、補給、醫院船等）",
+   "ships": [
+    {
+     "name": "Arleigh Burke-class destroyer",
+     "length": 155.3,
+     "beam": 20.1,
+     "rev": 1392031856
+    },
+    {
+     "name": "Zumwalt-class destroyer",
+     "length": 185.9,
+     "beam": 24.6,
+     "rev": 1385914794
+    },
+    {
+     "name": "Type 45 destroyer",
+     "length": 152.4,
+     "beam": 21.2,
+     "rev": 1390291789
+    },
+    {
+     "name": "Horizon-class frigate",
+     "length": 152.9,
+     "beam": 20.3,
+     "rev": 1378722712
+    },
+    {
+     "name": "Maya-class destroyer",
+     "length": 170,
+     "beam": 21,
+     "rev": 1388957110
+    },
+    {
+     "name": "Sejong the Great-class destroyer",
+     "length": 166,
+     "beam": 21.4,
+     "rev": 1392990856
+    },
+    {
+     "name": "Supply-class fast combat support ship",
+     "length": 229.8,
+     "beam": 32.6,
+     "rev": 1374270143
+    },
+    {
+     "name": "Henry J. Kaiser-class oiler",
+     "length": 206.3,
+     "beam": 29.7,
+     "rev": 1384629148
+    },
+    {
+     "name": "Lewis and Clark-class dry cargo ship",
+     "length": 210,
+     "beam": 32.3,
+     "rev": 1374251462
+    },
+    {
+     "name": "San Antonio-class amphibious transport dock",
+     "length": 208.5,
+     "beam": 32.0,
+     "rev": 1378518354
+    },
+    {
+     "name": "Mercy-class hospital ship",
+     "length": 272.5,
+     "beam": 32.2,
+     "rev": 1392158603
+    },
+    {
+     "name": "Berlin-class replenishment ship",
+     "length": 173.7,
+     "beam": 24,
+     "rev": 1386493193
+    },
+    {
+     "name": "Tide-class tanker",
+     "length": 200.9,
+     "beam": 28.6,
+     "rev": 1392250240
+    },
+    {
+     "name": "Mashū-class replenishment ship",
+     "length": 221,
+     "beam": 27,
+     "rev": 1327668789
+    },
+    {
+     "name": "Ōsumi-class tank landing ship",
+     "length": 178,
+     "beam": 25.8,
+     "rev": 1372221426
+    },
+    {
+     "name": "Rotterdam-class amphibious transport dock",
+     "length": 166,
+     "beam": 27,
+     "rev": 1387488984
+    },
+    {
+     "name": "Albion-class landing platform dock",
+     "length": 176,
+     "beam": 28.9,
+     "rev": 1392092679
+    },
+    {
+     "name": "Slava-class cruiser",
+     "length": 186.4,
+     "beam": 20.8,
+     "rev": 1393224697
+    },
+    {
+     "name": "Atago-class destroyer",
+     "length": 165,
+     "beam": 21,
+     "rev": 1384857277
+    },
+    {
+     "name": "Deepak-class fleet tanker",
+     "length": 175,
+     "beam": 25,
+     "rev": 1380528507
+    }
+   ]
+  },
+  "helo": {
+   "label": "直升機母艦、兩棲攻擊艦",
+   "ships": [
+    {
+     "name": "America-class amphibious assault ship",
+     "length": 257.3,
+     "beam": 32.3,
+     "rev": 1391000157
+    },
+    {
+     "name": "Wasp-class amphibious assault ship",
+     "length": 257,
+     "beam": 31.8,
+     "rev": 1383497874
+    },
+    {
+     "name": "Izumo-class helicopter destroyer",
+     "length": 248,
+     "beam": 38,
+     "rev": 1392110934
+    },
+    {
+     "name": "Hyūga-class helicopter destroyer",
+     "length": 197,
+     "beam": 33,
+     "rev": 1370747736
+    },
+    {
+     "name": "Mistral-class landing helicopter dock",
+     "length": 199,
+     "beam": 32,
+     "rev": 1371738790
+    },
+    {
+     "name": "Spanish ship Juan Carlos I",
+     "length": 230.8,
+     "beam": 32,
+     "rev": 1380634284
+    },
+    {
+     "name": "Dokdo-class amphibious assault ship",
+     "length": 199,
+     "beam": 31,
+     "rev": 1371721145
+    },
+    {
+     "name": "HMS Ocean (L12)",
+     "length": 203.4,
+     "beam": 35,
+     "rev": 1382487982
+    },
+    {
+     "name": "Italian aircraft carrier Cavour",
+     "length": 244,
+     "beam": 39,
+     "rev": 1390666225
+    },
+    {
+     "name": "Tarawa-class amphibious assault ship",
+     "length": 254.2,
+     "beam": 40.2,
+     "rev": 1393131016
+    }
+   ]
+  },
+  "carrier": {
+   "label": "固定翼航空母艦",
+   "ships": [
+    {
+     "name": "Gerald R. Ford-class aircraft carrier",
+     "length": 337.1,
+     "beam": 78.0,
+     "rev": 1390248877
+    },
+    {
+     "name": "French aircraft carrier Charles de Gaulle",
+     "length": 261.5,
+     "beam": 64.4,
+     "rev": 1387685736
+    },
+    {
+     "name": "Queen Elizabeth-class aircraft carrier",
+     "length": 284,
+     "beam": 73,
+     "rev": 1393151000
+    },
+    {
+     "name": "INS Vikrant (2013)",
+     "length": 262.5,
+     "beam": 62,
+     "rev": 1389855762
+    },
+    {
+     "name": "INS Vikramaditya",
+     "length": 284,
+     "beam": 61,
+     "rev": 1389001570
+    },
+    {
+     "name": "Kitty Hawk-class aircraft carrier",
+     "length": 325.8,
+     "beam": 76.8,
+     "rev": 1375963932
+    },
+    {
+     "name": "Forrestal-class aircraft carrier",
+     "length": 326.1,
+     "beam": 72.5,
+     "rev": 1376538363
+    },
+    {
+     "name": "USS Enterprise (CVN-65)",
+     "length": 342.3,
+     "beam": 78.4,
+     "rev": 1393354699
+    },
+    {
+     "name": "Clemenceau-class aircraft carrier",
+     "length": 265,
+     "beam": 51.2,
+     "rev": 1344121867
+    }
+   ]
+  },
+  "merchant": {
+   "label": "商船（貨櫃、散裝、油輪等）",
+   "ships": [
+    {
+     "name": "MV Ever Given",
+     "length": 399.9,
+     "beam": 58.8,
+     "rev": 1373511495
+    },
+    {
+     "name": "Emma Mærsk",
+     "length": 397,
+     "beam": 56,
+     "rev": 1341515324
+    },
+    {
+     "name": "MSC Oscar",
+     "length": 395.4,
+     "beam": 59,
+     "rev": 1375800957
+    },
+    {
+     "name": "Triple E-class container ship",
+     "length": 399.2,
+     "beam": 58.6,
+     "rev": 1339895612
+    },
+    {
+     "name": "MV Dali",
+     "length": 299.9,
+     "beam": 48.2,
+     "rev": 1391924274
+    },
+    {
+     "name": "Valemax",
+     "length": 362,
+     "beam": 65,
+     "rev": 1391166684
+    },
+    {
+     "name": "Exxon Valdez",
+     "length": 300.8,
+     "beam": 50.6,
+     "rev": 1391302737
+    },
+    {
+     "name": "TI-class supertanker",
+     "length": 380,
+     "beam": 68,
+     "rev": 1378578900
+    },
+    {
+     "name": "Q-Max",
+     "length": 345,
+     "beam": 53.8,
+     "rev": 1376148759
+    },
+    {
+     "name": "MV Derbyshire",
+     "length": 294.2,
+     "beam": 44.3,
+     "rev": 1390287965
+    },
+    {
+     "name": "SS Edmund Fitzgerald",
+     "length": 222.2,
+     "beam": 22.9,
+     "rev": 1392785378
+    },
+    {
+     "name": "MV Tricolor",
+     "length": 190,
+     "beam": 32.2,
+     "rev": 1385600407
+    },
+    {
+     "name": "Seawise Giant",
+     "length": 458.4,
+     "beam": 68.6,
+     "rev": 1393397830
+    },
+    {
+     "name": "MV Golden Ray",
+     "length": 199.9,
+     "beam": 35.4,
+     "rev": 1364840053
+    },
+    {
+     "name": "MV Rena",
+     "length": 236,
+     "beam": 32.2,
+     "rev": 1387929503
+    },
+    {
+     "name": "MV X-Press Pearl",
+     "length": 186,
+     "beam": 34.8,
+     "rev": 1387795657
+    },
+    {
+     "name": "SS El Faro",
+     "length": 241,
+     "beam": 28.6,
+     "rev": 1390661180
+    }
+   ]
+  }
+ }
+}

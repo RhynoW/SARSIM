@@ -1,17 +1,21 @@
-"""把 STL 模型整理成可模擬的網格。由 web.py 在背景執行：
+"""把 3D 模型檔（STL、OBJ、PLY、GLB）整理成可模擬的網格。由 web.py 在背景執行：
 
-    python -X utf8 import_stl.py <模型資料夾> --length=304.5 [--up=y] [--keep-all=1]
+    python -X utf8 import_stl.py <模型資料夾> [--length=304.5] [--up=y] [--keep-all=1]
 
-讀取資料夾內的 source.stl，寫出 mesh_00.npz（長邊沿 x、z 向上、最長邊為 1），進度與結果以 JSON 逐行輸出，格式與 build_model.py 相同。
+讀取資料夾內的 source.<格式>，寫出 mesh_00.npz（長邊沿 x、z 向上、最長邊為 1），進度與結果以 JSON 逐行輸出，格式與 build_model.py 相同。
+只有 GLB 規定單位為公尺，可不給長度；其他格式沒有記錄單位，必須給長度。
 船頭朝 +x 或 −x 無法自動判斷，由使用者在畫面上對調。"""
 import json, sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 import trimesh
 import warp as wp
 
-MAX_FACES, MAX_PIECES = 1_000_000, 8_000_000
+MAX_FACES, MAX_PIECES = 1_000_000, 8_000_000      # 超過 MAX_FACES 時自動簡化
+KINDS = "stl", "obj", "ply", "glb"
+SIZE = .5, 1000.         # 與 sar.SIZE 相同
 GAP = .01                # 與主體相距超過總長的這個比例，視為分離的展示物
 RAISED = .15             # 比大片平面高出不到這個厚度（公尺）的表面視為標線或貼片，壓平
 
@@ -61,26 +65,55 @@ def flatten(v, f):
     return v
 
 
-def clean(path, length, up="z", keep_all=False):
-    """讀取並整理。回傳 (三角形（公尺，長邊沿 x、z 向上）, 原始面數, 移除的零件數)。"""
-    try: m = trimesh.load(path, file_type="stl", force="mesh")
-    except Exception: raise ValueError("無法讀取這個 STL 檔") from None
-    v, f = np.asarray(m.vertices, float), np.asarray(m.faces); count = len(f)
-    if not count or not np.isfinite(v).all(): raise ValueError("STL 沒有可用的三角形")
-    if count > MAX_FACES: raise ValueError(f"STL 有 {count:,} 個三角形，上限 {MAX_FACES:,}，請先減面")
+def coarsen(v, f, length, limit=None):
+    """面數過多時，把同一小格內的頂點併成一點。格子由總長的 1/4000 起逐步放大，直到面數不超過上限。回傳 (頂點, 面, 格子大小或 0)。"""
+    limit = limit or MAX_FACES; cell, V, F = length / 4000, v, f
+    if len(f) <= limit: return v, f, 0.
+    while True:
+        _, at, n = np.unique(np.floor((v - v.min(0)) / cell).astype(np.int64) @ np.array([1 << 42, 1 << 21, 1]), return_inverse=True, return_counts=True); at = at.ravel()
+        F = at[f]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; F = F[np.unique(np.sort(F, 1), axis=0, return_index=True)[1]] if len(F) else F
+        if len(F) <= limit: return np.stack([np.bincount(at, v[:, k]) / n for k in range(3)], 1), F, cell
+        cell *= 1.3
+
+
+def straighten(v):
+    """長軸轉到沿 x。模型在檔案中斜放時，外框的長寬不是船的長寬；明顯斜放（最小外接矩形小於外框的 85%）才轉正。"""
+    e = np.ptp(v, axis=0); (_, (a, b), t) = cv2.minAreaRect(cv2.convexHull(((v - v.mean(0))[:, :2] / e.max()).astype("float32")))
+    if a * b < .85 * e[0] * e[1] / e.max() ** 2:
+        t = np.radians(t if a >= b else t + 90); t = (t + np.pi / 2) % np.pi - np.pi / 2; c, s = np.cos(t), np.sin(t); return v @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    return np.stack([v[:, 1], -v[:, 0], v[:, 2]], 1) if e[1] > e[0] else v
+
+
+def read(path):
+    """只讀這一個檔案；材質與外部參照一律不載入。"""
+    kind = Path(path).suffix[1:].lower(); name = kind.upper()
+    try:
+        with open(path, "rb") as h: m = trimesh.load(h, file_type=kind, force="mesh")
+        v, f = np.asarray(m.vertices, float), np.asarray(m.faces).reshape(-1, 3)
+    except Exception: raise ValueError(f"無法讀取這個 {name} 檔" + ("；若使用 Draco 壓縮，請改存未壓縮的 GLB" if kind == "glb" else "")) from None
+    if not len(f) or not np.isfinite(v).all(): raise ValueError(f"{name} 檔沒有可用的三角形")
+    u, at = np.unique(v, axis=0, return_inverse=True); return u, at.ravel()[f], name        # 位置相同的頂點合併，零件才能正確分辨
+
+
+def clean(path, length=None, up="z", keep_all=False):
+    """讀取並整理。長度為 None 時採用檔案記錄的公尺數（限 GLB）。
+    回傳 (三角形（公尺，長邊沿 x、z 向上）, 原始面數, 移除的零件數, 簡化的格子大小（公尺，0 為未簡化）)。"""
+    v, f, name = read(path); count = len(f)
+    if not length and name != "GLB": raise ValueError(f"請填長度：{name} 檔沒有記錄單位")
     if up == "y": v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
     gone = 0
     if not keep_all: on, gone = attached(v, f); f = f[on]
     used, f = np.unique(f, return_inverse=True); v, f = v[used], f.reshape(-1, 3); e = np.ptp(v, axis=0)
-    if e.min() < 1e-4 * e.max() or not e.max() > 0: raise ValueError("STL 是平面，不是立體模型")
-    if e[1] > e[0]: v = np.stack([v[:, 1], -v[:, 0], v[:, 2]], 1)
-    v = (v - v.min(0)) * (length / np.ptp(v[:, 0])); return exposed(flatten(v, f), f), count, gone
+    if e.min() < 1e-4 * e.max() or not e.max() > 0: raise ValueError(f"{name} 檔是平面，不是立體模型")
+    v = straighten(v); size = float(np.ptp(v[:, 0]))
+    if not length and not SIZE[0] <= size <= SIZE[1]: raise ValueError(f"檔案記錄的長度為 {size:.3g} m，超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入長度")
+    length = length or size; v, f, cell = coarsen((v - v.min(0)) * (length / size), f, length); return exposed(flatten(v, f), f), count, gone, cell
 
 
-def main(folder, length, up="z", keep_all=""):
-    say("整理 STL 模型", .1); d = Path(folder); t, count, gone = clean(d / "source.stl", float(length), up, bool(keep_all)); v = t.reshape(-1, 3); lo, hi = v.min(0), v.max(0); e = hi - lo      # 每個三角形各有自己的頂點，預覽才會呈現銳利的稜線
+def main(folder, length="", up="z", keep_all=""):
+    say("整理 3D 模型", .1); d = Path(folder); src = next(p for p in d.glob("source.*") if p.suffix[1:] in KINDS); t, count, gone, cell = clean(src, float(length) if length else None, up, bool(keep_all)); v = t.reshape(-1, 3); lo, hi = v.min(0), v.max(0); e = hi - lo      # 每個三角形各有自己的頂點，預覽才會呈現銳利的稜線
     np.savez_compressed(d / "mesh_00.npz", v=((v - [*(lo + hi)[:2] / 2, lo[2]]) / e.max()).astype("float32"), f=np.arange(len(v), dtype="int32").reshape(-1, 3), c=np.full((len(v), 3), 176, "uint8"))
-    say("完成", 1, chosen=0, removed=gone, candidates=[dict(photo=0, match=[], triangles=len(t), extent=(e / e.max()).round(4).tolist())])
+    say("完成", 1, chosen=0, removed=gone, faces=count, cell=round(cell, 3), length=round(float(e[0]), 3), candidates=[dict(photo=0, match=[], triangles=len(t), extent=(e / e.max()).round(4).tolist())])
 
 
 if __name__ == "__main__":

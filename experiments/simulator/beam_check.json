@@ -1,0 +1,138 @@
+{
+ "typical": {
+  "median": 4.2,
+  "max": 24.8,
+  "within_15": 10,
+  "count": 12
+ },
+ "photo_only": {
+  "median": 22.1,
+  "max": 164.5,
+  "within_15": 4,
+  "count": 12
+ },
+ "leave_one_out": {
+  "surface": {
+   "median": 7.7,
+   "max": 24.7,
+   "within_15": 16,
+   "count": 20
+  },
+  "helo": {
+   "median": 5.1,
+   "max": 27.8,
+   "within_15": 8,
+   "count": 10
+  },
+  "carrier": {
+   "median": 5.1,
+   "max": 20.9,
+   "within_15": 8,
+   "count": 9
+  },
+  "merchant": {
+   "median": 10.8,
+   "max": 48.7,
+   "within_15": 11,
+   "count": 17
+  }
+ },
+ "rows": [
+  {
+   "id": "003",
+   "type": "carrier",
+   "true": 0.2405,
+   "typical": 0.2314,
+   "error_percent": -3.8,
+   "photo_only_error_percent": -4.1
+  },
+  {
+   "id": "002",
+   "type": "carrier",
+   "true": 0.2459,
+   "typical": 0.2314,
+   "error_percent": -5.9,
+   "photo_only_error_percent": -15.7
+  },
+  {
+   "id": "001",
+   "type": "carrier",
+   "true": 0.2463,
+   "typical": 0.2314,
+   "error_percent": -6.1,
+   "photo_only_error_percent": -9.0
+  },
+  {
+   "id": "076",
+   "type": "helo",
+   "true": 0.2,
+   "typical": 0.157,
+   "error_percent": -21.5,
+   "photo_only_error_percent": 30.9
+  },
+  {
+   "id": "075",
+   "type": "helo",
+   "true": 0.1586,
+   "typical": 0.157,
+   "error_percent": -1.0,
+   "photo_only_error_percent": 60.9
+  },
+  {
+   "id": "071",
+   "type": "surface",
+   "true": 0.1333,
+   "typical": 0.1386,
+   "error_percent": 4.0,
+   "photo_only_error_percent": -22.4
+  },
+  {
+   "id": "055",
+   "type": "surface",
+   "true": 0.1111,
+   "typical": 0.1386,
+   "error_percent": 24.8,
+   "photo_only_error_percent": 3.1
+  },
+  {
+   "id": "901",
+   "type": "surface",
+   "true": 0.1292,
+   "typical": 0.1386,
+   "error_percent": 7.3,
+   "photo_only_error_percent": 64.3
+  },
+  {
+   "id": "903",
+   "type": "surface",
+   "true": 0.1389,
+   "typical": 0.1386,
+   "error_percent": -0.2,
+   "photo_only_error_percent": -21.8
+  },
+  {
+   "id": "908",
+   "type": "surface",
+   "true": 0.1414,
+   "typical": 0.1386,
+   "error_percent": -2.0,
+   "photo_only_error_percent": 164.5
+  },
+  {
+   "id": "920",
+   "type": "surface",
+   "true": 0.1348,
+   "typical": 0.1386,
+   "error_percent": 2.8,
+   "photo_only_error_percent": -12.8
+  },
+  {
+   "id": "904",
+   "type": "surface",
+   "true": 0.1449,
+   "typical": 0.1386,
+   "error_percent": -4.4,
+   "photo_only_error_percent": -43.4
+  }
+ ]
+}

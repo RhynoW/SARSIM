@@ -151,7 +151,7 @@ def test_public_site_can_simulate_but_not_change_anything(tmp_path, monkeypatch)
     a = Flask("p"); a.register_blueprint(web.blueprint(tmp_path / "models", samples=tmp_path / "examples", fleet=tmp_path / "fleet.json", public=True)); p = a.test_client(); before = p.get(f"/api/sim/models/{i}").json
     assert p.get("/api/sim/options").json["public"] and not c.get("/api/sim/options").json["public"]
     assert post(p, photo()).status_code == 403 and p.delete(f"/api/sim/models/{i}").status_code == 403
-    for u in (f"models/{i}/pose", f"models/{i}/choose", "examples/x", "fleet/x"): assert p.post("/api/sim/" + u, json={}).status_code == 403
+    for u in (f"models/{i}/pose", f"models/{i}/choose", f"models/{i}/retry", "examples/x", "fleet/x"): assert p.post("/api/sim/" + u, json={}).status_code == 403
     assert p.get(f"/api/sim/models/{i}").json == before
     files = lambda: {str(q): (q.stat().st_mtime_ns, q.read_bytes()) for q in (tmp_path / "models").rglob("*") if q.is_file()}; disk = files()
     r = p.post(f"/api/sim/models/{i}/shots", json=dict(incidence=40)); assert r.status_code == 200; s = r.json["id"]
@@ -202,3 +202,45 @@ def test_only_models_with_clear_licences_are_exported():
     good = dict(license="CC BY 4.0", author="a", page="p"); m = lambda *x: dict(photos=len(x), credits=list(x))
     assert shareable(m(good, good), {}) and not shareable(dict(photos=1), {}) and not shareable(m(good), dict(local_photos=["left"]))
     assert not shareable(m(good, dict(good, license="CC BY-NC 4.0")), {}) and not shareable(dict(m(good), photos=2), {})
+
+
+def test_bow_direction_symmetry_and_retry(tmp_path):
+    c = make(tmp_path); send = lambda **k: c.post("/api/sim/models", data=dict(k, name="船", photos=[(photo(), "a.png"), (photo(), "b.png")])); arg = lambda i: (tmp_path / "models" / i / "bow.txt").read_text()
+    for k in (dict(bow=["left"]), dict(bow=["left", "up"]), dict(symmetric="1"), dict(symmetric="1", bow=["near", ""])): assert send(**k).status_code == 400, k
+    i = send(bow=["", ""]).json["id"]; wait(c, i); assert "--bow" not in arg(i)
+    i = send(bow=["", "right"], symmetric="1", length="60", width="12").json["id"]; m = wait(c, i); assert "--bow=,right" in arg(i) and "--symmetric=1" in arg(i) and "--seed" not in arg(i)
+    j = c.post(f"/api/sim/models/{i}/retry").json["id"]; n = wait(c, j); assert n["state"] == "ready" and n["name"] == "船｜重試" and n["known"] == [60, 12, None] and n["photos"] == 2 and "--seed=142" in arg(j) and "--bow=,right" in arg(j) and "--symmetric=1" in arg(j)
+    k = c.post(f"/api/sim/models/{j}/retry").json["id"]; assert wait(c, k)["name"] == "船｜重試" and "--seed=242" in arg(k) and c.get(f"/api/sim/models/{i}").json == m
+
+
+def test_one_bad_photo_does_not_stop_the_build(tmp_path, monkeypatch, capsys):
+    """第一張建不出表面時略過它，仍以其他照片的模型完成；全部失敗才報錯。"""
+    import agree, build_model as B
+    P = []
+    for k in range(2): p = tmp_path / f"{k}.png"; Image.new("RGB", (100, 60), (200, 200, 200)).save(p); P.append(str(p))
+    box = trimesh.creation.box((1, .2, .2)); bad = {0}
+    def fake(photos, out, seed=42, prefer=None):
+        for k in range(2): Image.new("RGB", (100, 60), (200, 200, 200)).save(out / f"photo_{k:02}.png")
+        for k in range(2): yield k, (k,)
+    def surface(k):
+        if k in bad: raise ValueError("照片中沒有可用的立體形狀")
+        return np.asarray(box.vertices), np.asarray(box.faces), np.full((8, 3), .5)
+    seen = []; monkeypatch.setattr(B, "gaussians", fake); monkeypatch.setattr(B, "surface", surface); monkeypatch.setattr(agree, "score", lambda v, m: [.9] * len(m)); monkeypatch.setattr(agree, "proportions", lambda v, m, **k: (1., 1., [.9] * len(m))); monkeypatch.setattr(agree, "bow_forward", lambda v, m, b: seen.append(b) or True)
+    monkeypatch.setattr(sys, "argv", ["x", str(tmp_path), "--bow=left,", *P]); B.main(); r = json.loads(capsys.readouterr().out.splitlines()[-1]); assert r["chosen"] == 1 and [x["photo"] for x in r["candidates"]] == [1] and len(r["candidates"][0]["match"]) == 2 and (tmp_path / "mesh_01.npz").exists() and seen == ["left"]
+    bad.add(1)
+    with pytest.raises(ValueError, match="立體形狀"): B.main()
+
+
+def test_width_from_hull_type(tmp_path):
+    c = make(tmp_path); send = lambda **k: post(c, photo(), **k); arg = lambda i: (tmp_path / "models" / i / "bow.txt").read_text(); h = c.get("/api/sim/options").json["hulls"]; assert set(h) == {"surface", "helo", "carrier", "merchant"} and all(x["low"] < x["ratio"] < x["high"] for x in h.values())
+    for k in (dict(hull="x", length="200"), dict(hull="surface"), dict(hull="surface", length="60")): assert send(**k).status_code == 400, k
+    i = send(hull="surface", length="200").json["id"]; m = wait(c, i); assert f"--wide={h['surface']['ratio']}" in arg(i) and m["hull"]["type"] == "surface" and m["given"] == [True, False, False]
+    j = c.post(f"/api/sim/models/{i}/retry").json["id"]; assert wait(c, j)["hull"] == m["hull"] and "--wide=" in arg(j)
+    i = send(hull="surface", length="200", width="30").json["id"]; m = wait(c, i); assert "--wide=0.1500" in arg(i) and "hull" not in m      # 已知寬度優先
+
+
+def test_hull_ratios_do_not_come_from_the_fleet():
+    """參考船不含艦艇庫的艦級，兩者的比較才算獨立檢驗。"""
+    F = json.loads((web.H / "fleet.json").read_text(encoding="utf8"))["classes"]; own = {(round(c["dims"][0]), round(c["dims"][1])) for c in F}; ships = [s for t in web.BEAM["types"].values() for s in t["ships"]]
+    assert len(ships) == 56 and all(s["rev"] for s in ships) and not own & {(round(s["length"]), round(s["beam"])) for s in ships} and not any("Type 0" in s["name"] for s in ships)
+    kind = {"001": "carrier", "002": "carrier", "003": "carrier", "075": "helo", "076": "helo"}; e = [abs(web.HULLS[kind.get(c["id"], "surface")]["ratio"] * c["dims"][0] / c["dims"][1] - 1) for c in F]; assert np.median(e) < .06 and max(e) < .26
