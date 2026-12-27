@@ -118,7 +118,7 @@ class Store:
         if code or not last.get("candidates"):
             tail = [x for x in (d / "build.log").read_text(encoding="utf8", errors="replace").splitlines() if x.strip()][-1:]; return self.update(i, state="failed", text="建立失敗：" + ("GPU 記憶體不足，請先關閉其他 GPU 程式" if tail and "out of memory" in tail[0] else tail[0][:200] if tail else "程式中斷"))
         m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
-        if src: m = self.update(i, source={**src, **{k: last[k] for k in ("removed", "faces", "cell", "sealed", "thin")}}, known=[m["known"][0] or last["length"], *m["known"][1:]], given=[k is not None for k in m["known"]]); (self.dir / i / f"source.{src['kind']}").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
+        if src: m = self.update(i, source={**src, **{k: last[k] for k in ("removed", "faces", "cell", "paired", "thin")}}, known=[m["known"][0] or last["length"], *m["known"][1:]], given=[k is not None for k in m["known"]]); (self.dir / i / f"source.{src['kind']}").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
         note = "完成"
         if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
             d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"], bool(src))

@@ -52,7 +52,7 @@ def test_import_from_the_page(stl, tmp_path):
         if m["state"] in ("ready", "failed"): break
         time.sleep(.1)
     assert m["state"] == "ready" and m["text"] == "完成" and m["dims"] == [100., 20., 10.] and m["given"] == [True, True, False] and len(m["shots"]) == 1, m
-    assert m["name"] == "測試艦｜STL" and m["source"] == dict(kind="stl", file="ship.stl", up="z", keep_all=False, origin="", removed=1, faces=38, cell=0, sealed=[False, False], thin=0) and not (tmp_path / "models" / i / "source.stl").exists()
+    assert m["name"] == "測試艦｜STL" and m["source"] == dict(kind="stl", file="ship.stl", up="z", keep_all=False, origin="", removed=1, faces=38, cell=0, paired=[False, False], thin=0) and not (tmp_path / "models" / i / "source.stl").exists()
     f = c.get("/api/sim/fleet").json["classes"][0]["model"]; assert f["id"] == i and f["source"]["kind"] == "stl"
     assert "STL" in m["note"] and c.get(u + "/outline").status_code == 200 and b"imported from STL" in c.get(u + "/model.obj").data
     j = json.loads(c.get(f"{u}/shots/{m['shots'][0]['id']}/json").data); assert "STL" in j["note"] and "照片" not in j["note"]
@@ -101,7 +101,7 @@ def test_diagonal_model_is_straightened_without_mirroring(tmp_path, angle):
 
 def test_too_many_triangles_are_simplified(tmp_path, monkeypatch):
     m = hull().subdivide().subdivide().subdivide().subdivide().subdivide(); p = tmp_path / "a.stl"; m.export(p); monkeypatch.setattr(import_stl, "MAX_FACES", 3000); V, F, _ = import_stl.read(p); v, f, cell = import_stl.coarsen(V, F, 100.); assert len(F) > 9000 and 100 < len(f) <= 3000 and 0 < cell < 5
-    t, n, _, used, shell = clean(p, 100.); assert shell == dict(sealed=[True, True], thin=0) and n == len(F) and used == cell and np.allclose(np.ptp(t.reshape(-1, 3), axis=0), (100, 20, 20), atol=2 * cell)
+    t, n, _, used, shell = clean(p, 100.); assert shell == dict(paired=[True, True], thin=0) and n == len(F) and used == cell and np.allclose(np.ptp(t.reshape(-1, 3), axis=0), (100, 20, 20), atol=2 * cell)
 
 
 def test_import_glb_without_length_and_record_origin(tmp_path):
@@ -119,6 +119,17 @@ def test_thin_plate_that_loses_its_thickness_is_reported(tmp_path, monkeypatch):
     m = trimesh.util.concatenate([hull(), trimesh.creation.box((40, .001, 10), trimesh.transformations.translation_matrix((0, 0, 13)))])
     for _ in range(5): m = m.subdivide()      # 每面一分為四，相鄰的面仍共用整條邊
     p = tmp_path / "a.stl"; m.export(p)
-    *_, cell, shell = clean(p, 100.); assert cell == 0 and shell == dict(sealed=[True, True], thin=0)
-    monkeypatch.setattr(import_stl, "MAX_FACES", 6000); *_, cell, shell = clean(p, 100.); plate = 2 * 40 * 10; assert cell > .001 and shell["sealed"][0] and np.isclose(shell["thin"], plate / m.area, rtol=.02)
-    m.update_faces(np.arange(len(m.faces)) > 0); m.export(p); assert clean(p, 100.)[4]["sealed"][0] is False
+    *_, cell, shell = clean(p, 100.); assert cell == 0 and shell == dict(paired=[True, True], thin=0)
+    monkeypatch.setattr(import_stl, "MAX_FACES", 6000); *_, cell, shell = clean(p, 100.); plate = 2 * 40 * 10; assert cell > .001 and shell["paired"][0] and np.isclose(shell["thin"], plate / m.area, rtol=.02)
+    m.update_faces(np.arange(len(m.faces)) > 0); m.export(p); assert clean(p, 100.)[4]["paired"][0] is False
+
+
+@pytest.mark.parametrize("gap,share", [(0, 1), (.03, 1), (.115, 1), (.135, 0), (.155, 0)])
+def test_thin_limit_is_one_cell(gap, share):
+    """兩片平行方板，跨度 0.5 m、網格 0.125 mm，間距以毫米計。"""
+    v = np.array([(x, y, z) for z in (0, gap / 1000) for x, y in ((0, 0), (.5, 0), (.5, .5), (0, .5))], float); f = np.array([(0, 1, 2), (0, 2, 3)]); f = np.concatenate([f, f[:, ::-1] + (4 if gap else 0)]); assert np.isclose(import_stl.thin(v, f, .000125), share)
+
+
+def test_paired_edges_do_not_mean_a_closed_solid():
+    f = np.array([(0, 1, 2), (0, 2, 3)]); assert not import_stl.paired(f) and import_stl.paired(np.concatenate([f, f[:, ::-1]]))      # 零厚度的雙面片會通過
+    b = np.asarray(trimesh.creation.box((1, 1, 1)).faces); x, y, z = b[0]; assert import_stl.paired(b) and not import_stl.paired(np.concatenate([b[1:], [(x, 8, z), (8, y, z)]]))      # T 接點不會通過
