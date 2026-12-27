@@ -15,9 +15,9 @@ sys.path[:0] = [str(H.parent / "iceye_web"), str(H.parent / "labeling")]
 import screen  # noqa: E402
 from catalog import load_local  # noqa: E402
 from imagery import GDAL_OPTIONS, Viewer  # noqa: E402
-from sealevel import geoid, ground_shift  # noqa: E402
+from sealevel import geoid, ground_shift, sea_position  # noqa: E402
 
-VERSION = "cfar-4"
+VERSION = "cfar-5"
 
 
 @dataclass(frozen=True)
@@ -110,16 +110,16 @@ class Scene:
         self.px = math.sqrt(self.col_m * self.row_m * self.factor[0] * self.factor[1])
         with rasterio.Env(**screen.ENV): self.sea, self.inside, self.dist, self.T, _, _ = screen.surface(shape(record["footprint"]), ocean)
         with rasterio.Env(**GDAL_OPTIONS), rasterio.open(q.path) as d: self.meta = json.loads(d.tags().get("ICEYE_PROPERTIES", "{}"))
-        # 影像以整景平均高度定位；海面較低，實際位置較靠近雷達（列較小）。位移 = 高度差 / tan(入射角)
+        # 影像以整景平均高度定位；海面較低，實際位置較靠近雷達（列較小）
         if self.meta.get("iceye:orientation") != "shadows-down": raise ValueError("影像方向不是 shadows-down，無法修正海面位置")
         self.height, self.stripmap = L.gcp_height - geoid(*L.center), record["mode"] == "stripmap"
 
     def lift(self, row):
-        """海面目標應減去的全解析度列數。第一列為近距離。"""
+        """海面目標應減去的全解析度列數（只有距離方向；斜看時還有方位分量，定位請用 sea_lonlat）。第一列為近距離。"""
         return ground_shift(self.height, *(self.meta[f"iceye:incidence_angle_{k}"] for k in ("near", "far")), np.asarray(row, float) / self.product.shape[0]) / self.row_m
 
     def sea_lonlat(self, y, x):  # 此層像素 → 海面上的實際經緯度
-        r, c = self.full(y, x); return self.product.locator.to_lonlat(r - self.lift(r), c)
+        L = self.product.locator; return sea_position(self.meta["iceye:rpc"], *L.to_lonlat(*self.full(y, x)), L.gcp_height, L.gcp_height - self.height)
 
     def full(self, y, x):  # 此層像素 → 全解析度像素
         return (np.asarray(y) + .5) * self.factor[0] - .5, (np.asarray(x) + .5) * self.factor[1] - .5

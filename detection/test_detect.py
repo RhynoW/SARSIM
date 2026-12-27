@@ -47,6 +47,15 @@ def test_sea_targets_move_toward_the_radar_when_reference_height_is_high():
     assert abs(s.lift(500) * 2 - 229 / np.tan(np.radians(15))) < 1 and s.lift(0) > s.lift(999) > 0
 
 
+def test_sea_lonlat_solves_the_rpc_at_sea_height():
+    one = [1.] + [0.] * 19; rpc = dict(long_off=10., long_scale=1., lat_off=50., lat_scale=1., height_off=0., height_scale=1.)
+    for k, a in (("line", (0, -1e5, -2)), ("samp", (1e5, 0, .9))): rpc |= {k + "_off": 0., k + "_scale": 1., k + "_num_coeff": [0., *a] + [0.] * 16, k + "_den_coeff": one}
+    s = Scene.__new__(Scene); s.height, s.factor, s.meta = 30, (1, 1), {"iceye:rpc": rpc}
+    s.product = type("P", (), dict(locator=type("L", (), dict(gcp_height=80., to_lonlat=staticmethod(lambda r, c: (10 + (c - 72) / 1e5, 50 - (r + 160) / 1e5))))()))
+    lon, lat = s.sea_lonlat(np.array([500.]), np.array([700.])); L = s.product.locator.to_lonlat(500 - 60, 700 + 27)  # 高 30 m：列減 60、行加 27
+    assert abs(lon[0] - L[0]) < 1e-8 and abs(lat[0] - L[1]) < 1e-8
+
+
 def test_very_bright_ship_with_uneven_body_stays_in_one_box():
     P = sea(); P[449:451, 250:650] *= 30; P[442:458, 390:510] = sea()[442:458, 390:510]; P = ship(P, 450, 450, 240, 32, 22)
     for x in (396, 420, 450, 480, 505): P[446:454, x - 2:x + 3] *= 10 ** 2.6  # 強散射點；船身比它們暗 26 dB

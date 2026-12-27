@@ -4,13 +4,25 @@ import numpy as np
 import pytest
 
 import sealevel
-from sealevel import INLAND, SeaLevel, geoid, ground_shift
+from sealevel import INLAND, SeaLevel, geoid, ground_shift, rpc_pixel, sea_position
 from test_imagery import H, W, pixels, scene, truth, viewer  # noqa: F401
 
 
+UP, SIDE = 2.0, 0.9  # 每升高 1 公尺，影像位置往上、往右移的像素數（斜看時兩者都有）
+
+
+def make_rpc():
+    """與 test_imagery.truth 一致的線性 RPC，加上高度造成的列、行偏移。"""
+    a = np.linalg.inv([[2e-6, 1e-5], [-9e-6, 2e-6]])  # (經度差, 緯度差) → (列, 行)
+    one, rpc = [1.0] + [0.0] * 19, {"long_off": 121.0, "long_scale": 1.0, "lat_off": 23.0, "lat_scale": 1.0, "height_off": 50.0, "height_scale": 1.0}
+    for k, (lon, lat), up in (("line", a[0], -UP), ("samp", a[1], SIDE)):
+        rpc |= {k + "_off": 0.0, k + "_scale": 1.0, k + "_num_coeff": [0.0, lon, lat, up] + [0.0] * 16, k + "_den_coeff": one}
+    return rpc
+
+
 @pytest.fixture
-def angles(monkeypatch):
-    p = {"iceye:incidence_angle_near": 20.0, "iceye:incidence_angle_far": 24.0, "iceye:orientation": "shadows-down"}
+def props(monkeypatch):
+    p = {"iceye:rpc": make_rpc()}
     calls = []
     monkeypatch.setattr(sealevel, "product_properties", lambda s, path: calls.append(1) or p)
     p["calls"] = calls
@@ -23,34 +35,46 @@ def test_geoid_matches_published_values():
     assert abs(geoid(180, 10) - geoid(-180, 10)) < 1e-6 and np.isfinite([geoid(0, 90), geoid(0, -90), geoid(179.99, -89.99)]).all()
 
 
-def test_sea_target_moves_toward_the_radar(viewer, scene, angles):
+def test_sea_target_moves_in_both_axes(viewer, scene, props):
     product = viewer.product(scene, "GRD")
     lon, lat = (float(v) for v in truth(600, 700))
     r = SeaLevel().at(scene, product, lon, lat)
     height = 50 - geoid(lon, lat)
-    assert height > 0 and abs(r["shift_m"] - height / math.tan(math.radians(22))) < 1
+    assert height > 0 and r["height_m"] == round(height, 1)
     row, col = product.locator.to_pixel(r["lon"], r["lat"])
-    assert row < 600 and abs(col - 700) < 0.1  # 近距離在第一列，海面低於定位高度時往上移
+    # 海面低於定位高度：影像把目標畫得太低、太左，修正要往上、往右
+    assert abs(row - (600 - UP * height)) < 0.5 and abs(col - (700 + SIDE * height)) < 0.5
     d = math.hypot((r["lon"] - lon) * 111320 * math.cos(math.radians(lat)), (r["lat"] - lat) * 110574)
-    assert abs(d - r["shift_m"]) < 1
+    assert abs(d - r["shift_m"]) < 0.1
+
+
+def test_sea_position_inverts_the_rpc_and_crosses_the_antimeridian():
+    rpc = make_rpc()
+    lon, lat = np.array([121.001, 121.01]), np.array([22.999, 22.99])
+    x, y = sea_position(rpc, lon, lat, 50, 20)
+    assert np.allclose(rpc_pixel(rpc, x, y, 20), rpc_pixel(rpc, lon, lat, 50), atol=1e-4)
+    assert np.allclose(sea_position(rpc, lon, lat, 50, 50), (lon, lat), atol=1e-9)
+    rpc["long_off"] = 179.999
+    a, b = (sea_position(rpc, v, 22.99, 50, 20)[0] for v in (180.001, -179.999))
+    assert abs((a - b) - 360) < 1e-9
 
 
 def test_shift_changes_sign_and_shrinks_with_range():
     assert ground_shift(100, 15, 30, 0) > ground_shift(100, 15, 30, 1) > 0 > ground_shift(-5, 15, 30, .5)
 
 
-def test_not_applied_when_inland_or_unknown_geometry(viewer, scene, angles):
+def test_not_applied_when_inland_or_without_rpc(viewer, scene, props):
     product = viewer.product(scene, "GRD")
     assert len(INLAND) > 300 and SeaLevel().at({**scene, "id": next(iter(INLAND))}, product, 121, 23) is None
-    angles["iceye:orientation"] = "other"
+    props["iceye:rpc"] = None
     assert SeaLevel().at(scene, product, 121.005, 22.995) is None
     assert SeaLevel().at({**scene, "assets": {}}, product, 121.005, 22.995) is None
 
 
-def test_angles_are_read_once_but_failures_are_retried(viewer, scene, angles, monkeypatch):
+def test_rpc_is_read_once_but_failures_are_retried(viewer, scene, props, monkeypatch):
     product, s = viewer.product(scene, "GRD"), SeaLevel()
     s.at(scene, product, 121.005, 22.995), s.at(scene, product, 121.006, 22.995)
-    assert len(angles["calls"]) == 1
+    assert len(props["calls"]) == 1
     s, good = SeaLevel(), sealevel.product_properties
     monkeypatch.setattr(sealevel, "product_properties", lambda *a: (_ for _ in ()).throw(OSError("offline")))
     with pytest.raises(OSError):
