@@ -7,6 +7,7 @@ labeling/labels/**/*.bak
 labeling/labels/**/*.tmp
 labeling/dist/
 detection/cache/
+SAR訓練教材/cache/
 detection/external/
 detection/runs/
 simulator/external/
