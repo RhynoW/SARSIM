@@ -244,3 +244,13 @@ def test_hull_ratios_do_not_come_from_the_fleet():
     F = json.loads((web.H / "fleet.json").read_text(encoding="utf8"))["classes"]; own = {(round(c["dims"][0]), round(c["dims"][1])) for c in F}; ships = [s for t in web.BEAM["types"].values() for s in t["ships"]]
     assert len(ships) == 56 and all(s["rev"] for s in ships) and not own & {(round(s["length"]), round(s["beam"])) for s in ships} and not any("Type 0" in s["name"] for s in ships)
     kind = {"001": "carrier", "002": "carrier", "003": "carrier", "075": "helo", "076": "helo"}; e = [abs(web.HULLS[kind.get(c["id"], "surface")]["ratio"] * c["dims"][0] / c["dims"][1] - 1) for c in F]; assert np.median(e) < .06 and max(e) < .26
+    text = lambda s: s["source_text"]["beam"]; assert all(text(s) and s["source_text"]["length"] and s["beam_basis"] for s in ships)      # 保留條目的原始單位與寬度定義
+
+
+@pytest.mark.parametrize("text", [None, "{"])
+def test_missing_reference_ships_only_disable_the_estimate(tmp_path, monkeypatch, capsys, text):
+    p = tmp_path / "beam.json"
+    if text: p.write_text(text)
+    B = web.references(p); assert B["types"] == {} and "船型推估" in capsys.readouterr().err
+    monkeypatch.setattr(web, "BEAM", B); monkeypatch.setattr(web, "HULLS", {}); c = make(tmp_path); assert c.get("/api/sim/options").json["hulls"] == {} and post(c, photo(), hull="surface", length="200").status_code == 400
+    m = wait(c, post(c, photo(), length="200", width="30").json["id"]); assert m["state"] == "ready" and m["dims"][:2] == [200, 30]

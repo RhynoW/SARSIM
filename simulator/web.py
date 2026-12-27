@@ -28,7 +28,13 @@ IMPORTED = "模擬影像，不是實際觀測。模型由 {} 檔匯入，形狀�
 NOTE = "模擬影像，不是實際觀測。模型由照片推測，看不到的面是程式猜測；亮度未校準，平坦金屬面只依少數真實船艦粗略調整。"
 
 
-BEAM = json.loads((H / "beam.json").read_text(encoding="utf8"))
+def references(path=H / "beam.json"):
+    """參考船資料（選用）。缺檔或損壞時只停用船型推估，不影響直接填尺寸與網站其他功能。"""
+    try: return json.loads(path.read_text(encoding="utf8"))
+    except (OSError, ValueError) as x: print(f"未啟用船型推估：{path.name} 無法讀取（{x}）", file=sys.stderr); return dict(min_length=100, types={})
+
+
+BEAM = references()
 HULLS = {k: dict(label=t["label"], ratio=round(float(np.median(r)), 4), low=round(float(min(r)), 3), high=round(float(max(r)), 3)) for k, t in BEAM["types"].items() for r in [[s["beam"] / s["length"] for s in t["ships"]]]}      # 船型 → 同類船的寬長比
 
 
@@ -112,7 +118,7 @@ class Store:
         if code or not last.get("candidates"):
             tail = [x for x in (d / "build.log").read_text(encoding="utf8", errors="replace").splitlines() if x.strip()][-1:]; return self.update(i, state="failed", text="建立失敗：" + ("GPU 記憶體不足，請先關閉其他 GPU 程式" if tail and "out of memory" in tail[0] else tail[0][:200] if tail else "程式中斷"))
         m = self.update(i, state="running", text="產生 SAR 影像", done=.99, candidates=last["candidates"], chosen=last["chosen"], seconds=last.get("seconds"))
-        if src: m = self.update(i, source={**src, **{k: last[k] for k in ("removed", "faces", "cell")}}, known=[m["known"][0] or last["length"], *m["known"][1:]], given=[k is not None for k in m["known"]]); (self.dir / i / f"source.{src['kind']}").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
+        if src: m = self.update(i, source={**src, **{k: last[k] for k in ("removed", "faces", "cell", "sealed", "thin")}}, known=[m["known"][0] or last["length"], *m["known"][1:]], given=[k is not None for k in m["known"]]); (self.dir / i / f"source.{src['kind']}").unlink(missing_ok=True)      # 上傳檔的副本，已轉成網格
         note = "完成"
         if m["known"][0]:                                    # 已知長度：缺少的寬、高依照片比例，並直接產生第一張影像
             d, note = estimate(m["known"], last["candidates"][last["chosen"]]["extent"], bool(src))

@@ -1,5 +1,5 @@
 {
- "note": "同類船的全長與最大寬（公尺，含飛行甲板；依條目所列）。寬長比取中位數，供未填寬度時推估。不含艦艇庫的 12 級，因此可用艦艇庫檢驗。來源：英文維基百科，rev 為取用的版本（https://en.wikipedia.org/?oldid=…），2026-12-27 讀取。",
+ "note": "同類船的全長與最大寬（公尺，含飛行甲板；依條目所列）。寬長比取中位數，供未填寬度時推估。不含艦艇庫的 12 級，因此可用艦艇庫檢驗。來源：英文維基百科，rev 為取用的版本（https://en.wikipedia.org/?oldid=…），2026-12-27 讀取。source_text 是條目資訊欄的原文，保留原始單位；beam_basis 是所取寬度的定義，多數條目沒有註明，因此同一船型內可能混有船體寬與飛行甲板寬。",
  "min_length": 100,
  "types": {
   "surface": {
@@ -9,121 +9,221 @@
      "name": "Arleigh Burke-class destroyer",
      "length": 155.3,
      "beam": 20.1,
-     "rev": 1392031856
+     "rev": 1392031856,
+     "source_text": {
+      "length": "* Flights I & II: {{cvt|505|ft}} * Flights IIA & III: {{cvt|509.5|ft}}",
+      "beam": "{{cvt|66|ft}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Zumwalt-class destroyer",
      "length": 185.9,
      "beam": 24.6,
-     "rev": 1385914794
+     "rev": 1385914794,
+     "source_text": {
+      "length": "{{cvt|610|ft|m}}",
+      "beam": "{{cvt|80.7|ft|m}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Type 45 destroyer",
      "length": 152.4,
      "beam": 21.2,
-     "rev": 1390291789
+     "rev": 1390291789,
+     "source_text": {
+      "length": "{{convert|152.4|m|ft|abbr=on}}",
+      "beam": "{{convert|21.2|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Horizon-class frigate",
      "length": 152.9,
      "beam": 20.3,
-     "rev": 1378722712
+     "rev": 1378722712,
+     "source_text": {
+      "length": "* {{convert|152.87|m|ftin|abbr=on}} [[length overall|LOA]] * {{convert|141.7|m|ft|abbr=on}} [[length between perpendiculars|LPP]]",
+      "beam": "{{convert|20.3|m|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Maya-class destroyer",
      "length": 170,
      "beam": 21,
-     "rev": 1388957110
+     "rev": 1388957110,
+     "source_text": {
+      "length": "{{convert|170|m|ftin|abbr=on}}",
+      "beam": "{{convert|21|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Sejong the Great-class destroyer",
      "length": 166,
      "beam": 21.4,
-     "rev": 1392990856
+     "rev": 1392990856,
+     "source_text": {
+      "length": "* Batch I: {{convert|166|m|ftin|abbr=on}} * Batch II: {{convert|170|m|ftin|abbr=on}}",
+      "beam": "{{convert|21.4|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Supply-class fast combat support ship",
      "length": 229.8,
      "beam": 32.6,
-     "rev": 1374270143
+     "rev": 1374270143,
+     "source_text": {
+      "length": "{{convert|754|ft|m|1|abbr=on}} (overall)",
+      "beam": "{{convert|107|ft|m|1|abbr=on}} (extreme beam)"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "Henry J. Kaiser-class oiler",
      "length": 206.3,
      "beam": 29.7,
-     "rev": 1384629148
+     "rev": 1384629148,
+     "source_text": {
+      "length": "{{convert|677|ft|m|abbr=on|1}}",
+      "beam": "{{convert|97|ft|5|in|m|abbr=on|1}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Lewis and Clark-class dry cargo ship",
      "length": 210,
      "beam": 32.3,
-     "rev": 1374251462
+     "rev": 1374251462,
+     "source_text": {
+      "length": "689 ft 0 in (210 m) overall",
+      "beam": "106 ft 0 in (32.3 m)"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "San Antonio-class amphibious transport dock",
      "length": 208.5,
      "beam": 32.0,
-     "rev": 1378518354
+     "rev": 1378518354,
+     "source_text": {
+      "length": "{{convert|684|ft|m|0|abbr=on}}",
+      "beam": "{{convert|105|ft|m|0|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Mercy-class hospital ship",
      "length": 272.5,
      "beam": 32.2,
-     "rev": 1392158603
+     "rev": 1392158603,
+     "source_text": {
+      "length": "{{Convert|894|ft|m|abbr=on}}",
+      "beam": "{{Convert|105|ft|7|in|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Berlin-class replenishment ship",
      "length": 173.7,
      "beam": 24,
-     "rev": 1386493193
+     "rev": 1386493193,
+     "source_text": {
+      "length": "{{convert|173.7|m|ftin|abbr=on}}",
+      "beam": "{{convert|24|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Tide-class tanker",
      "length": 200.9,
      "beam": 28.6,
-     "rev": 1392250240
+     "rev": 1392250240,
+     "source_text": {
+      "length": "{{convert|200.9|m|ftin|abbr=on}}",
+      "beam": "{{convert|28.6|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Mashū-class replenishment ship",
      "length": 221,
      "beam": 27,
-     "rev": 1327668789
+     "rev": 1327668789,
+     "source_text": {
+      "length": "{{convert|221|m|abbr=on}}",
+      "beam": "{{convert|27.0|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Ōsumi-class tank landing ship",
      "length": 178,
      "beam": 25.8,
-     "rev": 1372221426
+     "rev": 1372221426,
+     "source_text": {
+      "length": "{{cvt|178|m|ftin}}",
+      "beam": "{{cvt|25.8|m|ftin}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Rotterdam-class amphibious transport dock",
      "length": 166,
      "beam": 27,
-     "rev": 1387488984
+     "rev": 1387488984,
+     "source_text": {
+      "length": "* {{cvt|166|m|ftin}} ( Rotterdam ) * {{cvt|176.35|m|ftin}} ( Johan de Witt )",
+      "beam": "* {{cvt|27|m|ftin}} ( Rotterdam ) * {{cvt|29.2|m|ftin}} ( Johan de Witt )"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Albion-class landing platform dock",
      "length": 176,
      "beam": 28.9,
-     "rev": 1392092679
+     "rev": 1392092679,
+     "source_text": {
+      "length": "{{convert|176|m|abbr=on}}",
+      "beam": "{{convert|28.9|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Slava-class cruiser",
      "length": 186.4,
      "beam": 20.8,
-     "rev": 1393224697
+     "rev": 1393224697,
+     "source_text": {
+      "length": "{{convert|186.4|m|ftin|abbr=on}}",
+      "beam": "{{convert|20.8|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Atago-class destroyer",
      "length": 165,
      "beam": 21,
-     "rev": 1384857277
+     "rev": 1384857277,
+     "source_text": {
+      "length": "{{convert|165.0|m|ftin|abbr= on}}",
+      "beam": "{{convert|21.0|m|ftin|abbr= on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Deepak-class fleet tanker",
      "length": 175,
      "beam": 25,
-     "rev": 1380528507
+     "rev": 1380528507,
+     "source_text": {
+      "length": "{{cvt|175|m|ftin}}",
+      "beam": "{{cvt|25|m|ftin}}"
+     },
+     "beam_basis": "條目未註明"
     }
    ]
   },
@@ -134,61 +234,111 @@
      "name": "America-class amphibious assault ship",
      "length": 257.3,
      "beam": 32.3,
-     "rev": 1391000157
+     "rev": 1391000157,
+     "source_text": {
+      "length": "{{convert|844|ft|abbr=on}}",
+      "beam": "{{convert|106|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Wasp-class amphibious assault ship",
      "length": 257,
      "beam": 31.8,
-     "rev": 1383497874
+     "rev": 1383497874,
+     "source_text": {
+      "length": "{{convert|257|m|abbr=on|disp=flip}}",
+      "beam": "{{convert|31.8|m|abbr=on|disp=flip}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Izumo-class helicopter destroyer",
      "length": 248,
      "beam": 38,
-     "rev": 1392110934
+     "rev": 1392110934,
+     "source_text": {
+      "length": "{{convert|248|m|ftin|abbr=on}}",
+      "beam": "{{convert|38|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Hyūga-class helicopter destroyer",
      "length": 197,
      "beam": 33,
-     "rev": 1370747736
+     "rev": 1370747736,
+     "source_text": {
+      "length": "{{convert|197|m|abbr=on}}",
+      "beam": "{{convert|33|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Mistral-class landing helicopter dock",
      "length": 199,
      "beam": 32,
-     "rev": 1371738790
+     "rev": 1371738790,
+     "source_text": {
+      "length": "{{convert|199|m|ftin|abbr=on}}",
+      "beam": "{{convert|32|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Spanish ship Juan Carlos I",
      "length": 230.8,
      "beam": 32,
-     "rev": 1380634284
+     "rev": 1380634284,
+     "source_text": {
+      "length": "{{convert|230.82|m|ftin|abbr= on}}",
+      "beam": "{{convert|32|m|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Dokdo-class amphibious assault ship",
      "length": 199,
      "beam": 31,
-     "rev": 1371721145
+     "rev": 1371721145,
+     "source_text": {
+      "length": "{{convert|199|m|ftin|abbr=on}}",
+      "beam": "{{convert|31|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "HMS Ocean (L12)",
      "length": 203.4,
      "beam": 35,
-     "rev": 1382487982
+     "rev": 1382487982,
+     "source_text": {
+      "length": "203.4 m (667 ft)",
+      "beam": "35 m (115 ft)"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Italian aircraft carrier Cavour",
      "length": 244,
      "beam": 39,
-     "rev": 1390666225
+     "rev": 1390666225,
+     "source_text": {
+      "length": "*{{convert|244|m|ftin|abbr=on}} [[length overall|LOA]]",
+      "beam": "* {{convert|29.1|m|ftin|abbr=on}} * {{convert|39|m|ftin|abbr=on}} moulded breadth"
+     },
+     "beam_basis": "型寬"
     },
     {
      "name": "Tarawa-class amphibious assault ship",
      "length": 254.2,
      "beam": 40.2,
-     "rev": 1393131016
+     "rev": 1393131016,
+     "source_text": {
+      "length": "{{convert|834|ft}}",
+      "beam": "{{convert|131.9|ft}}"
+     },
+     "beam_basis": "條目未註明"
     }
    ]
   },
@@ -199,55 +349,100 @@
      "name": "Gerald R. Ford-class aircraft carrier",
      "length": 337.1,
      "beam": 78.0,
-     "rev": 1390248877
+     "rev": 1390248877,
+     "source_text": {
+      "length": "{{convert|1092|ft|m|abbr=on}} – {{convert|1106|ft|m|abbr=on}}",
+      "beam": "*{{convert|256|ft|abbr=on}} (flight deck) *{{convert|134|ft|abbr=on}} (waterline)"
+     },
+     "beam_basis": "飛行甲板"
     },
     {
      "name": "French aircraft carrier Charles de Gaulle",
      "length": 261.5,
      "beam": 64.4,
-     "rev": 1387685736
+     "rev": 1387685736,
+     "source_text": {
+      "length": "{{convert|261.5|m|ftin|abbr=on}} [[Length overall|LOA]]",
+      "beam": "* Overall: {{convert|64.36|m|ftin|abbr=on}} * Waterline: {{convert|31.5|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "Queen Elizabeth-class aircraft carrier",
      "length": 284,
      "beam": 73,
-     "rev": 1393151000
+     "rev": 1393151000,
+     "source_text": {
+      "length": "{{Convert|284|m|abbr=on}}",
+      "beam": "*{{convert|39|m|ft|abbr=on}} waterline * {{convert|73|m|ft|abbr=on}} overall"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "INS Vikrant (2013)",
      "length": 262.5,
      "beam": 62,
-     "rev": 1389855762
+     "rev": 1389855762,
+     "source_text": {
+      "length": "{{convert|262.5|m|ft|abbr=on}}",
+      "beam": "{{convert|62|m|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "INS Vikramaditya",
      "length": 284,
      "beam": 61,
-     "rev": 1389001570
+     "rev": 1389001570,
+     "source_text": {
+      "length": "{{Convert|284|m|ft}} (overall)",
+      "beam": "{{convert|61|m|ft}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Kitty Hawk-class aircraft carrier",
      "length": 325.8,
      "beam": 76.8,
-     "rev": 1375963932
+     "rev": 1375963932,
+     "source_text": {
+      "length": "* {{convert|1069|ft|m|abbr=on}} overall * {{convert|990|ft|m|abbr=on}} waterline",
+      "beam": "* {{convert|130|ft|m|abbr=on}} waterline * {{convert|252|ft|m|abbr=on}} extreme"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "Forrestal-class aircraft carrier",
      "length": 326.1,
      "beam": 72.5,
-     "rev": 1376538363
+     "rev": 1376538363,
+     "source_text": {
+      "length": "* {{convert|326.1|m|ftin|disp=flip|abbr=on}} overall * {{convert|301.7|m|ftin|disp=flip|abbr=on}} waterline",
+      "beam": "* {{convert|238|ft|m|abbr=on}} extreme width * {{convert|129|ft|4|in|m|abbr=on}} waterline"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "USS Enterprise (CVN-65)",
      "length": 342.3,
      "beam": 78.4,
-     "rev": 1393354699
+     "rev": 1393354699,
+     "source_text": {
+      "length": "*{{cvt|1123|ft}} (after refit) *{{cvt|1088|ft}} (original)",
+      "beam": "*{{cvt|132.8|ft}} (waterline) * {{cvt|257.2|ft}} (extreme)"
+     },
+     "beam_basis": "最大寬"
     },
     {
      "name": "Clemenceau-class aircraft carrier",
      "length": 265,
      "beam": 51.2,
-     "rev": 1344121867
+     "rev": 1344121867,
+     "source_text": {
+      "length": "{{convert|265|m|ft|0|abbr=on}}",
+      "beam": "{{convert|51.2|m|ft|0|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     }
    ]
   },
@@ -258,103 +453,188 @@
      "name": "MV Ever Given",
      "length": 399.9,
      "beam": 58.8,
-     "rev": 1373511495
+     "rev": 1373511495,
+     "source_text": {
+      "length": "{{convert|399.94|m|ftin|abbr=on}}",
+      "beam": "{{convert|58.8|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Emma Mærsk",
      "length": 397,
      "beam": 56,
-     "rev": 1341515324
+     "rev": 1341515324,
+     "source_text": {
+      "length": "{{convert|397|m|ftin|abbr=on}}",
+      "beam": "{{convert|56|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MSC Oscar",
      "length": 395.4,
      "beam": 59,
-     "rev": 1375800957
+     "rev": 1375800957,
+     "source_text": {
+      "length": "{{convert|395.4|m|abbr=on}}",
+      "beam": "{{convert|59|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Triple E-class container ship",
      "length": 399.2,
      "beam": 58.6,
-     "rev": 1339895612
+     "rev": 1339895612,
+     "source_text": {
+      "length": "{{convert|399.2|m|ftin|abbr=on}}",
+      "beam": "{{convert|58.6|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV Dali",
      "length": 299.9,
      "beam": 48.2,
-     "rev": 1391924274
+     "rev": 1391924274,
+     "source_text": {
+      "length": "{{cvt|299.92|m|ft|0}}",
+      "beam": "{{cvt|48.2|m|ftin}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Valemax",
      "length": 362,
      "beam": 65,
-     "rev": 1391166684
+     "rev": 1391166684,
+     "source_text": {
+      "length": "{{convert|360|-|362|m|ft|0|abbr=on}}",
+      "beam": "{{convert|65|m|ft|0|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Exxon Valdez",
      "length": 300.8,
      "beam": 50.6,
-     "rev": 1391302737
+     "rev": 1391302737,
+     "source_text": {
+      "length": "{{cvt|987|ft}} overall",
+      "beam": "{{cvt|166|ft}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "TI-class supertanker",
      "length": 380,
      "beam": 68,
-     "rev": 1378578900
+     "rev": 1378578900,
+     "source_text": {
+      "length": "{{convert|380|m|ftin|abbr=on}} [[Length overall|o/a]]",
+      "beam": "{{convert|68|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Q-Max",
      "length": 345,
      "beam": 53.8,
-     "rev": 1376148759
+     "rev": 1376148759,
+     "source_text": {
+      "length": "{{convert|345|m|ft|0|abbr=on}}",
+      "beam": "{{convert|53.8|m|ft|0|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV Derbyshire",
      "length": 294.2,
      "beam": 44.3,
-     "rev": 1390287965
+     "rev": 1390287965,
+     "source_text": {
+      "length": "{{cvt|294.2|m|ftin}}",
+      "beam": "{{cvt|44.3|m|ftin}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "SS Edmund Fitzgerald",
      "length": 222.2,
      "beam": 22.9,
-     "rev": 1392785378
+     "rev": 1392785378,
+     "source_text": {
+      "length": "* {{cvt|729|ft}} [[Length overall|overall]] * {{cvt|711|ft}} [[Length between perpendiculars|between perpendiculars]]",
+      "beam": "{{cvt|75|ft}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV Tricolor",
      "length": 190,
      "beam": 32.2,
-     "rev": 1385600407
+     "rev": 1385600407,
+     "source_text": {
+      "length": "{{convert|190|m|ft|abbr=on}}",
+      "beam": "{{convert|32.2|m|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "Seawise Giant",
      "length": 458.4,
      "beam": 68.6,
-     "rev": 1393397830
+     "rev": 1393397830,
+     "source_text": {
+      "length": "{{convert|458.45|m|ft|2|abbr=on}}",
+      "beam": "{{convert|68.6|m|ft|2|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV Golden Ray",
      "length": 199.9,
      "beam": 35.4,
-     "rev": 1364840053
+     "rev": 1364840053,
+     "source_text": {
+      "length": "{{convert|199.95|m|ftin|abbr=on}}",
+      "beam": "{{convert|35.40|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV Rena",
      "length": 236,
      "beam": 32.2,
-     "rev": 1387929503
+     "rev": 1387929503,
+     "source_text": {
+      "length": "{{convert|236|m|abbr=on}}",
+      "beam": "{{convert|32.2|m|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "MV X-Press Pearl",
      "length": 186,
      "beam": 34.8,
-     "rev": 1387795657
+     "rev": 1387795657,
+     "source_text": {
+      "length": "{{convert|186.0|m|ftin|abbr=on}}",
+      "beam": "{{convert|34.8|m|ftin|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     },
     {
      "name": "SS El Faro",
      "length": 241,
      "beam": 28.6,
-     "rev": 1390661180
+     "rev": 1390661180,
+     "source_text": {
+      "length": "{{convert|241|m|ft|abbr=on}} (after lengthening)",
+      "beam": "{{Convert|28.6|m|ft|abbr=on}}"
+     },
+     "beam_basis": "條目未註明"
     }
    ]
   }

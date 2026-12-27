@@ -76,6 +76,20 @@ def coarsen(v, f, length, limit=None):
         cell *= 1.3
 
 
+def sealed(f):
+    """外殼是否封閉：每條邊都由偶數個面共用。零件相接處可能有四個面共用一條邊，仍算封閉。"""
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1).astype(np.int64); return not (np.unique(e @ np.array([1 << 32, 1]), return_counts=True)[1] % 2).any()
+
+
+def thin(v, f, cell):
+    """厚度或間隙小於 cell 的表面占總面積的比例：由每面中心沿法線兩側找一格內的另一面。這些表面簡化後可能併成單片。
+    併攏後正反兩面的對角線若不同，每條邊仍然成對，所以只看 sealed 會漏掉。"""
+    wp.init(); v = v - v.mean(0); t = v[f]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); A = np.linalg.norm(n, axis=1); k = np.flatnonzero(A > 1e-12); m = n[k] / A[k, None]; c = t[k].mean(1); near = np.zeros(len(k), bool); step = max(2e-5, 6e-7 * float(np.ptp(v, axis=0).max()))      # step 略大於單精度誤差
+    W = wp.Mesh(wp.array(v.astype("float32"), dtype=wp.vec3), wp.array(np.asarray(f, "int32").ravel(), dtype=wp.int32))
+    for s in (-1, 1): hit = wp.zeros(len(k), dtype=int); wp.launch(cast, len(k), inputs=[W.id, wp.array((c + s * step * m).astype("float32"), dtype=wp.vec3), wp.array((s * m).astype("float32"), dtype=wp.vec3), float(cell), hit]); near |= hit.numpy() == 1
+    return float(A[k][near].sum() / A[k].sum())
+
+
 def straighten(v):
     """長軸轉到沿 x。模型在檔案中斜放時，外框的長寬不是船的長寬；明顯斜放（最小外接矩形小於外框的 85%）才轉正。"""
     e = np.ptp(v, axis=0); (_, (a, b), t) = cv2.minAreaRect(cv2.convexHull(((v - v.mean(0))[:, :2] / e.max()).astype("float32")))
@@ -97,7 +111,8 @@ def read(path):
 
 def clean(path, length=None, up="z", keep_all=False):
     """讀取並整理。長度為 None 時採用檔案記錄的公尺數（限 GLB）。
-    回傳 (三角形（公尺，長邊沿 x、z 向上）, 原始面數, 移除的零件數, 簡化的格子大小（公尺，0 為未簡化）)。"""
+    回傳 (三角形（公尺，長邊沿 x、z 向上）, 原始面數, 移除的零件數, 簡化的格子大小（公尺，0 為未簡化）, 殼況)。
+    殼況：sealed 為 [簡化前, 簡化後] 是否封閉；thin 為厚度或間隙小於格子的面積比例，未簡化時為 0。"""
     v, f, name = read(path); count = len(f)
     if not length and name != "GLB": raise ValueError(f"請填長度：{name} 檔沒有記錄單位")
     if up == "y": v = np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1)
@@ -107,13 +122,13 @@ def clean(path, length=None, up="z", keep_all=False):
     if e.min() < 1e-4 * e.max() or not e.max() > 0: raise ValueError(f"{name} 檔是平面，不是立體模型")
     v = straighten(v); size = float(np.ptp(v[:, 0]))
     if not length and not SIZE[0] <= size <= SIZE[1]: raise ValueError(f"檔案記錄的長度為 {size:.3g} m，超出可用範圍（{SIZE[0]:g}–{SIZE[1]:g} m），請自行填入長度")
-    length = length or size; v, f, cell = coarsen((v - v.min(0)) * (length / size), f, length); return exposed(flatten(v, f), f), count, gone, cell
+    length = length or size; v = (v - v.min(0)) * (length / size); V, F, cell = coarsen(v, f, length); before = sealed(f); shell = dict(sealed=[before, sealed(F) if cell else before], thin=round(thin(v, f, cell), 4) if cell else 0.); v, f = V, F; return exposed(flatten(v, f), f), count, gone, cell, shell
 
 
 def main(folder, length="", up="z", keep_all=""):
-    say("整理 3D 模型", .1); d = Path(folder); src = next(p for p in d.glob("source.*") if p.suffix[1:] in KINDS); t, count, gone, cell = clean(src, float(length) if length else None, up, bool(keep_all)); v = t.reshape(-1, 3); lo, hi = v.min(0), v.max(0); e = hi - lo      # 每個三角形各有自己的頂點，預覽才會呈現銳利的稜線
+    say("整理 3D 模型", .1); d = Path(folder); src = next(p for p in d.glob("source.*") if p.suffix[1:] in KINDS); t, count, gone, cell, shell = clean(src, float(length) if length else None, up, bool(keep_all)); v = t.reshape(-1, 3); lo, hi = v.min(0), v.max(0); e = hi - lo      # 每個三角形各有自己的頂點，預覽才會呈現銳利的稜線
     np.savez_compressed(d / "mesh_00.npz", v=((v - [*(lo + hi)[:2] / 2, lo[2]]) / e.max()).astype("float32"), f=np.arange(len(v), dtype="int32").reshape(-1, 3), c=np.full((len(v), 3), 176, "uint8"))
-    say("完成", 1, chosen=0, removed=gone, faces=count, cell=round(cell, 3), length=round(float(e[0]), 3), candidates=[dict(photo=0, match=[], triangles=len(t), extent=(e / e.max()).round(4).tolist())])
+    say("完成", 1, chosen=0, removed=gone, faces=count, cell=round(cell, 4), **shell, length=round(float(e[0]), 3), candidates=[dict(photo=0, match=[], triangles=len(t), extent=(e / e.max()).round(4).tolist())])
 
 
 if __name__ == "__main__":
