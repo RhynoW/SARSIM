@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAR 影像判讀訓練教材　進階版</title>
+<meta name="description" content="給已讀完基本版的判讀人員：校正、極化、偵測、AIS 配對、時序、干涉、AI 與取像規劃，共 10 個單元。">
+<style>
+:root{color-scheme:light;--ink:#14222a;--soft:#e8f1f3;--line:#c3d0d4;--link:#075a6c;--mark:#075a6c}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:19px/1.75 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+a{color:var(--link);text-underline-offset:4px;overflow-wrap:anywhere}h1,h2,h3,p,ol,ul,figure{margin:0}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.2}h2{font-size:clamp(28px,4vw,38px);line-height:1.3}h3{font-size:23px;line-height:1.4;margin-top:8px}
+.wrap{max-width:980px;margin:auto;padding-inline:20px;display:grid;gap:18px}
+header{background:#17252c;color:#fff;padding-block:48px}header p{font-size:21px;max-width:36em}
+section{padding-block:46px;border-bottom:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;margin:auto}figcaption{font-size:16px;line-height:1.55;padding-top:8px;color:#45565e}
+.goal{border-left:5px solid var(--mark);padding-left:16px;font-weight:700}
+.eq{background:var(--soft);border-radius:6px;padding:14px 20px;font-size:21px;text-align:center}
+.box{background:var(--soft);border-radius:6px;padding:16px 20px;display:grid;gap:8px}.box>b:first-child{font-size:20px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:2px solid var(--ink)}
+ul,ol{padding-left:1.4em;display:grid;gap:6px}#u6 th{white-space:nowrap}.src,.refs{font-size:16px;color:#45565e}.toc{display:block;columns:2;column-gap:40px}.toc li{margin-bottom:6px}.toc li{break-inside:avoid}
+@media(max-width:700px){.toc{columns:1}td,th{padding-right:8px;font-size:17px}}
+@media print{@page{size:A4;margin:14mm 15mm 16mm;@bottom-center{content:"SAR 影像判讀訓練教材　進階版　第 " counter(page) " 頁";font:9.5pt "Microsoft JhengHei"}}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:11.5pt;line-height:1.55}.wrap{display:block;max-width:none;padding-inline:0}.wrap>*+*{margin-top:3.2mm}header{border-radius:2mm;padding:10mm 8mm}h1{font-size:28pt}header p{font-size:13pt}h2{font-size:21pt}h3{font-size:14pt}
+section{padding-block:0;border:0;break-before:page}section.flow{break-before:auto;padding-top:7mm}figure,tr,.box,.eq{break-inside:avoid}h2,h3{break-after:avoid}.eq{font-size:13.5pt}.box>b:first-child{font-size:13pt}figcaption,.src,.refs{font-size:10pt}figure img{width:auto;max-height:82mm}#u1 img{max-height:50mm}#u5 img{max-height:56mm}#u5 #f9{max-height:none}#notes .wrap>*+*{margin-top:2.2mm}#notes td,#notes th{padding-block:.8mm;font-size:10.5pt}#u6 img{max-height:46mm}#u8 img{max-height:36mm}#u8 .wrap>*+*{margin-top:2mm}#u8 .wrap{line-height:1.45}#u8 ol{gap:2px}#u8 .box{padding:8px 16px;gap:4px}td,th{padding-block:1.3mm;font-size:11pt}}
+th{white-space:nowrap}@media(max-width:700px){th{white-space:normal}table{display:block;overflow-x:auto}}@media print{#a1 table{break-inside:avoid}#a1 img{max-height:52mm}#a1 td,#a1 th{padding-top:3px;padding-bottom:3px}#a2 img{max-height:62mm}#a3 table,#a4 table,#a3 .box,#a4 .box{break-inside:avoid}#a3 img,#a4 img{max-height:70mm}#a5 table,#a5 .box,#a5 figure{break-inside:avoid}#a5 img{max-height:76mm}#a7 tr,#a7 .box,#a7 figure{break-inside:avoid}#a7 img{max-height:56mm}#a7 td,#a7 th{padding-top:3px;padding-bottom:3px}#a9 table,#a9 .box,#a9 figure{break-inside:avoid}#a9 img{max-height:76mm}#a10 table,#a10 .box:not(#report),#a10 figure{break-inside:avoid}#a10 img{max-height:66mm}#a8 table,#a8 .box,#a8 figure{break-inside:avoid}#a8 img{max-height:56mm}#a8 td,#a8 th{padding-top:3px;padding-bottom:3px}#a6 #none,#a6 img{max-height:74mm}}
+.bar{position:sticky;top:0;z-index:5;background:#17252c;color:#fff;display:flex;align-items:center;gap:8px 18px;padding:10px 20px;font-size:17px;flex-wrap:wrap}.bar a{color:#fff;text-decoration:none;font-weight:700;padding:6px 0}.bar a:hover{text-decoration:underline}.bar label{margin-left:auto;display:flex;align-items:center;gap:8px;min-width:0}.bar select{font:inherit;padding:7px 8px;border-radius:6px;border:0;max-width:min(62vw,24em)}
+html{scroll-padding-top:76px;scroll-behavior:auto}details{margin-top:4px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:4px 0;width:max-content}details p{border-left:3px solid var(--mark);padding:2px 0 2px 14px}a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #ff9a3d;outline-offset:2px}figure{overflow-x:auto}table{font-size:18px}.next{font-weight:700}
+@media(max-width:700px){table{display:block;overflow-x:auto}td,th{min-width:5.5em}.bar{padding-inline:14px}.bar label span,.bar a+a{display:none}.bar{flex-wrap:nowrap}.bar a{white-space:nowrap}.bar select{width:100%}}@media print{.bar,.next,details{display:none!important}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="教材導覽"><a href="index.html">教材首頁</a><a href="basic.html">基本版</a><a href="/">影像瀏覽器</a><label><span>前往</span><select id="pick" aria-label="前往單元"><option value="start">怎麼使用</option><option value="a1">A1　資料格式與拍攝條件</option><option value="a2">A2　輻射校正與定量量測</option><option value="a3">A3　成像處理與假影</option><option value="a4">A4　極化與散射機制</option><option value="a5">A5　海上目標偵測</option><option value="a6">A6　船舶與 AIS 配對</option><option value="a7">A7　時序與變遷偵測</option><option value="a8">A8　干涉測量</option><option value="a9">A9　AI 判讀</option><option value="a10">A10　取像規劃與判讀報告</option><option value="answers">練習解答</option><option value="notes">參考資料與勘誤</option></select></label></nav>
+<header><div class="wrap">
+<h1>SAR 影像判讀訓練教材　進階版</h1>
+<p>給已經讀完基本版的判讀人員。目標是從「看懂影像」走到「能驗證判讀、量測並說明把握程度」。</p>
+<p>試寫版 0.14（單元 A1 到 A10；A9 的測試結果待填）　2026 年 12 月 28 日</p>
+</div></header>
+<main>
+<section class="flow" id="start"><div class="wrap">
+<h2>怎麼使用這份教材</h2>
+<p>全書規劃十個單元，這一版十個都已寫成；A9 的正式測試結果，要等人工標註完成才能填。每個單元都有「學會、重點、實作、練習」，按「看解答」就會展開，書末也有整理。基本版教過的內容只簡短提醒，並註明在哪一單元。</p>
+<table><thead><tr><th>階段</th><th>單元</th><th>狀態</th></tr></thead><tbody>
+<tr><td>一　資料與校正</td><td><a href="#a1">A1 資料格式與拍攝條件</a>、<a href="#a2">A2 輻射校正與定量量測</a></td><td>已完成</td></tr>
+<tr><td>二　成像、極化與偵測</td><td><a href="#a3">A3 成像處理與假影</a>、<a href="#a4">A4 極化與散射機制</a>、<a href="#a5">A5 海上目標偵測</a></td><td>已完成</td></tr>
+<tr><td>三　驗證與時序</td><td><a href="#a6">A6 船舶與 AIS 配對</a>、<a href="#a7">A7 時序與變遷偵測</a></td><td>已完成</td></tr>
+<tr><td></td><td><a href="#a8">A8 干涉測量</a></td><td>已完成</td></tr>
+<tr><td>四　AI 與整合應用</td><td><a href="#a9">A9 AI 判讀</a>、<a href="#a10">A10 取像規劃與判讀報告</a></td><td>A10 已完成；A9 為本版新增，測試結果待填</td></tr>
+</tbody></table>
+<div class="box"><b>實作檔案</b><p><a href="SAR-advanced-practice.zip">下載實作檔案</a>，解壓縮後，程式和資料在同一個資料夾。A9 的 AI 權重不公開；沒有權重時，程式會改用已算好的輸出。<code>a1_metadata.py</code> 只需要 Python；加上 <code>--offline</code> 就不連網。<code>a3_measure.py</code>、<code>a4_measure.py</code>、<code>a5_cfar.py</code>、<code>a7_change.py</code>、<code>a8_insar.py</code>、<code>a9_detect.py</code>、<code>a9_score.py</code> 和 <code>a10_windows.py</code> 不連網，資料已附上。A2 和 A6 的數據分別在 <code>a2_sigma0.csv</code>，以及 <code>a6_result.json</code> 和 <code>a6_result_dk.json</code>，可以用試算表或文字編輯器打開。</p></div>
+<div class="box"><b>內容來源</b><p>〔一〕到〔十五〕是書末的參考資料，逗號後面是頁碼。標示〔實測〕的數字是我們從公開影像量出來的，適用範圍只限文中說明的影像。標示〔補充〕的是一般 SAR 知識，還沒有附文獻。</p></div>
+</div></section>
+
+<section id="a1"><div class="wrap">
+<h2>A1　資料格式與拍攝條件</h2>
+<p class="goal">學會：從產品類型和中繼資料，判斷一張影像能回答什麼問題、不能回答什麼問題。</p>
+<h3>先看產品類型</h3>
+<p>同一次拍攝可以做成不同的產品。每處理一步，就方便一些，也少掉一些資訊。</p>
+<table><thead><tr><th>產品</th><th>保留了什麼</th><th>少了什麼</th><th>適合</th></tr></thead><tbody>
+<tr><th>原始回波</th><td>全部</td><td>還不是影像，不能直接看〔七，30〕</td><td>研究成像方法</td></tr>
+<tr><th>SLC</th><td>亮度和相位，解析度最高</td><td>斑點重；格子是斜距，形狀不像地圖〔六，12〕</td><td>干涉測量、相干變遷</td></tr>
+<tr><th>GRD</th><td>亮度，已換成地面距離</td><td>相位；多視後解析度略降〔六，8〕</td><td>一般判讀、偵測船舶、量亮度</td></tr>
+<tr><th>RTC</th><td>亮度，已修正地形造成的位置和亮度差異</td><td>相位；需要地形資料〔九，2 章 18〕</td><td>山區、多張影像比較</td></tr>
+</tbody></table>
+<p>少掉的資訊補不回來：手上只有 GRD，就不能做干涉測量。複數影像才是核心產品，許多產品無法只靠亮度做出來〔七，30〕。</p>
+<p>GRD 換成地面距離時，用的是橢球面加上<b>一個代表整景的高度</b>，沒有做地形校正。舊手冊說這是場景平均高度〔六，14〕，新規格書說是場景中心的地形高度〔一，42〕。不論是哪一種，比它高或低的東西，在影像上都會偏離實際位置。</p>
+<h3>再看中繼資料</h3>
+<p>中繼資料是隨影像附上的文字檔，記錄拍攝條件。下表是巴生外海一景（基本版圖 2）的實際內容。</p>
+<table><thead><tr><th>要問的事</th><th>欄位</th><th>這一景</th></tr></thead><tbody>
+<tr><td>什麼時候拍的？</td><td><code>datetime</code></td><td>2026-02-04 04:17:27（UTC）</td></tr>
+<tr><td>用什麼極化？</td><td><code>sar:polarizations</code></td><td>VV</td></tr>
+<tr><td>往哪邊飛、往哪邊看？</td><td><code>sat:orbit_state</code>、<code>sar:observation_direction</code></td><td>降軌（往南）、左視</td></tr>
+<tr><td>角度多少？</td><td><code>view:incidence_angle</code>、<code>view:off_nadir</code></td><td>入射角 35.57 度、視角 32.20 度</td></tr>
+<tr><td>看得多細？</td><td><code>sar:resolution_range</code>、<code>sar:pixel_spacing_range</code></td><td>解析度 0.43 公尺、像素 0.25 公尺</td></tr>
+<tr><td>亮度能不能比較？</td><td><code>iceye:calibration_factor</code></td><td>有校正係數</td></tr>
+</tbody></table>
+<p>入射角在目標處量，視角在衛星處量。地球是圓的，所以兩者差了 3 度多。計算地面解析度要用入射角。</p>
+<h3>衛星到底在哪裡</h3>
+<p><b>軌道狀態向量</b>記錄衛星在各個時刻的位置和速度。用的是<b>地心座標</b>（ECEF）：原點在地球中心，座標軸跟著地球一起轉。把目標的經緯度也換成地心座標，兩點相減就得到斜距和方向，不必只依賴檔案寫好的數字。</p>
+<figure><img src="img-adv/a1_geometry.svg" width="640" alt="巴生外海影像的俯視幾何：衛星在目標西北西方，往南南西飛，向左前方看"><figcaption>圖 A1　巴生外海一景的俯視圖，由軌道狀態向量算出。〔實測〕</figcaption></figure>
+<table><thead><tr><th></th><th>自己算的</th><th>檔案寫的</th></tr></thead><tbody>
+<tr><th>斜距</th><td>702.7 公里</td><td>702.7 公里</td></tr><tr><th>入射角</th><td>35.57 度</td><td>35.57 度</td></tr><tr><th>衛星在目標的方位</th><td>299.2 度</td><td>299.2 度（<code>view:azimuth</code>）</td></tr><tr><th>地面距離解析度</th><td>0.430 公尺</td><td>0.430 公尺</td></tr></tbody></table>
+<div class="box"><b>常見誤解：雷達一定往正側方看</b><p>這一景不是。拍攝時衛星還要再飛約 15 秒、112 公里，才會到目標的正側方，也就是朝左<b>前</b>方斜看。視線和正側方的夾角叫<b>斜視角</b>，這裡是 9.2 度。只憑「降軌、左視」推測，會以為衛星在 282 度方向，實際在 299 度，差了 17 度。</p><p>同一個檔案的 <code>iceye:squint_angle</code> 寫 −18.2 度，和 9.2 度看起來矛盾，其實是量法不同。9.2 度是在空中量視線，和都卜勒錐角欄位 <code>iceye:doppler_cone_angle</code>（−80.83 度，離 90 度 9.17 度）相符；18.2 度是投影到地面後的水平夾角，我們自己算是 17.5 度。同樣叫斜視角，定義可能不同，用之前要先查清楚。〔實測〕</p></div>
+<h3>斜看時，疊掩和陰影不在同一條線上</h3>
+<p>高塔的頂部比底部靠近雷達，影像會把頂部畫到偏離底部的位置，看起來像往一側傾斜，這叫<b>疊掩</b>。建築並沒有真的倒。正側方拍攝時，頂部偏向衛星，陰影在正對面，兩者在同一條線上。斜看時不是：</p>
+<table><thead><tr><th>現象</th><th>方向</th><th>用哪個欄位算</th><th>巴生外海這一景</th></tr></thead><tbody>
+<tr><th>陰影</th><td>背對衛星</td><td><code>view:azimuth</code> + 180 度；也可以直接讀 <code>iceye:shadow_angle</code></td><td>119 度（東南東）</td></tr>
+<tr><th>疊掩偏移</th><td>垂直於飛行方向〔七，24〕</td><td><code>view:azimuth</code> + <code>iceye:layover_angle</code></td><td>299.2 − 18.2 = 281 度（西）</td></tr></tbody></table>
+<p>方位角從正北順時針量。所以 <code>iceye:layover_angle</code> 是從衛星方向轉到疊掩方向的角度：正值順時針，負值逆時針。官方欄位表沒有說明正負號，這是我們用軌道資料反推的。〔實測〕</p>
+<p>原因是影像的定位方式：每個點都放在「衛星經過它正側方」的位置上，不管實際上是從哪個角度看到它。所以高度造成的偏移，永遠垂直於航向。</p>
+<figure><img src="img-adv/a1_layover.jpg" width="430" alt="柏林大樓的雷達影像，樓側邊的傾斜方向與垂直航向的箭頭平行，不是朝向衛星"><figcaption>圖 A2　柏林一景，斜看約 26 度，衛星在影像正上方。大樓的側邊沿著藍色箭頭（垂直航向）傾斜，不是沿著橘色箭頭（衛星方向）。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。〔實測〕</figcaption></figure>
+<p>我們用軌道資料檢查了目錄裡全部 728 景：上表的疊掩算法和垂直航向最多差 1.9 度，95% 的影像差不到 0.4 度。其中 53 景斜看超過 10 度，如果直接用 <code>view:azimuth</code> 判斷疊掩方向就會錯。這些欄位是 ICEYE 專用的，其他公司的影像要另外查。〔實測〕</p>
+<h3>打開檔案時，哪邊是上面</h3>
+<p>ICEYE 的 Cloud Optimized GeoTIFF 影像不是北方朝上，而是<b>陰影朝下</b>（shadows-down）：最上面一列離雷達最近，最下面一列最遠。中繼資料的 <code>iceye:orientation</code> 會寫 <code>shadows-down</code>〔一，53–54〕。左右則要看往哪一側拍：</p>
+<table><thead><tr><th><code>sar:observation_direction</code></th><th>上到下</th><th>飛行方向</th><th>和地面場景的關係</th></tr></thead><tbody>
+<tr><th>right（右視）</th><td>近到遠</td><td>由左往右</td><td>順時針轉 90 度</td></tr>
+<tr><th>left（左視）</th><td>近到遠</td><td>由右往左</td><td>逆時針轉 90 度</td></tr></tbody></table>
+<p>表中的 90 度，是以飛行方向朝上的地面圖為準。兩種影像都只是旋轉，不是鏡像。所以判讀前先找到「上方是衛星」，再談東西南北。</p>
+<div class="box"><b>斜看時還成立嗎？</b><p>我們用兩景影像附的定位係數檢查。巴生外海（斜視角欄位 −18.2 度）和柏林（+26.1 度），影像正下方和陰影方向都差不到 0.3 度，所以<b>陰影仍然朝下</b>。</p><p>改變的是另外兩件事。第一，疊掩不再是正上方：柏林那一景，把一個點抬高 100 公尺，影像位置往上移 1,537 個像素，同時往旁邊移 752 個像素，剛好偏 26 度。第二，左右方向也不再和航向平行，偏的角度相同。修正高度時，如果只移動上下，斜看的影像就會留下左右方向的誤差。〔實測〕</p></div>
+<h3>開放資料去哪裡拿</h3>
+<table><thead><tr><th>來源</th><th>波段</th><th>授權</th><th>特色</th></tr></thead><tbody>
+<tr><td>ICEYE Open Data</td><td>X</td><td>CC BY 4.0〔二〕</td><td>本教材主要來源。查核時的 728 景全是 VV 極化，其中 687 景有 SLC〔實測〕</td></tr>
+<tr><td>Capella、Umbra Open Data</td><td>X</td><td>CC BY 4.0；Capella 另有出口管制相關要求</td><td>高解析度</td></tr>
+<tr><td>Sentinel-1（哥白尼計畫）</td><td>C</td><td>免費開放，須註明來源；使用前請看當時的條款</td><td>固定重訪、範圍大，陸地常見 VV 加 VH〔補充〕</td></tr>
+</tbody></table>
+<div class="box"><b>實作 A1</b><p>執行 <code>python a1_metadata.py</code>。程式會先列出中繼資料，再自己算一次斜距、入射角、方向和解析度。請逐項核對兩邊是否一致。</p></div>
+<div class="box"><b>練習 A1</b><ol><li>有人給你一張 GRD，要求量測火山的地表變形。你怎麼回答？還需要什麼？<details><summary>看解答</summary><p>GRD 沒有相位，不能量變形。需要同一軌道、相近角度、不同時間的兩張以上 SLC，還要確認地表的相干性足夠。</p></details></li><li>圖 A1 這一景裡，高塔頂部的影像會偏向哪個方向？雷達陰影在哪一側？<details><summary>看解答</summary><p>高塔頂部的影像偏向 299.2 − 18.2 = 281 度，大約正西。陰影朝 299.2 + 180，也就是 119 度（東南東）。這一景是斜看，所以兩者不在同一條線上。</p></details></li><li>兩景都寫「降軌、左視」，是否就能確定衛星在目標的同一個方向？應該查哪個欄位？<details><summary>看解答</summary><p>不能。左視、降軌只說明大致方向，斜視角不同，實際方向可以差十幾度，甚至超過 30 度。應查 <code>view:azimuth</code>。</p></details></li><li>你直接打開一張左視的 ICEYE GRD，還沒有轉正。衛星在影像的哪一邊？陰影朝哪裡？飛行方向朝哪裡？<details><summary>看解答</summary><p>衛星在上方，陰影朝下，飛行方向大致由右往左。如果是斜看，飛行方向會再偏一個 <code>iceye:layover_angle</code> 的角度。</p></details></li></ol></div>
+<p class="next"><a href="#a2">下一單元：A2　輻射校正與定量量測</a></p>
+</div></section>
+
+<section id="a2"><div class="wrap">
+<h2>A2　輻射校正與定量量測</h2>
+<p class="goal">學會：先檢查校正值的定義和適用條件，再比較兩張影像的亮度。</p>
+<h3>三種「校正後的亮度」</h3>
+<p>雷達收到的能量，要除以一塊面積，才能比較不同大小的範圍。用哪一塊面積，就得到不同的數值：</p>
+<table><thead><tr><th>符號</th><th>除以哪塊面積</th><th>換算（θ 是入射角）</th><th>常見用途</th></tr></thead><tbody>
+<tr><th>β⁰</th><td>斜距平面上的面積</td><td>直接由檔案得到</td><td>不需要知道地形，適合當起點</td></tr>
+<tr><th>σ⁰</th><td>地面上的面積</td><td>β⁰ × sin θ</td><td>海面、平地</td></tr>
+<tr><th>γ⁰</th><td>垂直於視線的面積</td><td>σ⁰ ÷ cos θ</td><td>森林、角度不同的影像互相比較</td></tr>
+</tbody></table>
+<p>γ⁰ 用的是從雷達方向看過去的受照面積，較適合定量分析〔九，4 章 8〕。β⁰ 的定義和表中的換算是一般知識，並假設地面是平的〔補充〕。例如入射角 35.57 度、σ⁰ 是 −10 dB 時，β⁰ 是 −7.6 dB，γ⁰ 是 −9.1 dB。同一塊地，三個數字最多差 2.4 dB，所以報告亮度時一定要寫明是哪一種。</p>
+<div class="box"><b>ICEYE 的校正方法〔一〕</b><p>振幅型 GRD：σ⁰ = 校正係數 × 振幅²，再取 10 × log₁₀ 換成 dB。檔案已經用橢球面的入射角換算過，所以得到的是 σ⁰。SLC：β⁰ = 校正係數 × 振幅²。兩者公式相似，意義卻不同，不能混用。</p><p>三個容易出錯的地方：(1) 振幅 = 像素值 × 比例參數，比例參數寫在影像檔頭，漏掉會差很多；(2) 部分 SLC 的振幅存檔前做過非線性壓縮，要先看 <code>iceye:amplitude_mapping</code>；(3) Scan 模式沒有輻射校正，不能換算。</p></div>
+<h3>暗的地方未必可靠</h3>
+<p>雷達本身有雜訊。<b>NESZ</b> 是雜訊換算成 σ⁰ 的大小，也就是能量測的下限。−20 dB 的意思是雜訊只有基準值的 1%〔六，52〕。ICEYE 6.0.8 版規格書列出的是場景中心的範圍，從最好的衛星到最差的衛星〔一，15–28〕。以 Spot 和 Dwell 模式為例，是 <b>−26.7 到 −15.6 dB</b>，標準入射角 20 到 40 度；四個月前的 6.0.7 版寫的是 −18 到 −15 dB。其他模式請直接查<a href="https://sar.iceye.com/6.0.8/productspecification/imagingmodes/">官方規格書</a>。</p>
+<p>同一種模式，最好和最差可以差 8 到 11 dB。規格書說原因有兩個：各代衛星的硬體和軌道高度不同，入射角也不同〔一，16〕。這些數字只適用於標準入射角；超出時不保證達到〔一，15〕。</p>
+<div class="box"><b>引用規格一定要寫版本</b><p>兩版只隔四個月，數字卻差很多。變更紀錄說，新版改成列出場景中心的範圍〔一，59〕；這不表示已經拍好的影像變好了。只寫「依 ICEYE 規格」，讀的人不會知道你用的是哪一組數字。</p></div>
+<p>假設一片平靜水面真正的 σ⁰ 是 −18 dB，雜訊是 −16.5 dB，而且產品沒有扣除雜訊。兩者要先換回線性值再相加，結果量到 −14.2 dB，比真值高了 3.8 dB。這時比較兩片暗水面，比到的主要是雜訊。如果換成最好的 −26.7 dB，量到的是 −17.5 dB，只高 0.5 dB。</p><p>所以最好能知道<b>這一景</b>的 NESZ，而不是整個機隊的範圍。但我們在官方的中繼資料欄位表裡沒有找到這個數字。不知道時，就用最差的一端來判斷。</p>
+<p>我們在 2021 年手冊和 6.0.8 版規格書裡都沒有找到「產品是否已扣除雜訊」的說明，也沒有找到亮度準確度的數字。遇到這種情形，報告應該寫「文件未說明」，不要自己假設。</p>
+<h3>地形會同時改變位置和亮度</h3>
+<ul><li><b>地形校正</b>修正位置，讓山頂回到地圖上正確的地方。</li><li><b>地形輻射校正</b>修正亮度。面向雷達的山坡把較大的地面面積壓進同一個像素，所以特別亮；要用地形資料算出<b>局部入射角</b>或實際受照面積，才能修正。</li></ul>
+<p>只做前者，山坡位置對了，亮度仍然不能拿來比較。即使地面完全沒變，從不同角度拍的兩張影像，亮度也會不同〔九，2 章 17–18〕。</p>
+<h3>實測：同一塊地，51 次拍攝</h3>
+<p>蘇格蘭威廉堡附近有 51 景 ICEYE 影像，入射角從 11 度到 45 度。我們量了兩塊空地和一片水面。空地是看影像選的均勻地面，沒有現地資料，所以只叫空地甲和空地乙。〔實測〕</p>
+<figure><img src="img-adv/a2_incidence.svg" width="880" alt="空地甲與水面的 sigma nought 隨入射角變化，兩個年份分開標示"><figcaption>圖 A3　同一地點在不同入射角下的 σ⁰。每一點是一景；空地取 120 公尺見方，水面取 240 公尺見方，已修正高度造成的位置偏移。部分影像沒有拍到這片水面。影像：ICEYE Open Data（CC BY 4.0）。</figcaption></figure>
+<ol><li><b>入射角小，水面可以很亮，也可以很暗。</b>20 度以下，水面的 σ⁰ 從 −9 到 +4 dB 都有，要看當時的風浪。</li><li><b>空地比水面穩定。</b>20 度以上，2024 年空地甲的標準差是 1.1 dB，空地乙 0.9 dB，水面 1.7 dB。適合用來檢查影像之間是否一致的，是變化小的地面，不是水面。</li><li><b>換成 γ⁰，角度的影響變小。</b>2024 年空地甲的 σ⁰，角度每增加 1 度平均下降 0.11 dB，換成 γ⁰ 後剩 0.06 dB；空地乙從 0.04 dB 變成幾乎是 0。γ⁰ 能減少角度的影響，但不保證完全消除。</li><li><b>兩批影像差了 3.8 dB。</b>（和前面雜訊例題的 3.8 dB 數字相同，只是巧合。）2026 年空地甲的中位數是 −1.4 dB，2024 年是 −5.2 dB。</li></ol>
+<div class="box"><b>第四點能說「地面變了」嗎？</b><p>只憑這個數字不能。兩批影像之間，同時改變的至少有四件事：年份、月份、拍攝模式（Dwell 與 Dwell Fine）、衛星。可能是土壤比較濕、植物狀況不同，也可能是模式之間的校正差異。這份資料無法分辨。空地乙也差了 2.9 dB，水面差了 2.6 dB。三處都變亮，比較像有一部分是整體的差異；空地甲多出約 1 dB，而且 2026 年影像上的紋理也不同，可能還有當地的變化。這些都只是線索，不是證明。</p></div>
+<div class="box"><b>我們自己犯的錯：取樣位置偏了</b><p>這個實驗的前一版，把高度修正的方向弄反了。影像以整景平均高度定位，而這片地比平均高度低，修正應該往遠離雷達的方向移，程式卻往雷達移。結果取樣位置偏了 62 公尺（中位數），最多 191 公尺；有幾景的「地面」其實量到旁邊的池塘，最高到 +8.4 dB。數字看起來仍然合理，所以沒有立刻發現。</p><p>抓到它的方法很簡單：把每一景的取樣框切出來，轉成北方朝上，並排看是不是同一塊地。<b>量測之前先看取樣框。</b>現在的程式改用影像附的定位係數（RPC）直接計算，斜看的影像也適用。〔實測〕</p></div>
+<h3>跨影像比較的檢查表</h3>
+<table><thead><tr><th>項目</th><th>要問的事</th><th>不一致時</th></tr></thead><tbody>
+<tr><td>極化</td><td>都是 VV 嗎？</td><td>不要直接比較</td></tr>
+<tr><td>入射角</td><td>差幾度？</td><td>改用 γ⁰，並註明角度</td></tr>
+<tr><td>模式與 NESZ</td><td>暗部是否接近雜訊下限？</td><td>接近下限的數值不比較</td></tr>
+<tr><td>校正</td><td>是 β⁰、σ⁰ 還是 γ⁰？處理版本相同嗎？</td><td>先換成同一種</td></tr>
+<tr><td>地形</td><td>做過哪一種校正？</td><td>只比平坦區</td></tr>
+<tr><td>時間</td><td>季節、降雨、潮汐、風浪？</td><td>查氣象，列為替代解釋</td></tr>
+<tr><td>參考區</td><td>附近不該改變的地面，有沒有跟著變？</td><td>跟著變，就先懷疑整體差異</td></tr>
+<tr><td>顯示範圍</td><td>兩張圖用同樣的 dB 範圍嗎？</td><td>設成一樣再看</td></tr>
+</tbody></table>
+<div class="box"><b>實作 A2</b><p>用試算表打開 <code>a2_sigma0.csv</code>，只留空地甲、20 度以上。(1) 算出兩批影像的中位數；(2) 新增一欄 γ⁰ = σ⁰ − 10 × log₁₀(cos θ)，畫出它和入射角的關係。</p></div>
+<div class="box"><b>練習 A2</b><ol><li>同一港區兩張影像，碼頭旁空地的亮度差 3 dB。列出至少三個可能原因，以及各要查哪個欄位或資料。<details><summary>看解答</summary><p>舉例：入射角不同（<code>view:incidence_angle</code>）；下過雨，土壤變濕（氣象資料）；校正或處理版本不同（校正係數、<code>processing:software</code>）；空地上多了車輛或貨櫃（放大影像看形狀）。還可以檢查附近不該改變的地面是否也差 3 dB。</p></details></li><li>Dwell 影像上一片水面的 σ⁰ 是 −16 dB，另一片是 −17 dB。能說前者的風浪比較大嗎？<details><summary>看解答</summary><p>不能。Dwell 的 NESZ 是 −26.7 到 −15.6 dB，差別很大。如果這一景接近最差的一端，兩個數值都低於雜訊，1 dB 的差別可能只是雜訊；如果接近最好的一端，訊號比雜訊強約 10 dB，雜訊的影響就小。不知道這一景的 NESZ，就不能排除前一種情形。即使雜訊不是問題，也要先確認兩處的入射角和風向相近，才能談風浪。</p></details></li><li>入射角 30 度，γ⁰ 是 −6 dB。σ⁰ 是多少？<details><summary>看解答</summary><p>σ⁰ = γ⁰ × cos θ，所以是 −6 + 10 × log₁₀(cos 30°) = −6 − 0.6 = <b>−6.6 dB</b>。</p></details></li></ol></div>
+<p class="next"><a href="#a3">下一單元：A3　成像處理與假影</a></p>
+</div></section>
+
+<section id="a3"><div class="wrap">
+<h2>A3　成像處理與假影</h2>
+<p class="goal">學會：用一個點目標的樣子理解解析度，並分辨哪些亮紋是目標，哪些是成像留下的假影。</p>
+<h3>兩個方向，兩種方法</h3>
+<p>雷達收到的原始回波還不是影像。兩個方向要分別處理，才會變清楚。</p>
+<table><thead><tr><th></th><th>距離方向</th><th>方位方向（沿飛行方向）</th></tr></thead><tbody>
+<tr><th>方法</th><td>脈衝壓縮：發射頻率逐漸改變的長脈衝，再用比對的方法壓成很短的脈衝〔七，28–29〕</td><td>合成孔徑：把飛行途中收到的許多回波合起來，等於用一支很長的天線</td></tr>
+<tr><th>解析度</th><td>光速 ÷（2 × 頻寬）〔七，29〕</td><td>波長 ÷（2 × 合成孔徑角）〔補充〕</td></tr>
+<tr><th>想看得更細</th><td>加大頻寬</td><td>從更大的角度範圍照射同一個地方</td></tr>
+</tbody></table>
+<p>用莆田一景（WST0V2）的中繼資料驗算〔實測〕：</p>
+<ul><li>頻寬 1,200 MHz，斜距解析度是 0.125 公尺，和檔案相同。如果不壓縮，28.9 微秒的脈衝只能分辨 4.3 公里，差了三萬多倍。</li><li>合成孔徑角 3.45 度，方位解析度是 0.254 公尺，也和檔案相同。在 594 公里外張開這個角度，相當於一支 36 公里長的天線。這是 Spot Precise 模式的這一景；換一種模式，長度就不同。</li></ul>
+<p>兩個式子裡都沒有「距離多遠」。所以衛星雖然遠，仍然可以看得很細；代價是要照射更久、資料更多。</p>
+<h3>點目標：影像品質的尺</h3>
+<p>比解析度小很多、又很亮的東西，例如金屬轉角，在影像上應該是一個點。實際看到的是中間一個亮斑，四周帶著一串較暗的亮紋，排成十字。中間叫<b>主瓣</b>，兩側叫<b>旁瓣</b>。</p>
+<figure><img src="img-adv/a3_point.jpg" width="960" alt="左圖是影像裡的孤立亮點，中央亮斑帶著十字形的旁瓣；右圖是斜距方向的剖面，加窗後旁瓣變低、主瓣變寬"><figcaption>圖 A4　莆田一景 SLC 裡的一個孤立亮點，當作點目標來看。這是 16 個點裡旁瓣最接近理論值的一個，用來示範形狀。影像：ICEYE Open Data（CC BY 4.0），經內插與對比調整。〔實測〕</figcaption></figure>
+<p>我們在這一景的兩小塊範圍裡找到 19 個孤立亮點，只留下兩個方向的寬度都小於解析度 1.15 倍的 16 個。另外 3 個在方位方向寬 0.35 到 0.40 公尺，可能不只一個反射點。這 16 個的中位數如下；如果 19 個全算，原始 SLC 的中位數幾乎一樣（方位方向寬度變成 0.236 公尺，其他差不到 0.1 dB）。</p>
+<table><thead><tr><th></th><th>斜距方向寬度</th><th>最高旁瓣</th><th>方位方向寬度</th><th>最高旁瓣</th></tr></thead><tbody>
+<tr><th>原始 SLC</th><td>0.111 公尺</td><td>−13.0 dB</td><td>0.233 公尺</td><td>−13.1 dB</td></tr>
+<tr><th>加 Taylor −20 dB 窗</th><td>0.125 公尺</td><td>−19.0 dB</td><td>0.261 公尺</td><td>−18.8 dB</td></tr>
+<tr><th>加 Taylor −30 dB 窗</th><td>0.144 公尺</td><td>−23.1 dB</td><td>0.297 公尺</td><td>−24.0 dB</td></tr>
+</tbody></table>
+<p>寬度是主瓣降到 −3 dB（亮度剩一半）處的全寬。不加窗時，理論上是解析度的 0.886 倍，斜距方向就是 0.111 公尺。</p>
+<p><b>加窗</b>是在處理時降低頻譜兩端的比重。表中的數字只代表這一景和這兩種窗；別種窗可以壓得更低，主瓣也會更寬。旁瓣變暗，主瓣就變寬，兩者不能兼得。規格書寫 SLC 不加窗，旁瓣 −13.3 dB；GRD 用 Taylor 窗，旁瓣 −20 dB〔一，18–19〕。所以<b>同一艘船，在 SLC 上的十字亮紋會比 GRD 上明顯</b>，不是船變了。−30 dB 窗沒有達到 −30，是因為四周還有其他回波，把底部墊高了。</p><p>這些亮點是影像裡自然出現的，不是為了校準而擺的反射器，所以這項量測只用來認識旁瓣，不能當成系統的校準檢驗。</p>
+<div class="box"><b>旁瓣多亮才會誤判？</b><p>−20 dB 是主瓣的百分之一，聽起來很暗。但是一個 +25 dB 的船艙轉角，它的旁瓣是 +5 dB；如果旁邊海面是 −15 dB，旁瓣就比海面亮 20 dB，足以被當成船身。量船長時（A6），先看亮紋是不是<b>正好沿著影像的兩個軸</b>、<b>從最亮的點往外逐漸變暗</b>。船身不會剛好這樣排列。</p></div>
+<h3>斑點：不是雜訊，但可以平均掉</h3>
+<p>一個像素裡有許多散射體，回波相加時有的加強、有的抵消，結果像灑了鹽和胡椒，叫<b>斑點</b>〔九，2 章 4〕。理論說，均勻地面的像素亮度會呈<b>指數分布</b>〔九，2 章 4〕。我們拿巴生外海一塊水面檢查〔實測〕：</p>
+<figure><img src="img-adv/a3_speckle.jpg" width="960" alt="同一片水面原始像素、16 個像素平均、64 個像素平均的影像，以及亮度分布與指數曲線"><figcaption>圖 A5　同一片水面，平均越多越平滑，格子也越粗。右圖是原始像素的亮度分布。影像：ICEYE Open Data（CC BY 4.0）。</figcaption></figure>
+<ul><li>有 9.5% 的像素，亮度不到平均值的十分之一；63% 低於平均值。兩個數字都和指數分布相同。所以<b>單一像素的亮度幾乎沒有意義</b>，要看一塊區域的平均。</li><li>斑點的強弱用<b>等效視數</b>表示：平均值的平方 ÷ 變異數。原始像素是 1.0，數字越大越平滑。</li><li>平均 16 個像素，等效視數只有 10，不是 16；64 個像素是 34。因為影像的像素比解析度小，相鄰像素不是獨立的。</li></ul>
+<p>平均會讓影像變平滑，也會變模糊。ICEYE 的 Spot 用 4 個方位視、Spot Fine 用 5 個〔一，18〕，就是用一部分解析度換取較少的斑點。視數越多，越能分出相近的亮度；要找小目標，則不能平均太多。</p>
+<h3>模糊：出現在別處的影子</h3>
+<p>雷達是一下一下發射的，每秒的次數叫 <b>PRF</b>。取樣不夠密，就會把別處的回波誤放到這裡，叫<b>模糊</b>（ambiguity）。</p>
+<table><thead><tr><th></th><th>方位模糊</th><th>距離模糊</th></tr></thead><tbody>
+<tr><th>原因</th><td>波束邊緣收到的回波，頻率超出 PRF 能分辨的範圍</td><td>上一次或下一次脈衝的回波同時回來</td></tr>
+<tr><th>出現在哪裡</th><td>同樣距離，沿飛行方向前後各一個</td><td>距離方向，差（光速 ÷ 2 ÷ PRF）</td></tr>
+<tr><th>規格〔一，18〕</th><td>−17 dB</td><td>−20 dB</td></tr>
+<tr><th>減少的方法</th><td>提高 PRF</td><td>降低 PRF</td></tr></tbody></table>
+<p>最後一列互相衝突，所以 PRF 只能折衷，兩種模糊都不會完全消失。方位模糊的位置可以預測〔補充〕：</p>
+<p class="eq">位移 = 波長 × 斜距 × PRF ÷（2 × 衛星速度）</p>
+<p>以密西西比河三角洲的條帶影像（DJ0X82）為例：0.0311 × 398,547 × 4,721 ÷（2 × 7,767）≈ <b>3.8 公里</b>。所以在海面上看到一個模糊的亮塊時，往左右各 3.8 公里、同樣距離的地方找找看：如果那裡有碼頭、油槽或大船，亮塊就可能是假影。</p>
+<div class="box"><b>我們沒有找到實例</b><p>我們用程式在 24 景條帶影像裡，把陸上亮目標移到預測位置，看海面有沒有跟著變亮。成功讀取 16 景，其中 2 景沒有夠亮的目標。最接近的一景，訊號離預測位置約 100 公尺；但其他景在不對的位置也有同樣強的訊號，所以無法和巧合區分。這不表示這些影像沒有模糊，只能說這個方法在 10 公尺的縮圖上看不出來。所以這一節沒有放圖，也不能告訴你實際影像上有多明顯。〔實測〕</p></div>
+<h3>假影檢查表</h3>
+<table><thead><tr><th>看到什麼</th><th>可能是</th><th>怎麼查</th></tr></thead><tbody>
+<tr><td>亮點旁的十字亮紋</td><td>旁瓣</td><td>是否沿影像兩軸、由亮到暗；和 GRD、SLC 對照</td></tr>
+<tr><td>海面上淡而模糊的亮塊</td><td>方位模糊</td><td>算出位移，檢查兩側同距離處有沒有強目標</td></tr>
+<tr><td>離開航道的船、離開鐵軌的火車</td><td>移動造成的位移</td><td>基本版第 3 單元與 A6；目標本身是真的，位置是錯的</td></tr>
+<tr><td>整片均勻的顆粒</td><td>斑點</td><td>平均後是否消失</td></tr>
+<tr><td>目標沿方位方向拖長或散開</td><td>目標在拍攝期間移動或搖晃</td><td>旁邊靜止的亮點是否清楚；清楚就不是對焦問題</td></tr></tbody></table>
+<div class="box"><b>實作 A3</b><p>執行 <code>python a3_measure.py</code>（需要 numpy 和 scipy，不連網）。資料是 <code>a3_samples.npz</code>。(1) 找出輸出中加窗前後的寬度，算出主瓣變寬幾 %。(2) 把程式裡的 Taylor 窗改成 25，先猜結果會落在哪裡，再執行。</p></div>
+<div class="box"><b>練習 A3</b><ol><li>一艘船在 SLC 上量到 120 公尺，在 GRD 上量到 95 公尺，兩者使用同一次拍攝、同樣的亮度門檻。哪一個比較可信？為什麼會不同？<details><summary>看解答</summary><p>GRD 的 95 公尺比較可信，但也不是準確值。SLC 沒有加窗，旁瓣約 −13 dB；GRD 加了窗，旁瓣約 −20 dB。船上最亮的點，旁瓣可能超過門檻，把 SLC 上的長度拉長。應該檢查多出來的 25 公尺是不是沿著影像的軸，並用幾個不同的門檻各量一次。</p></details></li><li>某一景的波長 0.031 公尺、斜距 650 公里、PRF 5,000 Hz、衛星速度每秒 7,600 公尺。方位模糊會出現在多遠的地方？<details><summary>看解答</summary><p>0.031 × 650,000 × 5,000 ÷（2 × 7,600）≈ <b>6.6 公里</b>，在同樣距離、沿飛行方向的前後兩側。</p></details></li><li>同事把一片水面平均了 16 個像素，說「等效視數是 16」。問題在哪裡？應該怎麼求？<details><summary>看解答</summary><p>16 個像素不一定彼此獨立。像素比解析度小時，相鄰像素有一部分內容相同，等效視數就會小於 16。應該在均勻的區域直接算：平均值的平方 ÷ 變異數。</p></details></li><li>同事說：「這片水面有一個像素比平均亮 3 倍，應該是小船。」用圖 A5 的分布回答。<details><summary>看解答</summary><p>不能。指數分布裡，有 5% 的像素會超過平均的 3 倍；實測也是 5%。一百萬個像素就有五萬個。要看相鄰像素是否一起變亮、範圍是否像船，平均之後是否仍然突出。</p></details></li></ol></div>
+<p class="next"><a href="#a4">下一單元：A4　極化與散射機制</a></p>
+</div></section>
+
+<section id="a4"><div class="wrap">
+<h2>A4　極化與散射機制</h2>
+<p class="goal">學會：用多極化資料解釋電波怎麼反射回來，並說明這個解釋在什麼條件下成立。</p>
+<h3>兩個字母是什麼意思</h3>
+<p>電波的電場有振動方向，水平叫 H，垂直叫 V。極化寫成兩個字母，第一個是發射，第二個是接收：HV 就是發射水平、接收垂直〔七，25〕。</p>
+<table><thead><tr><th>種類</th><th>頻道</th><th>能做什麼</th></tr></thead><tbody>
+<tr><th>單極化</th><td>只有一個，例如 VV</td><td>看亮度、形狀。本教材用的 ICEYE 影像全是這一種</td></tr>
+<tr><th>雙極化</th><td>兩個，例如 VV 和 VH</td><td>比較同極化和交叉極化的亮度</td></tr>
+<tr><th>全極化</th><td>HH、HV、VH、VV</td><td>分析散射機制，但需要保留相位的 SLC</td></tr></tbody></table>
+<h3>三種散射，三種經驗規則</h3>
+<table><thead><tr><th>散射</th><th>常見地物</th><th>強弱規則〔九，2 章 7–8〕</th><th>HH 與 VV 的相位差〔補充〕</th></tr></thead><tbody>
+<tr><th>表面</th><td>裸土、道路、水面</td><td>VV ＞ HH ＞ 交叉極化</td><td>接近 0 度</td></tr>
+<tr><th>二次反射</th><td>牆與地面、樹幹與地面</td><td>HH ＞ VV ＞ 交叉極化</td><td>接近 180 度</td></tr>
+<tr><th>體散射</th><td>樹冠、作物內部</td><td>交叉極化的主要來源</td><td>雜亂</td></tr></tbody></table>
+<p>電波反射奇數次再回來，叫<b>奇次反射</b>，表面散射就是其中一種（一次）；反射偶數次叫<b>偶次反射</b>，牆與地面的二次反射就是其中一種。後面的圖表用「奇次」和「二次」稱呼這兩類。</p>
+<p>這是經驗規則，不是定律。頻率、入射角、含水量和地物的方向都會改變結果。下面就用真實資料檢查它們。</p>
+<h3>實測：鹿特丹港區</h3>
+<p>ICEYE 沒有交叉極化，所以這一單元改用 SpaceNet 6 的全極化影像〔十〕：飛機拍攝、X 波段、像素 0.25 公尺，2019 年 8 月 4 日。同一套資料附有光學影像，可以核對地物。</p>
+<figure><img src="img-adv/a4_scene.jpg" width="960" alt="住宅區與港口的光學影像、HH、VV、交叉極化和 Pauli 合成影像對照"><figcaption>圖 A6　上排是住宅和樹林，下排是港口；雷達在每張圖的左方。HH、VV、交叉極化用同樣的亮度範圍。光學與雷達不是同一天拍的，但兩艘大船都在。影像：SpaceNet 6（CC BY-SA 4.0），經裁切、平均與對比調整；本圖同樣以 CC BY-SA 4.0 授權。</figcaption></figure>
+<table><thead><tr><th>區域</th><th>HH</th><th>VV</th><th>HV</th><th>VH</th><th>HH 與 VV 的相位差</th></tr></thead><tbody>
+<tr><th>水面</th><td>−15.0</td><td>−14.8</td><td>−15.0</td><td>−15.1</td><td>沒有意義</td></tr>
+<tr><th>草地</th><td>−13.1</td><td>−12.7</td><td>−14.8</td><td>−14.5</td><td>16 度</td></tr>
+<tr><th>樹林</th><td>−11.6</td><td>−10.8</td><td>−14.5</td><td>−14.0</td><td>8 度</td></tr>
+<tr><th>排屋，正對雷達</th><td>−1.5</td><td>−5.0</td><td>−13.2</td><td>−12.1</td><td>−176 度</td></tr>
+<tr><th>排屋，斜向</th><td>−8.0</td><td>−7.4</td><td>−13.4</td><td>−12.4</td><td>12 度</td></tr>
+<tr><th>貨櫃場</th><td>1.4</td><td>1.7</td><td>−10.2</td><td>−8.5</td><td>−160 度</td></tr>
+<tr><th>停泊的大船</th><td>0.2</td><td>2.0</td><td>−7.9</td><td>−5.9</td><td>26 度</td></tr></tbody></table>
+<p>亮度單位是 dB，尚未扣除雜訊。〔實測〕</p>
+<ol><li><b>牆面正對雷達的排屋，完全符合二次反射。</b>HH 比 VV 亮 3.5 dB，相位差接近 180 度。</li><li><b>換個方向的排屋就不符合。</b>同樣是排屋，牆面斜對雷達時，VV 反而略亮，相位差只有 12 度。所以「建築就是二次反射」是錯的，要看牆面朝哪裡。</li><li><b>貨櫃場只符合一半。</b>相位差接近 180 度，但 HH 沒有比 VV 亮。只看亮度就會漏掉。</li><li><b>樹林的交叉極化很弱。</b>規則說體散射是交叉極化的主要來源，這裡卻只比雜訊高 0.5 到 1.1 dB。可能的原因是 X 波段波長短，主要在樹冠頂端反射，加上這套資料的雜訊偏高。常見教科書上「樹林交叉極化很亮」的影像，多半是波長較長的 L 波段。</li></ol>
+<h3>先看雜訊，再談散射</h3>
+<p>水面四個頻道都是 −15 dB 左右，最多差 0.3 dB。如果主要是水面的回波，HH 通常會比 HV 亮很多，這裡不符合。最簡單的解釋是：<b>我們看到的主要是雜訊，不是水。</b></p>
+<p>有一個方法可以檢查。地物對 HV 和 VH 的反應應該相同，這叫<b>互易性</b>；雜訊則各自獨立。所以算 HV 和 VH 的相干性（0 是無關，1 是完全相同）：水面是 0.00，草地 0.09，樹林 0.15，貨櫃場 0.67，大船 0.81。前三個都不能放心使用交叉極化的數字。</p>
+<div class="box"><b>我們差點教錯：看起來像標準答案的雜訊</b><p>我們最先下載的是同一港區的另一條影像。那裡的水面，HH 和 VV 的相干性高達 0.97，相位差 0 度，分解後表面散射占 66%、二次反射只有 1%。這正是教科書描述的平靜水面。</p><p>但是 HV 的亮度也和 HH 一樣，兩者的相干性也是 0.97。這種組合不符合我們對平靜水面的預期。數據能說明的是：<b>HH、HV、VV 含有高度相關的共同成分</b>。它比較像共用的雜訊，也可能是頻道互相干擾，或處理時出了問題；資料說明沒有提到，現有資料無法分辨。我們另外抽查了 15 條，各頻道的雜訊都互不相關（相干性不到 0.06），所以改用其中一條。〔實測〕</p><p>教訓是：<b>結果符合預期，不代表資料沒問題。</b>先找一塊應該什麼都沒有的地方，檢查它是不是真的什麼都沒有。</p></div>
+<h3>Pauli 分解：把影像變成三種顏色</h3>
+<p>Pauli 分解用複數相加減，把四個頻道換成三個部分：</p>
+<table><thead><tr><th>計算</th><th>強的時候代表</th><th>習慣用的顏色</th></tr></thead><tbody>
+<tr><td>HH ＋ VV</td><td>奇次反射：表面、三面角</td><td>藍</td></tr>
+<tr><td>HH － VV</td><td>偶次反射：牆與地面的二次反射</td><td>紅</td></tr>
+<tr><td>HV ＋ VH</td><td>交叉極化：體散射，或方向歪斜的結構</td><td>綠</td></tr></tbody></table>
+<p>原理就是上面的相位差：兩個頻道同相，相加變強；反相（180 度），相減變強。所以需要相位，GRD 做不到。</p>
+<figure><img src="img-adv/a4_parts.svg" width="960" alt="左圖是五個區域的 Pauli 比例，正對雷達的排屋和貨櫃場以二次反射為主；右圖是兩片排屋的相位差分布，一片集中在 180 度，一片集中在 0 度附近"><figcaption>圖 A7　左：各區三個部分的比例。右：兩片排屋裡訊號清楚的格子，HH 與 VV 的相位差；正對雷達的有 312 格，斜向的有 159 格，只占各區的 10% 和 5%。〔實測〕</figcaption></figure>
+<p>圖 A6 的合成影像裡，左側排屋是紅紫色，樹林是很暗的藍色。讀合成圖要注意三件事：</p>
+<ul><li><b>顏色是比例，也受顯示範圍影響。</b>三個顏色各自拉伸，換一組範圍，同一個地方就會換一個顏色。報告裡要寫出範圍，或直接列出比例。</li><li><b>綠色不等於植物。</b>大船和斜向的房屋也有 11% 到 12% 的交叉極化，和樹林一樣多。</li><li><b>一格裡常有好幾種散射。</b>斜向排屋有 64% 是奇次、24% 是偶次，不能只貼一個標籤。</li></ul>
+<h3>H/α：有多雜亂、主要是哪一種</h3>
+<p>H/α 分解〔補充〕用兩個數字總結一塊區域：</p>
+<ul><li><b>H（熵）</b>從 0 到 1。0 表示只有一種散射，1 表示完全雜亂。</li><li><b>α（角度）</b>從 0 到 90 度。接近 0 是表面，45 度左右是偶極子（例如細枝），接近 90 度是二次反射。</li></ul>
+<table><thead><tr><th>區域</th><th>H</th><th>α</th><th>怎麼讀</th></tr></thead><tbody>
+<tr><th>排屋，正對雷達</th><td>0.54</td><td>57 度</td><td>偏向二次反射，仍混有其他散射</td></tr>
+<tr><th>排屋，斜向</th><td>0.78</td><td>36 度</td><td>混合，偏向表面</td></tr>
+<tr><th>樹林</th><td>0.72（扣除雜訊前 0.93）</td><td>32 度（45 度）</td><td>雜訊影響太大，不下結論</td></tr>
+<tr><th>水面</th><td>1.00（扣除前）</td><td>59 度</td><td>純雜訊，α 沒有意義</td></tr></tbody></table>
+<p>前三列是扣除雜訊後的數字。兩個限制要記住：第一，<b>H 很高時，α 沒有意義</b>，雜訊本身就會給出 60 度左右。第二，這兩個數字需要先平均許多像素；單一像素的 H 永遠是 0，不是因為它很單純，而是因為只有一個樣本。</p>
+<h3>找船要用哪一種極化</h3>
+<p>常聽到「交叉極化適合找船」。原因是在某些條件下，它會壓低海面的亮度，船仍然明亮〔七，25〕。但在這個港池，結果相反：</p>
+<table><thead><tr><th>停泊的大船比水面亮多少</th><th>HH</th><th>VV</th><th>HV</th><th>VH</th></tr></thead><tbody><tr><th>dB</th><td>15.2</td><td>16.8</td><td>7.1</td><td>9.2</td></tr></tbody></table>
+<p>水很平靜，四個頻道的水面都已經低到雜訊以下，交叉極化沒有東西可以再壓低；船的交叉極化回波卻比較弱，所以對比變差。<b>交叉極化要有優勢，前提是海面夠亮（風浪大或入射角小），而且雜訊夠低。</b>這裡只有一艘船、一片港池，不能推論到外海。〔實測〕</p>
+<div class="box"><b>這套資料的限制</b><p>依互易性，HV 和 VH 應該相同。但是貨櫃場和停泊的大船，HV 比 VH 低 1.7 到 2.0 dB，相位差 17 到 20 度，表示兩個交叉極化頻道並不平衡。頻道間的校正、頻道響應、雜訊和樣本少都可能有關，現有資料無法確認主因。因此<b>在這份資料裡</b>，我們不解讀 2 dB 以內的交叉極化差異；這不是通用的標準。拍攝平台是飛機，雜訊、角度和衛星都不同，表中的數字不能直接套用到 ICEYE。地物是我們看光學影像判讀的，沒有現地資料。</p></div>
+<div class="box"><b>只有 VV 的時候</b><p>多數 X 波段商業影像只有一種極化。這時可以說「牆面和地面形成的亮線，位置和二次反射相符」，因為根據的是形狀和位置；不能說「極化顯示為二次反射」。也不要把兩張不同極化的影像直接比亮度：同一片排屋，HH 和 VV 就差了 3.5 dB。</p></div>
+<div class="box"><b>實作 A4</b><p>執行 <code>python a4_measure.py</code>（需要 numpy，不連網）。資料 <code>a4_matrices.json</code> 是各區平均後的矩陣，順序是 HH、HV、VH、VV。(1) 找出「貨櫃場」的 <code>pauli</code> 和 <code>pauli_clean</code>，扣除雜訊改變了多少？再看「樹林」，為什麼差別比較大？(2) 比較兩條影像的「水面」，列出至少兩個可以抓出異常的數字。</p></div>
+<div class="box"><b>練習 A4</b><ol><li>一塊區域的 VV 是 −9 dB，VH 是 −20 dB。同事說：「VH 很弱，所以不是植物。」你還要問哪些問題？<details><summary>看解答</summary><p>至少四個：這張影像的雜訊有多高，−20 dB 是不是已經碰到底？波段是什麼？入射角多少？季節和植物狀況如何？X 波段的樹林，交叉極化可以很弱，所以光憑 VH 弱不能排除植物。</p></details></li><li>一棟建築在 Pauli 合成圖上是綠色。它是不是被樹蓋住了？提出另一種解釋。<details><summary>看解答</summary><p>不一定。牆面方向歪斜的建築也會產生交叉極化。應該對照光學影像或形狀，並檢查三個顏色的顯示範圍。</p></details></li><li>某區 H = 0.97、α = 58 度。能不能說它「偏向二次反射」？<details><summary>看解答</summary><p>不能。H 接近 1 表示幾乎完全雜亂，α 就沒有意義。純雜訊的水面也有 H = 1.00、α = 59 度。先查這一區是不是接近雜訊。</p></details></li><li>你只有一張 ICEYE 的 GRD，主管要一張 Pauli 合成圖。怎麼回答？<details><summary>看解答</summary><p>做不到。Pauli 需要 HH、HV、VH、VV 四個頻道和相位；ICEYE 開放資料只有 VV，GRD 也沒有相位。可以改提供 VV 影像和依形狀做的判讀，並寫明沒有極化證據；如果一定要極化分析，就要另找全極化的 SLC。</p></details></li></ol></div>
+<p class="next"><a href="#a5">下一單元：A5　海上目標偵測</a></p>
+</div></section>
+
+<section id="a5"><div class="wrap">
+<h2>A5　海上目標偵測</h2>
+<p class="goal">學會：說明程式怎麼從海面挑出候選目標，並用漏掉多少、多報多少來評估它，而不是只看它找到了什麼。</p>
+<h3>和附近的海面比，不和固定數字比</h3>
+<p>海面的亮度會隨風浪、入射角和極化改變，所以「比 −10 dB 亮就算船」這種固定門檻，換一張影像就不適用。常用的方法是 <b>CFAR</b>（固定虛警率）：每個位置都和自己周圍的海面比，夠亮才留下來〔十一〕。</p>
+<figure><img src="img-adv/a5_ring.jpg" width="960" alt="左圖為錨地影像，標出保護區與背景外框；右圖為沿虛線的亮度、背景平均與門檻"><figcaption>圖 A8　左：兩個方框之間的「背景環」用來估計海面亮度。右：沿虛線的剖面，藍線高過橘線的地方就留下來。影像：ICEYE Open Data（CC BY 4.0），經平均與對比調整。〔實測〕</figcaption></figure>
+<ul><li><b>中心</b>：要判斷的位置，大小接近想找的最小目標。</li><li><b>保護區</b>：不拿來估計背景，大小接近最大的目標。沒有保護區，大船自己的亮度會混進背景，把門檻墊高，反而漏掉自己。</li><li><b>背景環</b>：要大到能穩定估計海面。但太大又會跨到不同的海面、陸地或別的船。</li></ul>
+<p>圖 A8 右邊的橘線在船的兩側都鼓起來，就是因為那裡的背景環把這艘船算進去了。如果旁邊剛好有一艘小船，就可能被大船「遮住」。</p>
+<p><b>虛警率</b>是沒有目標的地方被誤認為目標的機率。設計時先決定可以接受的虛警率，再依海面亮度的分布算出門檻。數字看起來很小，影像卻很大：100 平方公里的海面，用 2.5 公尺的像素是 1,600 萬個，虛警率萬分之一就有 1,600 個像素超過門檻。</p>
+<h3>實測：說好的萬分之一，實際是多少</h3>
+<p>上面的算法假設背景均勻，亮度起伏全部來自斑點。真實海面有湧浪、碎浪、風紋和海流，不符合這個假設。我們用同一個程式、同樣設計成萬分之一，在兩塊海面上試：</p>
+<figure><img src="img-adv/a5_hits.jpg" width="920" alt="同一設計虛警率下，平靜錨地與有亮紋的海面超過門檻的像素以橘色標出"><figcaption>圖 A9　橘色是超過門檻的像素。左圖清楚找到六個船形目標，但沒有先遮掉陸地，陸地也亮成一片。右圖的海面有許多細長亮紋，可能和碎浪或湧浪有關，大量超過門檻。影像：ICEYE Open Data（CC BY 4.0），經平均與對比調整。〔實測〕</figcaption></figure>
+<p>再擴大到 24 景。先排除陸地和偵測器找到的候選目標，只看剩下的海面：</p>
+<figure><img src="img-adv/a5_far.svg" width="720" alt="24 景的等效視數與實際超過門檻的比例，全部高於設計值"><figcaption>圖 A10　每一點是一景，縱軸是超過門檻的像素比例，近似於以像素計算的虛警率。全部高於設計值，範圍是 4 到 330 倍，中位數 25 倍。〔實測〕</figcaption></figure>
+<ul><li>用均勻的模擬海面測同一個程式，結果是萬分之 2.5。真實海面高得更多，表示「均勻背景」的假設沒有涵蓋真實海面的結構。但模擬沒有重現湧浪和像素之間的相關性，所以還不能把差距全部歸因於海況。</li><li><b>斑點平均得越平滑，差得越多</b>（等級相關 0.64）。視數高時，算出的門檻很低，例如圖 A9 左圖只比背景亮 0.9 dB，任何湧浪或風紋都可能超過。</li><li>剩下的亮點裡可能還有漏掉的真目標，所以這些比例是近似值，可能略為高估。相鄰像素也不是彼此獨立，中位數不能當成精確的機率。</li></ul>
+<p>所以<b>「設計虛警率」只是計算門檻用的參數，不是實際表現</b>。報告裡若要寫虛警率，要寫實際量到的，並說明是什麼海面。</p>
+<h3>從亮像素到候選目標</h3>
+<p>本專案的偵測器 <code>detect.py</code> 用類似的想法，但改成對海面起伏比較不敏感的做法。步驟如下：</p>
+<table><thead><tr><th>步驟</th><th>做法</th><th>處理的問題</th></tr></thead><tbody>
+<tr><th>遮掉陸地</th><td>先修正海面高度，再套用海岸資料，只看離岸 300 公尺以外</td><td>陸地和碼頭很亮</td></tr>
+<tr><th>平均</th><td>6 公尺範圍取平均</td><td>斑點</td></tr>
+<tr><th>估計背景</th><td>700 公尺範圍的中位數，以及海面起伏的大小</td><td>少數亮船不會拉高中位數；浪大的地方門檻自動提高</td></tr>
+<tr><th>定門檻</th><td>中心至少比背景亮 7 dB，而且至少是起伏的 6 倍</td><td>碎浪和湧浪</td></tr>
+<tr><th>合併</th><td>相距 20 公尺內的亮塊視為同一個目標</td><td>一艘船常是好幾個亮點</td></tr>
+<tr><th>裁掉旁瓣</th><td>去掉比最亮處暗很多又很細的亮線</td><td>旁瓣會把船拉長（A3）</td></tr>
+<tr><th>標記可疑</th><td>不夠亮、沿飛行方向的細條、方位模糊的可能位置</td><td>碎浪、養殖設施、假影（A3）</td></tr></tbody></table>
+<p>可疑的候選只做標記，不刪除，讓判讀人員決定。找到的位置是<b>影像上的位置</b>；船如果在移動，真正的位置還要再修正（A6）。</p>
+<h3>候選目標長什麼樣子</h3>
+<figure><img src="img-adv/a5_gallery.jpg" width="960" alt="八個候選目標：甲大型船、乙較小的船、丙小亮點、丁成排的方塊（可能是養殖設施）、戊許多相似亮點中的一個、己細長亮紋、庚影像邊緣的亮區、辛岸邊的亮點"><figcaption>圖 A11　程式找到的八個候選，每格寬 400 公尺，雷達在上方。黃框略為放大，避免蓋住目標。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<table><thead><tr><th></th><th>看到什麼</th><th>研判（沒有現地資料）</th><th>程式的處理</th></tr></thead><tbody>
+<tr><td>甲、乙</td><td>完整的船形，有船上結構</td><td>船，影像判讀信心高（未經 AIS 或現地確認）</td><td>保留</td></tr>
+<tr><td>丙</td><td>很小的亮點，附近排列許多相似的點</td><td>可能是停泊的小艇或浮具</td><td>保留；要靠位置和排列判斷</td></tr>
+<tr><td>丁</td><td>成排的方塊，不太亮</td><td>可能是養殖設施或其他固定的水上結構，未確認</td><td>標記為不夠亮</td></tr>
+<tr><td>戊</td><td>四周都是相似的亮點</td><td>可能是碎浪</td><td>保留，<b>可能是虛警</b></td></tr>
+<tr><td>己</td><td>沿飛行方向的細長亮紋</td><td>可能和碎浪或湧浪有關，成因未確認</td><td>標記為細條</td></tr>
+<tr><td>庚</td><td>模糊的亮區，貼著影像邊緣</td><td>無法判定</td><td>保留；邊緣外看不到，需要查鄰近影像</td></tr>
+<tr><td>辛</td><td>亮點緊鄰岸線</td><td>可能是岸上的物體</td><td>保留；海岸資料不夠準</td></tr></tbody></table>
+<p>這張表把「看到什麼」和「研判」分開寫，報告也應該這樣寫。戊、庚、辛說明程式的輸出只是<b>候選</b>。判讀時先放大看形狀，再看四周有沒有很多一樣的東西。</p>
+<h3>門檻高低：少報假的，就會多漏真的</h3>
+<div class="box"><b>三個基本數字</b><p><b>召回率</b>（偵出率）= 找到的真目標 ÷ 全部真目標。<b>精確率</b> = 找到的真目標 ÷ 全部候選。<b>虛警密度</b> = 假目標數 ÷ 海面面積。算前兩個都要先知道答案；只有影像、沒有答案時，算不出來。</p></div>
+<p>我們在 24 景、1,082 平方公里的海面上植入 2,539 個測試用的模擬船（理想化的形狀，不是真船），長 30 到 200 公尺，然後調整門檻：</p>
+<figure><img src="img-adv/a5_trade.svg" width="720" alt="四種門檻下，每 100 平方公里候選數與植入目標偵出率的關係"><figcaption>圖 A12　門檻越低，越往右上。三條線是植入目標的平均亮度，以附近海面為準。〔實測〕</figcaption></figure>
+<ul><li>門檻降為 0.7 倍，亮 12 dB 的目標從找到 83% 增加到 98%，但候選從 59 個增加到 <b>360 個</b>。</li><li>門檻加倍，候選減到 24 個，同樣的目標只剩 42%。</li><li>現在的門檻下，亮 12 dB 的目標依長度分：30 公尺找到 63%，200 公尺找到 98%。<b>只報一個總數，就看不出小船漏了多少。</b></li></ul>
+<p>這張圖畫的是「候選數」，不是虛警，因為這些海面沒有人工標註。模擬船也比真船單純，所以偵出率只適合比較門檻，不能當成真實表現。把不同門檻的召回率和虛警畫成一條線，比較方法時就不會只挑對自己有利的一點，這就是 <b>ROC 曲線</b>的用意。</p>
+<h3>實測：程式自己找不找得到 A6 的船</h3>
+<p>A6 是先知道船的位置，再去影像上看。這裡反過來：不告訴程式位置，看它能找到幾艘。兩景、32 艘航行中的船全部列入，規則先寫在 <code>a5_rules.md</code>：候選中心離預測位置不超過 40 公尺或船長的一半（取較大者），才算找到。這兩景的船位在 A6 已經看過，「船長的一半」也是有了 A6 的經驗才選的，所以這不是完全獨立的測試，結果也只適用於這兩景。</p>
+<table><thead><tr><th>登記船長</th><th>第一組（三角洲）</th><th>第二組（大貝爾特）</th></tr></thead><tbody>
+<tr><td>15 公尺以下</td><td>0／2</td><td>0／7</td></tr>
+<tr><td>20 到 40 公尺</td><td>2／5</td><td>4／7</td></tr>
+<tr><td>75 公尺以上</td><td>2／3</td><td>5／8</td></tr>
+<tr><th>合計</th><th>4／10</th><th>9／22</th></tr></tbody></table>
+<p>把同樣的規則套在 2,286 個沒有船的位置，沒有一次碰巧符合，所以找到的 13 艘不太可能是巧合。這 32 艘裡沒有 15 到 20 公尺、40 到 75 公尺之間的船，所以表中沒有這兩段。第二組在 A6 是 10／22，這裡是 9／22，兩者問的問題不同：A6 是知道船位後，檢查最亮點是否吻合；這裡是不知道船位，看程式能不能自己找到。</p>
+<ul><li><b>四艘大船有候選框與船體重疊，但沒有通過事先寫定的距離規則。</b>S02、D12、D25、D28 登記長 200、163、89、88 公尺，程式框到的長度是 220、159、98、92 公尺，放大影像看，預測位置都落在船身的一端，不在中心，所以距離超出規則，最多 17 公尺。這是看過結果後才做的目視檢查，<b>主要結果仍然算未偵出</b>。</li><li><b>小船是真的漏掉。</b>S08、S12、S14、D59 平均後只比海面亮 9.0 到 11.9 dB，當地的門檻是 11.7 到 12.7 dB。浪越大，門檻越高。</li><li><b>找到不等於量對。</b>D05 長 224 公尺，算找到的卻是一塊 40 公尺的碎片，船被拆成兩個候選。</li><li><b>放低門檻有得有失。</b>降到 0.7 倍，S08、S12、S14、D59、D74 都會出現，但五艘全部被標為「不夠亮」，混在大量可疑候選裡。同時 S13、D05、D19 反而不再符合規則。</li></ul>
+<div class="box"><b>沒有配對到的候選，不能直接算虛警</b><p>這兩景的搜尋範圍內共有 44 個候選，13 個配對到船。剩下的可能是停泊的船、沒有納入這 32 艘的船、平台、浮標，也可能是虛警。AIS 只告訴我們「哪些地方有船」，沒有說「其他地方沒有船」。所以這個實驗可以估召回率，<b>不能估精確率</b>。要算精確率，得有人把整片海面逐格看過，並且兩個人各看一次。</p></div>
+<h3>報告偵測能力的檢查表</h3>
+<ul><li>影像條件：模式、極化、入射角、海況、雜訊底限。</li><li>答案從哪裡來？AIS、人工標註，還是植入的假目標？各有什麼缺漏？</li><li>召回率有沒有依船長分組？每一組有幾個樣本？</li><li>虛警用什麼當分母？像素、面積，還是影像張數？</li><li>門檻是在同一批影像上調的嗎？如果是，結果會偏好，要換一批沒看過的影像再測。</li><li>配對規則是不是事先寫定？</li></ul>
+<div class="box"><b>實作 A5</b><p>執行 <code>python a5_cfar.py</code>。它在圖 A9 的兩塊海面上做 CFAR，印出超過門檻的像素數。把設計虛警率改成 <code>1e-6</code> 和 <code>1e-9</code> 再跑：有亮紋的那一塊，亮像素有沒有消失？需要 Python 和 numpy、scipy、opencv，不連網。</p></div>
+<div class="box"><b>練習 A5</b><ol><li>海面 400 平方公里，像素 2 公尺，設計虛警率百萬分之一。預期有幾個像素誤報？實際上為什麼可能多很多？<details><summary>看解答</summary><p>400 平方公里是 1 億個像素，乘以百萬分之一是 <b>100 個</b>。這是假設背景均勻。真實海面有碎浪、湧浪和風紋，我們量到的比例是設計值的 4 到 330 倍，陸地沒遮乾淨也會增加。</p></details></li><li>想找 200 公尺的船，同事把保護區設成 50 公尺寬。會發生什麼事？<details><summary>看解答</summary><p>船比保護區長，船身會落進背景環，把背景平均和門檻拉高。結果可能只剩最亮的一段，或整艘漏掉。保護區應該接近要找的最大目標。</p></details></li><li>某一景有 20 個候選，12 個對應到 AIS 船舶。報告草稿寫「精確率 60%」。哪裡有問題？可以怎麼寫？<details><summary>看解答</summary><p>沒有 AIS 的候選不一定是假的：小船不必裝 AIS，也可能是停泊船、平台或收訊不良。所以精確率算不出來。可以寫：「20 個候選中，12 個與 AIS 關聯，8 個未關聯，性質待查。」</p></details></li><li>同事把門檻加倍，候選從 59 個降到 24 個，說「虛警少了六成」。你會要求補充哪些數字？<details><summary>看解答</summary><p>至少要有：減少的 35 個候選裡，有多少是真的假目標（需要人工標註）；同一門檻下的召回率，依船長分組；用的是什麼海況。圖 A12 顯示，門檻加倍時，亮 12 dB 的植入目標從找到 83% 降到 42%。</p></details></li></ol></div>
+<p class="next"><a href="#a6">下一單元：A6　船舶與 AIS 配對</a></p>
+</div></section>
+
+<section id="a6"><div class="wrap">
+<h2>A6　船舶與 AIS 配對</h2>
+<p class="goal">學會：把影像上的目標和 AIS 紀錄配對，並說明配對有多可信。</p>
+<h3>四個步驟</h3>
+<ol><li><b>內插時間。</b>AIS 不會剛好在成像那一刻回報。用前後兩筆推算當時的位置和速度。</li><li><b>修正海面高度。</b>影像以整景的平均高度定位，海面上的目標會偏移（基本版第 3 單元）。兩組影像幾乎都是正側方拍攝（斜看不到 1 度），所以只需要沿距離方向修正；斜看的影像還要修正另一個方向（見 A1）。</li><li><b>預測移動造成的位移。</b>船沿視線方向移動，影像位置會沿衛星飛行方向偏移：</li></ol>
+<p class="eq">位移 = 斜距 × 沿視線的速度 ÷ 衛星速度</p>
+<ol start="4"><li><b>在預測位置附近找目標，並和對照組比較。</b></li></ol>
+<p>位移的方向：目標接近雷達時，偏向衛星飛行的前方；遠離時，偏向後方。船因此會離開自己的尾跡，偏移量可以用來估計船速〔七，32〕。沿視線的速度 = 船在地面上朝遠離雷達方向的速度 × sin（入射角）。</p>
+<h3>第一組：密西西比河三角洲的十艘船</h3>
+<p>沿用基本版第 7 單元的影像，攝於 2025 年 8 月 13 日 10:31（UTC）。範圍附近有 17 艘航速超過 1 節的船。7 艘在影像外或太靠近邊緣，剩下 10 艘全部列入，沒有再挑選。〔實測；AIS 見三〕</p>
+<figure><img src="img-adv/a6_ships.jpg" width="960" alt="十艘船的雷達影像，標出 AIS 位置與修正後的預測位置"><figcaption>圖 A13　黃色十字是 AIS 位置，藍圈是修正位移後的預測位置。每格寬 380 公尺，雷達在上方。S02、S03、S04 是基本版圖 12 的甲、乙、丙，S07 是丁。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<figure><img src="img-adv/a6_error.svg" width="700" alt="十艘船在修正位移前後，與影像最亮點的距離"><figcaption>圖 A14　影像最亮點與 AIS 位置的距離，修正前後的比較。最亮點取自預測位置 75 公尺內。</figcaption></figure>
+<ul><li><b>五艘 20 到 26 公尺的漁船</b>：修正後的距離都在 10 公尺以內。S07 改善最多，從 70 公尺降到 7 公尺。</li><li><b>三艘約 200 公尺的大船</b>：修正後仍差 29 到 36 公尺。大船的最亮處可能在船身任何地方，AIS 天線也不在船的中心，所以這個差距並不奇怪。</li><li><b>兩艘 15 公尺的快艇（21 和 25 節）</b>：修正後反而更遠，差了 60 公尺以上。</li></ul>
+<div class="box"><b>快艇為什麼不合？先找原因，不要急著改公式</b><p>看圖 A13 的 S16 和 S17：最亮的是一條長長的尾跡。尾跡是水面，不會跟著船前進，所以<b>不會有同樣的位移</b>。程式只找最亮的地方，找到的是尾跡，不是船。</p><p>我們再檢查藍圈 15 公尺內，兩艘分別有 14.5 和 13.9 dB 的亮點，高於尾跡外全部 204 個對照位置。這支持「船在藍圈裡」。但是同一條線上的尾跡也有 12 dB 以上，兩者無法完全分開。而且這個檢查是看到結果不合之後才做的，說服力比事先定好的檢查弱。結論應該寫：<b>可能吻合，無法確定</b>。</p></div>
+<h3>會不會只是碰巧</h3>
+<p>海面上到處有斑點，在任何地方畫一個半徑 75 公尺的圈，都能找到「最亮點」。所以要有<b>對照組</b>：把同樣的圈搬到四周 600 到 1,200 公尺外、沒有已知船舶的 66 到 72 個位置，看看有多少次找到一樣亮或更亮的東西。</p>
+<table><thead><tr><th>船</th><th>最亮點比水面亮</th><th>對照組中位數</th><th>對照組一樣亮或更亮的比例</th></tr></thead><tbody>
+<tr><td>S07（26 公尺）</td><td>17.8 dB</td><td>8.1 dB</td><td>0／72</td></tr>
+<tr><td>S12（22 公尺）</td><td>9.9 dB</td><td>7.4 dB</td><td>0／72</td></tr>
+<tr><td>S14（20 公尺）</td><td>10.8 dB</td><td>6.9 dB</td><td>1／72</td></tr>
+<tr><td>S17（15 公尺，快艇）</td><td>14.9 dB</td><td>9.0 dB</td><td>2／66</td></tr>
+</tbody></table>
+<p>S12 只比對照組的中位數亮 2.5 dB，單獨在影像上看，多半不會被當成船。它能配對，是因為先知道該看哪裡。這也說明<b>配對成功不等於能獨立偵測到</b>；A5 的實測也證實了：不告訴程式船在哪裡，它就沒有找到 S12。</p>
+<h3>第二組：先寫規則，再看結果</h3>
+<p>第一組有一個弱點：「相距多少公尺才算吻合」，是看過結果才想到用 40 公尺。這樣很容易不知不覺挑到對自己有利的標準。所以第二組在比對任何一艘船之前，先把規則寫進 <code>a6_rules.md</code>，結果好壞都照列。</p>
+<p>影像是丹麥的大貝爾特海峽，攝於 2026 年 8 月 17 日 16:11（UTC），AIS 來自丹麥海事局〔五〕。<b>主要規則</b>：最亮點離預測位置 40 公尺以內，<b>而且</b>比至少 95% 的對照位置亮，兩項都符合才算吻合。航行中而且遠離陸地、大橋和影像邊緣的船有 22 艘，全部納入。〔實測〕</p>
+<figure><img src="img-adv/a6_dk.jpg" width="960" alt="大貝爾特海峽八艘船的雷達影像，標出 AIS 位置、預測位置與是否吻合"><figcaption>圖 A15　22 艘中的 8 艘，依船長排列，用來說明三種情形。黃色十字是 AIS 位置，藍圈是修正位移後的預測位置，雷達在上方。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<p>結果只有 <b>10 艘吻合（22 艘中的 45%）</b>，比第一組的 8／10 差。把兩組放在一起看船長，就看得出原因：</p>
+<figure><img src="img-adv/a6_length.svg" width="720" alt="兩組共 32 艘船的船長與修正後距離"><figcaption>圖 A16　船長與修正後的距離，兩組共 32 艘。空心記號表示最亮點沒有明顯亮過對照位置。</figcaption></figure>
+<table><thead><tr><th>登記船長</th><th>第一組吻合</th><th>第二組吻合</th><th>主要情形</th></tr></thead><tbody>
+<tr><td>15 公尺以下</td><td>0／2</td><td>0／7</td><td>第二組有六艘和背景分不開；第一組的快艇受尾跡干擾</td></tr>
+<tr><td>20 到 100 公尺</td><td>5／5</td><td>10／11</td><td>配對效果最好</td></tr>
+<tr><td>160 公尺以上</td><td>3／3</td><td>0／4</td><td>影像上很明顯，但最亮點離預測位置 41 到 74 公尺</td></tr>
+</tbody></table>
+<ul><li><b>大船「未達吻合條件」，不代表配錯。</b>圖 A15 的 D01、D05、D12 都清楚看得到整艘船。問題出在規則：船長 277 公尺，最亮點可以落在船身任何地方，用同一條 40 公尺的線並不合理。下次應該讓容許距離隨船長增加。但規則已經寫定，所以這一次仍然算未達條件，不能事後改判。</li><li><b>小艇看不到，也是結果。</b>D92 和 D210 的最亮點離預測位置 34 和 40 公尺，只看距離會算吻合。但對照位置分別有 13% 和 71% 找得到一樣亮的東西，所以不算。在半徑 75 公尺的圈裡隨便點一下，落在 40 公尺內的機率本來就有 28%。</li><li><b>依船長分組是事後才做的。</b>這張表只能提出假設：「20 到 100 公尺的船最容易配對」。要確認，還需要第三組資料。</li></ul>
+<h3>為什麼目標都偏向雷達</h3>
+<p>第二組看得清楚的 15 艘，最亮點全部偏向雷達那一側，偏 11 到 72 公尺，中位數 29 公尺。船越長，偏得越多（等級相關 −0.77，負號表示越長越偏向雷達）。</p>
+<p>雷達影像裡，高的東西會偏向雷達（疊掩，基本版第 3 單元）。把偏移換算成高度，是 5 到 31 公尺，和船的上層結構差不多高。所以這些數據支持<b>船高</b>造成偏移的假說。但海面高度、整體定位偏差，以及 AIS 天線和最亮點不在同一處，也會造成偏移；只有一景、一個拍攝方向，不能分出各占多少。要分開，需要從另一個方向拍到同一批船，或有可靠的船高資料。</p>
+<div class="box"><b>改用船身中心，有沒有比較準？</b><p>丹麥的資料有天線到船頭、船尾的距離，可以把 AIS 位置換成船身中心。原本以為會更準，結果不一定：D25 從 54 降到 25 公尺，D01 卻從 74 升到 101 公尺。許多大船的駕駛室和天線都在船尾，那裡也常是反射最強的地方，所以最亮點可能本來就離天線比較近，離船身中心比較遠。〔補充〕</p></div>
+<p>第一組用尾跡解釋快艇，原本想在這裡檢驗，規則是找 20 節以上的船。第二組最快的只有 18.8 節，所以<b>還沒有得到檢驗</b>。</p>
+<h3>配對的規則與限制</h3>
+<ul><li><b>先定規則，再看結果。</b>搜尋半徑、時間差上限、亮度門檻都要事先寫好。</li><li><b>一對多、多對多。</b>兩艘船靠得很近時，兩個亮點可能對調。這時要看前後的航跡是否連續，仍無法分辨就並列兩種可能。</li><li><b>時間差。</b>第一組的船距離最近一筆紀錄最多 55 秒。船在這段時間轉彎，內插就會有誤差。第二組的回報較密，最多 23 秒。</li><li><b>AIS 本身會錯。</b>位置是天線的位置；船長、船寬由船方填寫；有的船沒有裝、關掉，或訊號沒被收到。</li></ul>
+<div class="box"><b>「未關聯目標」不是「暗船」</b><p>影像上有目標、AIS 沒有對應紀錄時，只能寫「未關聯目標」。可能原因很多：小船依規定不必裝 AIS、收訊不良、位置修正有誤、是平台或浮標，或根本是假象。要推論「刻意關閉」，需要其他證據，例如同一艘船前後都有訊號，只有中間消失，而且附近其他船的訊號正常。</p></div>
+<h3>實例：44 dB 的強目標，沒有 AIS</h3>
+<figure><img src="img-adv/a6_tow.jpg" width="640" alt="拖船 D54 與後方沒有 AIS 紀錄的強目標"><figcaption>圖 A17　大貝爾特海峽。左邊的目標比海面亮約 44 dB，附近沒有對應的 AIS 紀錄；右邊的小目標是 D54。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<p>先不要寫「暗船」。查 D54 的 AIS：登記為<b>拖船</b>，長 32 公尺，前後 6 分鐘的航速都在 4.0 到 4.2 節。扣除移動造成的位移後，強目標在它的船尾後方約 335 公尺。慢而穩定的拖船，正後方有一個大目標，較合理的解釋是<b>被拖的駁船或平台</b>，而這類沒有動力的船不一定有自己的 AIS。</p>
+<p>報告可以這樣寫：「未關聯強目標一個。依 D54 的船型、航速與相對位置，研判可能是它拖帶的無動力駁船或平台，信心中等；尚無其他影像或拖帶紀錄可以確認。」</p>
+<h3>量船長：給範圍，不要給一個數字</h3>
+<p>基本版第 7 單元量過 S04（登記 188 公尺）。亮度門檻設 12、15、18 dB，分別量到 221、172、157 公尺。只寫「約 172 公尺」，讀者不知道換個門檻就會差很多。比較好的寫法：</p>
+<p class="eq">「長度約 172 公尺；門檻在 12 到 18 dB 之間變動時，為 157 到 221 公尺。」</p>
+<p>這個範圍只反映門檻的影響，還不包括旁瓣、尾跡和船頭方向的影響，所以不能叫做「誤差範圍」。</p>
+<h3>樣本這麼少，能說多少</h3>
+<table style="break-inside:avoid"><thead><tr><th></th><th>吻合</th><th>比例</th><th>95% 信賴區間（Wilson 方法）</th></tr></thead><tbody>
+<tr><td>第一組</td><td>8／10</td><td>80%</td><td>49% 到 94%</td></tr><tr><td>第二組（規則先寫定）</td><td>10／22</td><td>45%</td><td>27% 到 65%</td></tr></tbody></table>
+<p>如果只做第一組就下結論，會寫「成功率八成」；第二組只有四成五，可見第一組的數字不能直接推廣。兩個信賴區間有一部分重疊，所以也不能說兩組一定不同。兩組的船大小不同，海象不同，AIS 的回報密度也不同，所以<b>不應該把 18／32 合成一個「準確度」</b>。該報告的是條件：在什麼海域、多大的船、用什麼規則，得到什麼結果。</p>
+<p>信賴區間只反映樣本數的影響，前提是這些船可以<b>代表</b>你關心的船。兩景都是條帶模式、入射角 20 到 25 度，換成別的條件就要重做。</p>
+<p>誤差也要分兩種：<b>隨機誤差</b>忽大忽小，多量幾次平均可以縮小；<b>系統誤差</b>每次往同一邊偏，量再多次也不會消失。上面「全部偏向雷達」就是系統誤差的樣子。</p>
+<div class="box"><b>實作 A6</b><p>打開 <code>a6_result.json</code>，找出 S08 的 <code>away</code>（沿視線速度，公尺／秒，正值為遠離）。用斜距 401 公里、衛星速度每秒 7,770 公尺算出位移，再和 <code>shift</code> 比較。再打開 <code>a6_result_dk.json</code>，自己訂一條「隨船長增加」的判定線，看看會有幾艘吻合，並說明為什麼這個結果不能當成證據。會操作 Python 且有完整專案的人，可以執行 <code>a6_match.py</code> 重做實驗。</p></div>
+<div class="box"><b>練習 A6</b><ol><li>一艘船以每秒 5 公尺的速度，正對著雷達開過來。入射角 30 度、斜距 700 公里、衛星速度每秒 7.6 公里。影像位置會偏多少？偏向哪一邊？<details><summary>看解答</summary><p>沿視線的速度是 5 × sin 30° = 2.5 公尺／秒。位移 = 700,000 × 2.5 ÷ 7,600 ≈ <b>230 公尺</b>。船正在接近雷達，所以偏向衛星飛行的前方。</p></details></li><li>你在影像上找到 20 個目標，15 個有對應的 AIS。主管要在報告寫「發現 5 艘暗船」。你會怎麼改？<details><summary>看解答</summary><p>改成「20 個目標中，15 個與 AIS 關聯，5 個未關聯」。接著列出未關聯的可能原因、已經檢查過哪些，以及還需要什麼資料。</p></details></li><li>為什麼「最亮點離預測位置只有 8 公尺」還不夠證明配對正確？還要看什麼？<details><summary>看解答</summary><p>圈子夠大時，任何地方都找得到亮點。還要看：對照位置找到同樣亮度目標的機率、目標的大小和航向是否符合、附近有沒有其他船也能配對，以及前後的航跡是否合理。</p></details></li><li>同事建議：「把大船的容許距離放寬到船長的一半，第二組就有 14 艘吻合了，報告就寫 14／22。」可以嗎？<details><summary>看解答</summary><p>不行。規則是看到結果之後才改的，等於先射箭再畫靶。可以把它寫成新規則，拿到第三組資料再檢驗；這一次的主要結果仍然是 10／22，並且說明大船不吻合的可能原因。</p></details></li></ol></div>
+<p class="next"><a href="#a7">下一單元：A7　時序與變遷偵測</a></p>
+</div></section>
+
+<section id="a7"><div class="wrap">
+<h2>A7　時序與變遷偵測</h2>
+<p class="goal">學會：先確認兩張影像能不能比，再找出變化，並分清楚「影像不同」和「地面真的變了」。</p>
+<h3>三種「不同」，只有一種是答案</h3>
+<table><thead><tr><th>看到的不同</th><th>原因</th><th>怎麼處理</th></tr></thead><tbody>
+<tr><th>影像沒對準</th><td>同一棟房子落在不同的格子</td><td>先對位，再用另一批檢查點驗證</td></tr>
+<tr><th>拍攝條件不同</th><td>角度、模式、校正、斑點不同</td><td>選同樣條件的影像；扣除整體亮度差；做平均</td></tr>
+<tr><th>地面不同</th><td>船來了、沙灘濕了、多了一輛車</td><td>這才是要判讀的；還要再問是什麼</td></tr></tbody></table>
+<h3>材料：同一個港，十九天</h3>
+<p>特內里費島的 Los Cristianos 港，從 2 月 11 日到 3 月 1 日，每天一景，共 19 景。用 A1 和 A2 的檢查表核對：同一顆衛星（X53）、同為升軌右視、同為條帶模式 VV、處理軟體版本相同，港區的入射角在 25.1 到 25.2 度之間。每天都是當地凌晨 2 點 13 分拍攝，所以<b>白天的活動完全看不到</b>。〔實測〕</p>
+<figure><img src="img-adv/a7_dates.jpg" width="980" alt="Los Cristianos 港在 2 月 11 日、12 日和 26 日的影像，市區幾乎一樣，海面亮度差很多"><figcaption>圖 A18　三期影像，同一組亮度範圍。變化最大的是海面，市區看起來幾乎一樣。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<p>19 天裡，海面亮度的中位數從 −14.0 變到 −3.5 dB，差了 10 dB 以上。海面變亮通常表示風浪較大，不代表港口發生了什麼事。所以<b>陸地、岸邊和海面要分開算</b>，不能用同一句話下結論。</p>
+<h3>第一步：對位，並留下檢查點</h3>
+<p>只用影像附的定位資料（RPC）排好之後，各天和第一天還差 0.04 到 1.7 格（1 格 2.5 公尺）。做法是把陸地切成 160 公尺見方的小塊，像棋盤一樣分成兩半：<b>一半用來估計要移多少，另一半只用來檢查</b>。</p>
+<p>修正後，檢查塊的殘差中位數在每個方向都不超過 0.28 格，也就是 0.7 公尺，18 天全部符合事先訂的 0.3 格。但個別小塊的殘差較大，有一成超過 0.8 到 1.1 格，所以房屋邊緣的細小差異仍然不可靠。</p>
+<div class="box"><b>我們自己犯的錯：越修越歪</b><p>程式第一次執行時，把修正的方向弄反了。影像看起來仍然很正常，但是檢查塊的殘差變成大約兩倍，立刻露出馬腳。如果只看「程式算出了位移，也修正了」，就不會發現。<b>用來估計的點不能同時用來證明自己是對的。</b></p></div>
+<h3>第二步：為什麼用對數比，不用相減</h3>
+<p>斑點的起伏和亮度成正比。直接相減時，亮的地方就算沒有變化，差值也很大。先換成 dB 再相減，等於看<b>後期是前期的幾倍</b>，稱為<b>對數比</b>〔補充〕。順序也要固定：這裡一律是「後期減前期」，正值表示變亮。</p>
+<figure><img src="img-adv/a7_noise.svg" width="900" alt="直接相減時，起伏隨亮度從 0.05 增加到 1.30；用對數比時，各種亮度的起伏都在 1.1 到 1.3 dB 之間"><figcaption>圖 A19　2 月 11 日與 12 日的陸地，依亮度分組後的起伏（大多數地方應該沒有變化）。相減的起伏差了 28 倍，一條門檻無法通用；對數比在各組都差不多。〔實測〕</figcaption></figure>
+<p>接著扣除整體亮度差。12 日的陸地整片比 11 日暗 1.2 dB；中間十五天都暗 0.8 到 1.3 dB，最後三天又回到和第一天差不多。整片一起變，可能是下過雨，也可能是校正的小差異。沒有雨量資料，<b>無法判定</b>，所以只扣除，不解釋。</p>
+<h3>第三步：訂門檻，再做對照</h3>
+<p>看結果之前先寫定規則：平均 5 × 5 格；超過「陸地起伏的 3 倍」，而且至少 3 dB；相連面積至少 200 平方公尺，才算一處（全文在 <code>a7_rules.md</code>）。11 日和 12 日相比，門檻是 3.5 dB，陸地上有 <b>54 處</b>。</p>
+<p>隔一天，真的有 54 處改變嗎？做一個對照：把已經對準的影像故意多移一格，門檻固定為原來的 3.48 dB。（移一格是事先寫定的；「固定門檻」是看過結果後補做的。）</p>
+<figure><img src="img-adv/a7_shift.jpg" width="980" alt="左為市區影像，中為對位後的對數比，右為多移一格後的對數比，超過門檻的斑點明顯增加"><figcaption>圖 A20　只錯一格（2.5 公尺），超過門檻的地方就從 54 處變成 196 處；往另一個方向移是 118 處。多出來的常在房屋和碼頭邊緣，一邊亮、一邊暗，成對出現。額外平移一格後，直向條帶也更明顯，成因未確認。影像：ICEYE Open Data（CC BY 4.0），經處理。</figcaption></figure>
+<p>所以看到成對的亮暗邊，先懷疑對位。面積和處數也不能單獨當成「變化程度」：它們會跟著對位品質和門檻一起變。多出來的處數也不等於「假警報有幾個」，因為我們沒有逐處的正確答案。</p>
+<h3>第四步：看每一天，不要只看頭尾</h3>
+<p>有 19 天的資料，就可以問「什麼時候變的、維持多久」。我們從變化圖挑出七個位置，畫出逐日亮度。這是<b>事後補充</b>：位置是看過結果才挑的，只用來說明類型，不能估計各類變化的比例。</p>
+<figure><img src="img-adv/a7_series.svg" width="980" alt="七個位置與海面的逐日亮度曲線，有的只亮一天，有的亮六天，有的從某天起持續變亮"><figcaption>圖 A21　逐日亮度，甲到庚已扣除陸地的整體亮度差。橫軸是日期，29 的位置是 3 月 1 日。〔實測〕</figcaption></figure>
+<table><thead><tr><th>位置</th><th>觀察</th><th>可以說什麼</th><th>信心</th></tr></thead><tbody>
+<tr><th>甲</th><td>只有第一天很亮，之後暗約 20 dB</td><td>這個位置的回波轉弱了；原因可能是車輛或機具離開</td><td>亮度變化：高；是什麼：低</td></tr>
+<tr><th>乙</th><td>只有 17 日亮約 26 dB</td><td>當時碼頭邊有強回波，可能是靠泊的船；沒有量尺寸</td><td>亮度變化：高；是船：中</td></tr>
+<tr><th>丙</th><td>13 日到 18 日都亮，約 10 dB</td><td>六次拍攝時，相近的位置都有強回波，可能是停泊的船</td><td>亮度變化：高；是船：中；是否同一艘：無法判定</td></tr>
+<tr><th>丁</th><td>只有 21 日到 23 日很亮；但附近約 17 公尺處在 12、13、26 日也有同樣亮的點</td><td>不同日期的亮點相距約 17 公尺，可能是車輛或機具</td><td>亮度變化：高；是否同一個物體移動：無法判定</td></tr>
+<tr><th>戊</th><td>24 日起變亮約 10 dB，直到最後</td><td>23 日到 24 日之間變亮，到最後一次拍攝（3 月 1 日）都還在；之後不知道</td><td>亮度變化：高；是什麼：低</td></tr>
+<tr><th>己</th><td>19 日前後起逐漸變亮，共約 6 dB</td><td>回波逐漸增強；施工或堆放物品只是可能的原因</td><td>亮度變化：中；原因：低</td></tr>
+<tr><th>庚</th><td>26 日暗約 3 dB，隔天恢復</td><td>所選的沙灘區域短暫變暗，可能與濕度或表面平整有關</td><td>亮度變化：中；<b>原因：無法判定</b></td></tr></tbody></table>
+<p>注意「變化」和「是什麼」要<b>分開寫信心</b>。我們很確定甲處的回波轉弱了，卻不知道原因。丁處則提醒我們：<b>曲線只看固定的一點</b>。如果目標移到旁邊，曲線會說「消失了」，所以還要回去看影像。</p>
+<figure><img src="img-adv/a7_gallery.jpg" width="820" alt="碼頭、沙灘和防波堤內細長亮點在不同日期的影像切片"><figcaption>圖 A22　上：碼頭邊的目標來來去去。中：沙灘在 26 日變暗。下：防波堤內有幾個細長亮點，每天的位置和長短都不同，像是繫泊的小船；拉長可能是隨浪搖動造成的。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<div class="box"><b>平均也會騙人</b><p>我們比較「前八天平均」和「後八天平均」，想留下持續的變化。陸地上的處數降到 20 處，乙處卻仍然被標成「前期較亮」，因為 17 日那一天太亮，一天就把八天的平均拉高了。這時<b>事後補做</b>中位數的比較：乙處消失，陸地剩 12 處；丙處亮了八天中的六天，所以還在。找持續的變化用中位數；找短暫出現的目標，就要看每一天。</p></div>
+<p>時間序列更長時，可以用<b>累積和</b>（CUSUM）自動找出「從哪一天開始不同」：把每一天和平均的差一路加起來，曲線的轉折處就是候選的變化日期，再用隨機打亂日期的方式檢查它是否可信〔九，3 章 11–13〕。這個方法適合戊那種「變了就不回頭」的情形，不適合只出現一天的乙。</p>
+<h3>變化紀錄表</h3>
+<p>每一處變化都用同一張表記錄。這張表會一路用到 A10 的報告。</p>
+<table><thead><tr><th>欄位</th><th>範例（丙）</th></tr></thead><tbody>
+<tr><th>影像與時間</th><td>ETH0 系列 19 景，2026-02-11 到 03-01，每日 02:13 UTC</td></tr>
+<tr><th>位置與對位品質</th><td>碼頭內側（列 479、行 448）。全景檢查塊的殘差中位數不超過 0.7 公尺；這不是丙點本身的誤差上限</td></tr>
+<tr><th>觀察</th><td>13 日到 18 日亮約 10 dB，其他日期恢復原狀</td></tr>
+<tr><th>可能解釋</th><td>停泊的船；也可能是碼頭上的機具</td></tr>
+<tr><th>信心</th><td>亮度變化：高。是船：中。六天是否同一艘：無法判定</td></tr>
+<tr><th>證據索引</th><td>前一次：<code>20260212T021302Z_8807573</code>；第一次出現：<code>20260213T021305Z_8818363</code>；最後一次出現：<code>20260218T021319Z_8865667</code>；恢復：<code>20260219T021322Z_8871777</code>。圖 A21 丙、圖 A22 上排。丙的曲線取 11 × 11 格（27.5 公尺見方），已扣除陸地的整體亮度差；位置是看過變化圖後挑的，單日曲線沒有另設門檻</td></tr>
+<tr><th>還需要什麼</th><td>當週的 AIS 或港口靠泊紀錄；白天的光學影像</td></tr></tbody></table>
+<h3>兩張影像能說什麼</h3>
+<ul><li>兩張影像只支持「這兩個時刻不同」，不能說中間發生了什麼。只拿 11 日和 26 日相比，乙、丙兩處都不會出現；丁附近只看到 26 日的新亮點，看不出它之前來過又離開。</li><li>「沒有找到變化」只表示沒有超過門檻，不等於沒有變化。小於 200 平方公尺、亮度差不到門檻的都會漏掉。</li><li>岸線看起來移動，先查<b>潮位</b>。每天同一時刻拍攝，潮位仍然天天不同。我們沒有查潮位，所以<b>不判讀岸線位置，也不推論潮位造成的變化</b>。乙、丙談的是碼頭邊的回波，不受這個限制。</li></ul>
+<p>亮度沒有變，地面也可能已經動過：例如有人在空地上走過，或土壤下沉了幾公分。這要比較相位和相干性，是 A8 的主題。</p>
+<div class="box"><b>實作 A7</b><p>執行 <code>python a7_change.py 0 1</code>（11 日對 12 日），再執行 <code>python a7_change.py 0 1 1</code>（故意多移一行）和 <code>python a7_change.py 0 2</code>（11 日對 26 日），比較陸地上的處數，並打開 <code>a7_out.png</code>。從 11 日對 26 日的結果挑三處，各填一張變化紀錄表，其中至少一處要寫「無法判定」，並說明理由。</p></div>
+<div class="box"><b>練習 A7</b><ol><li>兩張港區影像相減後，每一座碼頭都是一側亮、一側暗。這表示碼頭移動了嗎？你先做什麼？<details><summary>看解答</summary><p>先懷疑沒對準。碼頭不太可能整座移動，而且所有碼頭都往同一邊偏，正是錯位的樣子。先用陸地上的固定地物對位，再用另一批檢查點量殘差，然後重做比較。</p></details></li><li>某處在八天裡只有一天出現比背景亮 20 dB 的目標，其他七天都等於背景。八天平均後，它比背景亮幾 dB？用中位數呢？<details><summary>看解答</summary><p>亮 20 dB 是 100 倍。平均是（100 ＋ 7）÷ 8 ≈ 13.4 倍，也就是約 <b>11 dB</b>，仍然會超過門檻。中位數等於背景，也就是 <b>0 dB</b>。</p></details></li><li>主管看了圖 A18，說：「26 日海面明顯變亮，港口活動增加了。」你怎麼回答？<details><summary>看解答</summary><p>海面變亮最常見的原因是風浪，和港口活動沒有直接關係。要談活動，應該數泊位上的目標，而且要有白天的影像；這批影像都是凌晨拍的。</p></details></li><li>同事只比較 11 日和 26 日，報告寫：「這段期間碼頭沒有船舶靠泊。」哪裡有問題？<details><summary>看解答</summary><p>兩張影像只看到兩個時刻。中間的 13 到 18 日，碼頭邊其實有強目標。可以改寫成：「11 日和 26 日的 02:13 UTC，這兩處泊位沒有看到大型目標；期間的情形需要其他影像。」</p></details></li></ol></div>
+<p class="next"><a href="#a8">下一單元：A8　干涉測量</a></p>
+</div></section>
+
+<section id="a8"><div class="wrap">
+<h2>A8　干涉測量</h2>
+<p class="goal">學會：讀懂相干圖和干涉條紋，選擇可信的區域和參考區，並說清楚條紋「可能是什麼」和「還不能說是什麼」。</p>
+<p><b>先說結論：</b>這一章用真實影像教判讀和品質檢查，但<b>不宣稱量到任何地表變形</b>。影像只隔 1 到 12 天，也沒有 GPS 或水準測量可以佐證。</p>
+<h3>相位像一把很細、但只有一小段的尺</h3>
+<p>SLC 的每一格除了亮度，還記錄<b>相位</b>，也就是電波回來時走到一個波的哪個位置。同一個地方拍兩次，把相位相減，就知道距離差了幾分之幾個波。</p>
+<p>電波要走一去一回，所以地面沿著雷達視線移動<b>半個波長</b>，相位就轉完一圈。這顆衛星的波長是 31.07 公釐，一圈等於 <b>15.5 公釐</b>。這把尺很細，但有兩個限制：</p>
+<ul><li><b>只知道最後一圈轉到哪裡，不知道已經轉了幾圈。</b>移動 3 公釐和移動 18.5 公釐，看起來一樣。</li><li><b>只量得到沿視線的部分。</b>朝著或遠離衛星才算；和視線垂直的移動，完全看不到。</li></ul>
+<h3>材料</h3>
+<p>和 A7 相同的特內里費系列，取 2 月 11、12、13、23 日四景 SLC，範圍是 Los Cristianos 周圍 7 公里見方。每一格由 10 × 10 個 2 公尺的小格平均而成，所以一格是 20 公尺。高程用公開的 GLO-30 資料〔十二〕。合格標準在看到干涉圖之前就寫定了（<code>a8_rules.md</code>）。後面會用到甲、乙、丙、丁四個位置；它們是<b>看過圖之後才挑的示範點</b>，不代表整個地區。</p>
+<h3>第一步：對準，看相干性</h3>
+<p><b>相干性</b>從 0 到 1，表示一小塊區域裡，兩次的相位差有多一致。接近 1，相位可以用；接近 0，相位就是亂數。</p>
+<figure><img src="img-adv/a8_coherence.jpg" width="980" alt="左為亮度影像，中為只用軌道定位的相干圖，整體偏暗；右為修正約兩公尺偏移後的相干圖，陸地明顯變亮，海面仍是黑的"><figcaption>圖 A23　11 日與 12 日。中、右兩張只差在有沒有把第二景移動約 2 公尺，陸地相干性的中位數就從 0.38 變成 0.72。影像：ICEYE Open Data（CC BY 4.0），經處理。</figcaption></figure>
+<p>只用軌道資料定位，第二景仍偏了約 2 公尺，亮度圖上幾乎看不出來，相干性卻少了將近一半。所以相干性低，<b>先查對位，再談地面</b>。</p>
+<table><thead><tr><th>地方</th><th>11–12 日</th><th>11–23 日</th><th>怎麼解讀</th></tr></thead><tbody>
+<tr><th>乙，市區東邊的平原</th><td>0.75</td><td>0.65</td><td>地面穩定，隔 12 天只降一些</td></tr>
+<tr><th>甲，市區</th><td>0.68</td><td>0.60</td><td>整體可用；建築之間有雜亂的格子</td></tr>
+<tr><th>較暗的區塊</th><td>0.63</td><td>0.51</td><td>回波較弱，雜訊占的比例較高；也可能有植物</td></tr>
+<tr><th>丁，面向雷達的陡坡</th><td>0.37</td><td>0.49</td><td>疊置：不同高度的回波擠在一起（基本版第 3 單元）</td></tr>
+<tr><th>海面</th><td>0.11</td><td>0.11</td><td>水面每一刻都不同，相位沒有意義</td></tr></tbody></table>
+<p>丁處<b>非常亮，相干性卻很低</b>。亮，不代表相位可靠。海面的數字也不是剛好 0：平均的格數有限，就算完全無關，也會算出一點相干性〔補充〕。</p>
+<p>相干性下降，也可以用來找「亮度沒變、但表面動過」的地方。這個方法很靈敏，也因此很容易誤報〔九，2 章 19〕。圖 A23 就是例子：如果沒發現影像沒對準，會以為整座城市都變了。</p>
+<h3>第二步：把已知的條紋扣掉</h3>
+<figure><img src="img-adv/a8_remove.jpg" width="980" alt="左圖有許多平行的直條紋；中圖扣掉平地後只剩寬大的色帶；右圖再扣掉地形，色帶略有改變"><figcaption>圖 A24　同一對影像（11 日與 12 日）。左：直接相減，滿是平行條紋。中：扣掉平地造成的部分。右：再扣掉地形。海面一直是雜點。影像與高程來源見〔二〕〔十二〕。</figcaption></figure>
+<p>左圖漂亮的平行條紋<b>和地面移動無關</b>。衛星兩次經過的位置差了約 23 公尺，光是這樣，整個範圍的距離差就變化了 16 圈。這部分可以用軌道算出來扣掉。</p>
+<p>兩次的位置差（<b>基線</b>）也讓相位對高度敏感。這一對影像，高度差 <b>970 公尺</b>才多一圈，這個數字叫<b>模糊高度</b>。它的用處是估計高程資料的誤差有多重要：高程錯 10 公尺，只造成 10 ÷ 970 圈，約 0.16 公釐，可以忽略。如果基線大得多，模糊高度只有 50 公尺，同樣的誤差就變成 3.1 公釐。</p>
+<ul><li>想量<b>地形</b>：需要較大的基線，也就是較小的模糊高度。</li><li>想量<b>變形</b>：基線越小越好。</li></ul>
+<h3>第三步：剩下的條紋是什麼</h3>
+<p>扣完之後還剩大約一圈的緩慢變化。它可能來自四件事，而且<b>全部加在一起</b>：</p>
+<table><thead><tr><th>來源</th><th>常見的樣子</th><th>怎麼檢查</th></tr></thead><tbody>
+<tr><th>大氣（主要是水氣）</th><td>寬大的雲狀起伏，或沿著等高線變化</td><td>換日期會變；和海拔畫在一起</td></tr>
+<tr><th>軌道誤差</th><td>整張平緩傾斜</td><td>看是否像一個斜面</td></tr>
+<tr><th>高程誤差</th><td>跟著地形，而且基線越大越明顯</td><td>用模糊高度估計</td></tr>
+<tr><th>地面移動</th><td>位置固定，和特定地物有關</td><td>多對影像都出現；有地面測量佐證</td></tr></tbody></table>
+<figure><img src="img-adv/a8_height.jpg" width="960" alt="左圖的條紋環繞山丘，與等高線大致平行；右圖隔 12 天的曲線隨海拔上升到約 24 公釐，隔 2 天的只到約 9 公釐"><figcaption>圖 A25　左：11 日對 23 日，條紋繞著山丘，白線是每 100 公尺一條的等高線。右：以乙處為 0、正值向遠，不同海拔的中位數，色帶是中間一半的範圍；只用最大的一塊連通區域。〔實測〕</figcaption></figure>
+<div class="box"><b>一圈一圈繞著山，是山在動嗎？</b><p>11 日到 23 日，海拔約 380 公尺的山頂比海邊「遠離」雷達約 25 公釐。看起來很像整座山下沉，但是先檢查：</p><ul><li>北邊另一片高地也有同樣的關係：海拔 350 到 400 公尺處，那裡是 +22.4 公釐，這座山是 +24.5 公釐。<b>海拔相近，數值就相近</b>，不像單一座山在動。</li><li>只隔 2 天的那一對，也有約 10 公釐的同向變化。</li><li>高程誤差不夠大：這一對的模糊高度約 1,470 公尺，高程要錯 2 公里以上才有這種效果。</li></ul><p>一種可能是兩天的水氣不同：低處的電波多穿過一段空氣，高處少穿過一段。但我們沒有氣象資料，也不能排除其他和地形有關的殘差，所以寫「<b>可能含有隨海拔變化的大氣延遲，成因待驗證</b>」。</p></div>
+<h3>第四步：展開，把圈數接起來</h3>
+<p>條紋只告訴我們零頭。<b>相位展開</b>是從一格走到隔壁一格，假設相鄰兩格差不到半圈，一路把圈數累加起來。走得通的前提是<b>路上的相位都可信</b>。</p>
+<ul><li>先用相干性做<b>遮罩</b>，把不可信的格子拿掉。</li><li>遮罩會把地面切成好幾塊。塊與塊之間沒有路，<b>圈數就無法確定</b>。</li></ul>
+<figure><img src="img-adv/a8_blocks.jpg" width="900" alt="兩張展開後的位移圖。門檻 0.5 時丙處是橘色，門檻 0.7 時丙處所在的整塊變成紫色"><figcaption>圖 A26　同一對影像（11 日與 23 日），只改相干性門檻。灰色是被遮掉的地方，參考區都是乙，正值向遠。丙處從 +7.1 變成 −8.3 公釐。影像：ICEYE Open Data（CC BY 4.0），經處理。</figcaption></figure>
+<div class="box"><b>門檻越嚴格，不一定越安全</b><p>+7.1 和 −8.3 相差 15.4 公釐，幾乎就是一圈。門檻 0.7 把乙和丙切成不同的塊，兩處之間的圈數就無法由這次展開決定，但程式仍然給出數字，<b>沒有任何警告</b>。</p><p>門檻從 0.35 到 0.6 都得到約 +7，兩處也都在同一塊；0.65 以上才跳成 −8。這表示 +7 有路可走，<b>但不能證明圈數正確</b>：路上只要有一段低相干的地方接錯，後面整塊都會偏一圈。高相干區沒有殘餘點，也排除不了這種錯。所以要寫：「<b>丙的結果對遮罩敏感，相對於乙的圈數未能確認。</b>」</p></div>
+<h3>第五步：選參考區</h3>
+<p>本章的定義是：相位 = 前期 × 後期的共軛，扣掉平地與地形之後，<b>正值表示後期離雷達較遠</b>。大氣變化也會造成同樣的正值，所以「較遠」是等效的距離，不一定是地面在動。</p>
+<p>干涉只能說「這裡比那裡多動了多少」。那個「那裡」就是<b>參考區</b>，由判讀人員指定為 0。</p>
+<table><thead><tr><th>位置（11–23 日，門檻 0.5）</th><th>參考區選乙</th><th>參考區選丁</th></tr></thead><tbody>
+<tr><th>甲，市區</th><td>−3.9 公釐</td><td>+4.7 公釐</td></tr>
+<tr><th>乙，平原</th><td>0</td><td>+8.6 公釐</td></tr>
+<tr><th>丙，南邊台地</th><td>+7.1 公釐</td><td>+15.7 公釐</td></tr>
+<tr><th>丁，陡坡</th><td>−8.6 公釐</td><td>0</td></tr></tbody></table>
+<p>選丁當參考區，全城看起來都在遠離衛星。其實地面沒有兩種說法，只是<b>把 0 放在一個不可靠的地方</b>：丁處有一半的格子不能用，相干性 0.49，而且和其他三處不在同一塊。</p>
+<p>好的參考區要相干性高、範圍內數值一致、和目標在同一塊、海拔相近，而且有理由相信它沒有動。乙處符合前三項，<b>最後一項我們沒有證據</b>。</p>
+<h3>第六步：三張影像互相檢查</h3>
+<p>從 11 日到 12 日，加上 12 日到 13 日，應該等於直接從 11 日到 13 日。這叫<b>閉合檢查</b>。</p>
+<table><thead><tr><th>位置（公釐，參考區乙）</th><th>11–12 日</th><th>12–13 日</th><th>相加</th><th>直接 11–13 日</th><th>相差</th></tr></thead><tbody>
+<tr><th>甲</th><td>−7.4</td><td>+4.5</td><td>−2.9</td><td>−2.8</td><td>0.1</td></tr>
+<tr><th>丙</th><td>+9.9</td><td>−2.6</td><td>+7.3</td><td>+7.2</td><td>0.1</td></tr>
+<tr><th>丁</th><td>−1.6</td><td>−2.2</td><td>−3.8</td><td>+9.1</td><td><b>12.9</b></td></tr></tbody></table>
+<p>甲和丙都對得上，丁差了 12.9 公釐，立刻看得出不能用。展開前的相位也一樣：相干性 0.7 以上的陸地，誤差中位數只有 0.02 弧度（一圈是 6.28 弧度）；海面是 1.34 弧度，和亂數差不多。</p>
+<p>注意，閉合檢查<b>抓不到大氣</b>：每一天的大氣只屬於那一天，加減之後剛好抵消。對得上只表示計算一致，不表示那些數字是地面移動。甲的 −7.4 公釐隔天就回來 +4.5，比較像大氣，不像地面來回移動。</p>
+<h3>第七步：和別人的結果比對</h3>
+<figure><img src="img-adv/a8_official.jpg" width="980" alt="左為自製的干涉圖，中為 ICEYE 成品，兩者色帶幾乎相同；右為相減，除陡坡外幾乎全是零"><figcaption>圖 A27　11 日與 12 日。我們從 SLC 做的、ICEYE 附的成品，以及兩者相減。相減前只把官方圖反號，並對齊一個常數，沒有扣除平面或高程項。陸地上除了陡坡，幾乎沒有差別。影像：ICEYE Open Data（CC BY 4.0），經處理。</figcaption></figure>
+<p>比對時，不能用同一批地方又對位又打分數。我們把陸地切成 500 公尺的棋盤：<b>一半用來對位、決定正負號和常數，另一半只用來評分</b>。評分的那一半，在相干性 0.7 以上的格子，相位差的中位數是 0.13 弧度，約 0.3 公釐。四項事先訂的標準裡，有半項<b>沒有達標</b>：兩張相干圖在陸地的相關係數是 0.67，標準是 0.7（只看評分的那一半是 0.68）。差異多在陡坡，雙方平均的範圍也不同，但原因還沒有證實。</p>
+<div class="box"><b>用成品之前也要檢查</b><ul><li><b>正負號：</b>這份成品依我們的讀法，符號和我們相反。沒有先確認「正值是靠近還是遠離」，結論會剛好顛倒。</li><li><b>位置：</b>用檔案附的四個控制點換算，Los Cristianos 港應該在第 2,417 列，但那裡是一片海；防波堤實際出現在第 4,826 列附近，欄數則相符。差的約 2,400 列都在斜距方向，相當於地面約 5 公里。我們只檢查了這一份檔案，原因不明，所以改用影像內容重新對位。</li></ul></div>
+<h3>更長的時間序列</h3>
+<p>兩張影像分不出大氣和移動。影像多了才有辦法：大氣每次都不同，真正的移動會累積。常見的做法有三種〔補充〕：</p>
+<ul><li><b>疊加平均：</b>把許多對影像平均，隨機的大氣會變小。適合速度穩定的移動。</li><li><b>小基線（SBAS）：</b>只用時間近、位置近的影像對，再連成時間序列。適合大片平緩的移動。</li><li><b>永久散射體（PS）：</b>只追蹤多年都很穩定的點，例如建築。適合城市。</li></ul>
+<p>條件適合時，精度可以到公釐至公分等級〔九，2 章 18〕。通常需要幾十景、跨越數個月到數年。這批資料只有 19 天，所以本章不示範，也不給「每年幾公釐」的數字：把 19 天的誤差換算成一年，會放大約 19 倍。</p>
+<h3>可以怎麼寫</h3>
+<table><thead><tr><th>不要寫</th><th>可以寫</th></tr></thead><tbody>
+<tr><td>山頂 12 天下沉 25 公釐。</td><td>山頂相對於海邊，視線方向的相位差約等於 25 公釐，且隨海拔增加；可能含大氣延遲，成因待驗證，未證實有地表移動。</td></tr>
+<tr><td>市區沒有變形。</td><td>這對影像沒有顯示明顯的局部異常；小於大氣影響（這裡約 10 公釐）的移動無法排除。</td></tr>
+<tr><td>海面位移 5 公釐。</td><td>海面相干性約 0.1，不提供位移。</td></tr></tbody></table>
+<p>每個位移數字都要附上：影像對與日期、視線方向和正負號的定義、參考區、相干性、是否和參考區在同一塊、閉合誤差，以及大氣是否處理過。</p>
+<div class="box"><b>實作 A8</b><p>執行 <code>python a8_insar.py 1123 0.5 乙</code>，記下四處的位移。再執行 <code>python a8_insar.py 1123 0.7 乙</code> 和 <code>python a8_insar.py 1123 0.5 丁</code>，並打開 <code>a8_out.png</code>。哪些數字變了？請說明每個數字<b>為什麼</b>改變：是圈數、參考區，還是資料本身？最後用 1112、1213、1113 三對，替四個位置做閉合檢查。</p></div>
+<div class="box"><b>練習 A8</b><ol><li>一塊地面垂直下沉 10 公釐，入射角 25 度，波長 31.07 公釐。視線方向是多少公釐？條紋多了幾圈？<details><summary>看解答</summary><p>10 × cos 25° ≈ <b>9.1 公釐</b>，方向是遠離雷達。一圈是 15.5 公釐，所以約 <b>0.58 圈</b>。這裡假設完全沒有水平移動。</p></details></li><li>某處相干性 0.12，但軟體給出「−4.2 公釐」。你會怎麼寫？<details><summary>看解答</summary><p>不提供位移。可以寫：「該處相干性 0.12，相位不可信，無法量測。」軟體對任何格子都會給出數字。</p></details></li><li>同事把相干性門檻從 0.5 提高到 0.7，發現一座台地從 +7 變成 −8 公釐，說：「門檻嚴格的比較準，用 −8。」你怎麼回答？<details><summary>看解答</summary><p>兩者相差約 15.5 公釐，正好一圈，比較像圈數接錯，不是量測變準。先查台地和參考區是否還在同一塊；如果被門檻切開，−8 就沒有依據。+7 有連通的路，但也不算證明。應該寫「結果對遮罩敏感，圈數未能確認」，再用其他影像對或地面測量檢查。</p></details></li><li>三對影像的閉合誤差只有 0.02 弧度。能不能說「大氣影響很小」？為什麼？<details><summary>看解答</summary><p>不能。每一天的大氣在三對影像相加減時會抵消，所以大氣再大，閉合誤差也可以很小。要看大氣，應該比較不同日期、檢查與海拔的關係，或用氣象資料。</p></details></li><li>兩對影像的模糊高度分別是 1,000 和 50 公尺，高程資料可能錯 10 公尺。各會造成多少公釐的誤差？要量變形，選哪一對？<details><summary>看解答</summary><p>10 ÷ 1,000 × 15.5 ≈ <b>0.16 公釐</b>；10 ÷ 50 × 15.5 ≈ <b>3.1 公釐</b>。量變形選模糊高度 1,000 公尺的那一對，因為它對高程誤差不敏感。</p></details></li></ol></div>
+<p class="next"><a href="#a9">下一單元：A9　AI 判讀</a></p>
+</div></section>
+
+<section id="a9"><div class="wrap">
+<h2>A9　AI 判讀</h2>
+<p class="goal">學會：在沒看過的影像上，用同一套規則公平比較 AI 和 A5 的 CFAR，並說清楚它們在哪裡失敗。</p>
+<div class="box"><b>這一章的現況</b><p>方法、練習和程式都可以使用。正式測試用的 13 景還沒有標註，所以<b>最後的成績表是空的</b>。本章出現的數字都來自開發影像或公開資料，不是測試成績。</p></div>
+<p>AI 偵測器從大量「影像加上答案」學會船的樣子。CFAR 只看亮不亮，AI 還看形狀和周圍〔十五〕。它可能分得出船和碎浪，也可能把沒見過的東西認成船。要知道哪一種比較常發生，只能拿沒看過的影像來測。</p>
+<h3>第一步：先有可靠的答案</h3>
+<p>答案由人標註。兩個人看<b>同一批格子</b>，各自標完以前不討論、也不看 AI 的結果。先看到 AI 的框，人很容易跟著它標，測試就變成 AI 自己評自己。</p>
+<ul><li><b>沒有船的格子也要標「看完了」。</b>否則分不出是沒有船，還是還沒看。</li><li><b>看不準就標「不確定」。</b>不要硬選。</li><li><b>兩人不同時，先記錄再討論。</b>不同的地方，就是規則寫得不夠清楚的地方。</li></ul>
+<p>兩人的一致程度也是上限的提示：連人都常常意見不同的目標，不能拿來責怪程式。</p>
+<h3>第二步：檢查資料有沒有洩漏</h3>
+<p>訓練用過的影像，不能再拿來考試。麻煩的是，<b>檔名不同，內容仍然可能一樣</b>。我們檢查公開資料集 SARDet-100K〔十四〕的船舶影像：</p>
+<table><thead><tr><th>檢查</th><th>結果</th></tr></thead><tbody>
+<tr><th>原本的驗證與測試影像</th><td>12,869 張裡有 10,407 張（81%）和訓練影像有相同的像素</td></tr>
+<tr><th>其中一個來源（MSAR）</th><td>26,919 張影像，只來自 8,611 片不同的海面</td></tr>
+<tr><th>重新分組以後</th><td>能比對的 4,462 張驗證影像，沒有找到重疊</td></tr></tbody></table>
+<p>同一張大圖切成許多小片，再隨機分成訓練和測試，兩邊就會出現同一艘船。分數會很高，換一個港口卻不一定找得到。所以要<b>先把同一地點的影像綁成一組，再整組分配</b>。我們的測試景也是這樣選的：19 個地點由另一方用固定的亂數抽出並封存，整組不用於訓練、也不用來調門檻。〔實測〕</p>
+<h3>第三步：用固定的權重，在切片上找船</h3>
+<p>「權重」是 AI 學完以後留下的數字。權重固定，每個人跑出來的結果就一樣。大圖要先切成 512 × 512 的小片，相鄰的小片重疊 128 格，避免船剛好被切斷。</p>
+<ol><li>亮度換成 0 到 255。海面的中位數固定換到 30。換法會影響結果：第五步的 50 公尺目標，用這種換法找到 62%，改用對數換法只剩 39%。訓練影像用的是資料集原本的灰階，和這裡不一定相同，這是一項風險。〔實測〕</li><li>每一片得到許多框，每個框有一個 0 到 1 的<b>信心分數</b>。</li><li>加上小片的起點，把框搬回原圖。</li><li>重疊的地方，同一艘船會有兩個框，只留分數高的。</li></ol>
+<p>信心分數<b>不是機率</b>。0.9 不代表十次有九次是對的，除非另外用有答案的資料校正過。</p>
+<figure><img src="img-adv/a9_compare.jpg" width="900" alt="左圖錨地有四艘船形目標，橘框與藍圈重合；右圖湧浪海面有數個橘框落在長條亮紋上，沒有藍圈"><figcaption>圖 A28　橘框是 AI（信心 0.5 以上），藍圈是 CFAR。右圖的框內看不出船形，可能是湧浪的亮紋。兩塊都是看過結果後挑的開發影像。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。〔實測〕</figcaption></figure>
+<p>在 A5 用過的 24 景、1,082 平方公里開發海面上，AI 報出 139 個候選，CFAR 有 59 個，其中 28 個兩者都找到。這些海面沒有標註，所以<b>不能說誰比較準</b>，只能說兩者常常不同，而 AI 報得比較多。</p>
+<h3>第四步：用同一套規則核對</h3>
+<p>配對時一艘船只能配一個候選，一個候選也只能配一艘船。結果分成三種：</p>
+<ul><li><b>命中：</b>船和候選配成一對。</li><li><b>漏檢：</b>確定有船，沒有候選。</li><li><b>誤報：</b>有候選，附近沒有船。落在「不確定」目標旁邊的另外列出，不算對也不算錯。</li></ul>
+<p>同一艘船旁邊有兩個候選時，只有一個算命中，另一個算誤報。不確定目標旁邊的候選，不論幾個都不算誤報。這是目前的草案，試標後才定案。</p>
+<p>AI 和 CFAR 要用同一批格子、同一個容許距離、同一支計分程式。信心門檻和容許距離都要在看測試結果<b>之前</b>決定。</p>
+<h3>第五步：分開報告，不要只給一個分數</h3>
+<p>我們把 A5 的模擬船植入同樣的海面，兩種方法都來找。以下是比海面亮 12 dB 的目標。只要候選中心離植入位置不到 15 公尺或船長的三分之一（取較大者），就算找到；分母是每一欄的目標數。</p>
+<table><thead><tr><th>長度</th><th>30 公尺</th><th>50 公尺</th><th>80 公尺</th><th>120 公尺</th><th>200 公尺</th></tr></thead><tbody>
+<tr><th>AI（信心 0.5 以上）</th><td>60%</td><td>62%</td><td>93%</td><td>99%</td><td>97%</td></tr>
+<tr><th>CFAR（含標記為可疑的候選，算法和 A5 不同）</th><td>71%</td><td>63%</td><td>88%</td><td>94%</td><td>97%</td></tr>
+<tr><th>目標數</th><td>163</td><td>157</td><td>170</td><td>189</td><td>166</td></tr></tbody></table>
+<p>小目標和大目標的結果不同，只報一個平均就看不出來。A5 不算可疑的候選，所以那裡 30 公尺的數字較低（63%）。這張表只說明兩種方法對植入訊號的反應。模擬船形狀太單純，CFAR 的參數又是用這批海面調的，所以這張表<b>不能用來決定誰贏</b>。〔實測〕</p>
+<p>換資料來源，差別更大。同一組權重，在三個公開來源的驗證影像上 AP50 是 0.90 到 0.95，在第四個來源只有 0.19（53 張、106 艘）。AP50 是把各種信心門檻下的召回率和精確率合成一個分數，1 是滿分。</p>
+<div class="box" id="sheet"><b>正式測試成績（待填）</b><p>13 景、196 格，依拍攝模式分開。標註規則定稿、人工標註完成以後才填。</p>
+<table><thead><tr><th>模式</th><th>景／格</th><th>完成格</th><th>面積</th><th>確定的船</th><th>AI 命中／漏檢／誤報</th><th>CFAR 命中／漏檢／誤報</th></tr></thead><tbody>
+<tr><th>聚束</th><td>6／56</td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>條帶</th><td>4／80</td><td></td><td></td><td></td><td></td><td></td></tr><tr><th>掃描（只看位置）</th><td>3／60</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+<p>掃描模式的像素有 6 到 12 公尺，看不出船身，所以只檢查位置，不和另外兩種合計。沒有船的景，召回率寫「無法計算」，不是 0。</p></div>
+<h3>第六步：看失敗的例子</h3>
+<p>分數只告訴你錯多少，圖才告訴你錯在哪裡。挑例子的方法要先寫明，例如「信心最高的三個誤報、最長的三艘漏檢」，不要只挑好看的。每個例子寫三行：</p>
+<table><thead><tr><th>看到什麼</th><th>可能原因</th><th>怎麼查證</th></tr></thead><tbody>
+<tr><td>圖 A28 右：框在長條亮紋上，看不出船形</td><td>湧浪的亮紋又長又亮，像船；訓練資料可能很少這種海面</td><td>看同一片海面有沒有許多相似的紋；再用其他湧浪影像測</td></tr>
+<tr><td>（寫你找到的例子）</td><td></td><td></td></tr></tbody></table>
+<p>「可能原因」是假設。改了門檻或重新訓練之後，要換一批沒看過的影像，才能說問題解決了。</p>
+<div class="box"><b>使用限制</b><p>這組權重用 SARDet-100K（CC BY-NC 4.0）訓練，只能用於非商業用途；能不能轉給別人，還沒有確認，所以權重檔不隨教材提供。訓練資料裡沒有 ICEYE 影像。它找到的是候選，不是「確認的船」。</p></div>
+<div class="box"><b>實作 A9</b><ol><li><b>標註：</b>執行 <code>python a9_detect.py blank</code>，打開 <code>a9_out.png</code>。兩人各自在左半邊海面圈出船，再比較差異。請先做這一題，再看圖 A28。</li><li><b>找船：</b>執行 <code>python a9_detect.py</code>，再把信心門檻改成 <code>0.3</code>。兩塊海面的候選數各怎麼變？</li><li><b>計分：</b>執行 <code>python a9_score.py</code>。它只練習用距離配對，用一個虛構的小例子，先自己用手算一次，再和程式比對。</li></ol><p>需要 Python 和 numpy、scipy、opencv，不連網。沒有權重檔 <code>a9_ship.onnx</code> 時，程式會讀取這兩塊範例已經算好的輸出，再重做門檻篩選。這時候<b>不能用來分析新影像</b>。</p></div>
+<div class="box"><b>練習 A9</b><ol><li>下面五張切片要分成訓練和測試。哪些必須放在同一邊？<br>甲：基隆港，3 月 1 日，左上；乙：基隆港，3 月 1 日，右下；丙：基隆港，5 月 9 日；丁：鹿特丹港，3 月 1 日；戊：甲平移 40 格後重新存檔。<details><summary>看解答</summary><p>甲、乙、丙、戊放在同一邊，丁可以放另一邊。甲和乙出自同一景；戊和甲的像素相同；丙的日期不同，但碼頭、防波堤都一樣，所以也綁在一起。</p></details></li><li>某方法在 50 平方公里的海面上，找到 20 艘確定的船中的 16 艘，另外多報 8 個。召回率、精確率和每 100 平方公里的誤報數各是多少？<details><summary>看解答</summary><p>召回率 16 ÷ 20 = <b>80%</b>；精確率 16 ÷ 24 ≈ <b>67%</b>；誤報 8 ÷ 50 × 100 = 每 100 平方公里 <b>16 個</b>。</p></details></li><li>同事看完測試結果後，把信心門檻從 0.5 改成 0.62，分數變好了。他可以報告這個新分數嗎？<details><summary>看解答</summary><p>不能當成測試成績。門檻是看過答案才選的，等於拿考題練習。要保留 0.5 的結果，再用另一批沒看過的影像測 0.62。</p></details></li><li>某一景標註完，一艘船都沒有，AI 報了 3 個候選。召回率要寫多少？這一景可以刪掉嗎？<details><summary>看解答</summary><p>寫「無法計算」，因為沒有船可以找。這一景不能刪：3 個候選都是誤報，它的面積也要算進誤報密度。</p></details></li><li>廠商說：「我們的 AI 信心 0.95，所以準確率 95%。」你會問哪三個問題？<details><summary>看解答</summary><p>例如：信心分數有沒有用有答案的資料校正過？測試影像和訓練影像是不是同一批地點？召回率、誤報密度和小船的結果各是多少？</p></details></li></ol></div>
+<div class="box"><b>延伸：一頁失敗案例分析</b><p>從實作的結果挑一個 AI 誤報，附圖，寫出看到什麼、可能原因、怎麼查證，以及用什麼方法挑的。自己訓練模型不是必要的作業。</p></div>
+<p class="next"><a href="#a10">下一單元：A10　取像規劃與判讀報告</a></p>
+</div></section>
+
+<section id="a10"><div class="wrap">
+<h2>A10　取像規劃與判讀報告</h2>
+<p class="goal">學會：把使用者的問題變成取像條件，比較不同方案，最後交出別人能逐項追查的一頁報告。</p>
+<p>這裡會用到 A1、A2、A6 和 A7。A9 的比較結果完成後，可以當成這份報告的附件。</p>
+<h3>第一步：把問題改成影像答得出來的樣子</h3>
+<p>使用者問：「Los Cristianos 港最近忙不忙？」這個問題影像答不了。先問清楚，再改寫：</p>
+<table><thead><tr><th>要問什麼</th><th>這次的答案</th></tr></thead><tbody>
+<tr><th>哪裡</th><td>碼頭邊的乙、丙兩處（和 A7 相同）</td></tr>
+<tr><th>什麼時候</th><td>兩次拍攝，相隔約一天以上</td></tr>
+<tr><th>要看多小的東西</th><td>長 30 公尺以上的船</td></tr>
+<tr><th>要回答什麼</th><td>拍攝的那一刻，碼頭邊有沒有大型目標</td></tr>
+<tr><th>結果拿來做什麼</th><td>決定要不要再查靠泊紀錄</td></tr></tbody></table>
+<p>改寫後的問題是：「<b>兩次拍攝時，乙、丙兩處碼頭邊有沒有 30 公尺以上的目標？</b>」一整天有幾艘船進出，兩張影像答不出來，要另外找資料。</p>
+<h3>第二步：從目標大小選模式</h3>
+<table><thead><tr><th>模式</th><th>地面解析度</th><th>一景範圍</th><th>30 公尺的船，沿船長約跨幾個解析單元</th><th>適合的入射角</th></tr></thead><tbody>
+<tr><th>聚束 Spot</th><td>1 公尺</td><td>5 × 5 公里</td><td>約 30</td><td>20–40 度</td></tr>
+<tr><th>條帶 Strip</th><td>3 公尺</td><td>30 × 50 公里</td><td>約 10</td><td>15–35 度</td></tr>
+<tr><th>掃描 Scan</th><td>15 公尺</td><td>100 × 100 公里</td><td>約 2</td><td>21–29 度</td></tr></tbody></table>
+<p>前兩種的解析度夠細；實際看不看得到，還要看海面和目標的回波強弱。掃描模式只跨兩個單元，不適合。這裡用的是名義解析度，不是像素大小。只看一座港，聚束的範圍就夠；還要看周圍海面，就選條帶。規格見〔一，14、18、25、28〕。</p>
+<h3>第三步：什麼時候拍得到</h3>
+<p>「拍得到」有三個層次，報告時不能混用：</p>
+<ul><li><b>幾何上看得到：</b>衛星經過，角度也合適。這可以自己算。</li><li><b>已排程：</b>業者確認會拍。衛星可能沒空，或把資源給了別人。</li><li><b>已取得：</b>影像真的拿到，品質也合格。</li></ul>
+<p>我們用公開的軌道資料〔十三〕推算 64 顆 ICEYE 衛星，從 2026 年 12 月 29 日起的七天，哪些時刻能從側面看到這個港，而且入射角在 20 到 40 度之間。</p>
+<figure><img src="img-adv/a10_windows.svg" width="980" alt="七天裡各次通過的時刻，升軌與降軌以顏色和形狀區分，X53 每天都在 02:25 出現"><figcaption>圖 A29　七天內有 215 次幾何機會，每一筆是衛星在<b>正側面、離目標最近的時刻</b>，不含可拍攝時段的起訖。來自 60 顆衛星，其中 87 次在白天。圈起來的是 X53，也就是 A7 用的那顆衛星；它仍然每天在幾乎同一時刻、同一角度經過。〔實測：由軌道推算，不是排程〕</figcaption></figure>
+<p>215 次看起來很多，但那是<b>上限</b>。我們不知道衛星當時有沒有其他任務、電力夠不夠，也不知道能不能轉向那一側。</p>
+<div class="box"><b>先檢查工具，再相信結果</b><p>第一項檢查：用 2 月 11 日真實影像附的衛星位置計算，入射角是 25.86 度，影像的中繼資料寫 25.88 度，視向和升降軌也相同。</p><p>第二項檢查：用現在的軌道資料往回推，和 79 景真實影像的衛星位置比較。</p></div>
+<figure><img src="img-adv/a10_drift.svg" width="700" alt="時間誤差隨相隔天數增加：約一個月時多在一分鐘內，但有一點約四分鐘；三到四個月時為二到十五分鐘"><figcaption>圖 A30　回推的通過時刻，和影像中繼資料記錄的時刻相差多少。每一點是一景。相隔 32 到 39 天的六景，誤差從 0.2 秒到約 4 分鐘；相隔 105 天以上的，中位數是 10 分鐘。這是往回推的結果，中間衛星可能調整過軌道，只能當作參考，不能用來估計這次七天預報的誤差。〔實測〕</figcaption></figure>
+<p>時間差到 10 分鐘，拍攝計畫就不能用了。所以軌道資料要用<b>最新的</b>，也不要拿一個月後的時間表去承諾。ICEYE 的標準訂單，指定單一衛星時一般只接受 14 天內的日期（大範圍掃描 Scan Wide 是 7 天），理由也是軌道越遠越難預測〔一，31〕。</p>
+<h3>第四步：比較兩個方案</h3>
+<p><b>共同的情境假設：</b>12 月 29 日 00:00 UTC 下單，採 Commercial 優先級，至少要在 12 小時前選定拍攝時機〔一，31〕，所以從當天中午以後開始選。若採 Background 優先級，要提前 24 小時。</p>
+<p>兩案的規則在看到時間表之前就寫好了（<code>a10_rules.md</code>）。<b>看過結果之後，我們改了兩處</b>：補上這個 12 小時的條件；把甲案的「一天以上」放寬為「24 小時，容許少 1 分鐘」。</p>
+<table><thead><tr><th>項目</th><th>甲案：可以比</th><th>乙案：求快</th></tr></thead><tbody>
+<tr><th>選法</th><td>同一顆衛星、同一視向、角度差 1 度內、相隔 24 小時以上（容許少 1 分鐘）</td><td>任何衛星，選最早的兩次</td></tr>
+<tr><th>第一次</th><td>12-29 22:32，X59，升軌左視，34.3 度</td><td>12-29 12:11，X43，降軌左視，23.1 度</td></tr>
+<tr><th>第二次</th><td>12-30 22:32，X59，升軌左視，34.4 度</td><td>12-29 13:14，X45，降軌左視，32.6 度</td></tr>
+<tr><th>兩次相隔</th><td>約一天（23 小時 59 分 53 秒）</td><td>1 小時 4 分</td></tr>
+<tr><th>亮度能否直接相減</th><td>可以，先做 A7 的對位檢查</td><td>不行，角度差 9.5 度，建築的疊置位置也不同</td></tr>
+<tr><th>風險</th><td>靠單一衛星；錯過一次就要重排</td><td>衛星可以互相替代，但兩次條件不同</td></tr></tbody></table>
+<div class="box"><b>放寬 7 秒，改變了什麼？</b><p>嚴格要求滿 24 小時，第一組是 X53：12-30 02:25:20 和 12-31 02:25:21，相隔 24 小時 0 分 1 秒，升軌右視，都是 24.7 度。放寬以後才變成表中的 X59，第二次拍攝早了將近 4 小時。兩組都能回答問題；若使用者堅持滿 24 小時，就要選 X53。</p></div>
+<p>乙案比較快，卻<b>答錯了問題</b>：使用者要的是相隔約一天的兩次，它只隔一小時。這一題選甲案。</p>
+<p>但是甲案也不是唯一的答案。同樣是「固定幾何」，還可以依目的換衛星：</p>
+<ul><li><b>想看白天的活動：</b>X51 每天 11:18 經過，升軌左視，約 34.6 度。</li><li><b>想和 2 月的影像比較：</b>X53 每天 02:25 經過，升軌右視，約 24.7 度，和 A7 那批影像最接近。</li></ul>
+<div class="box"><b>規劃表要寫什麼</b><p>時間一律寫 UTC，另附當地時間；寫明軌道資料的日期；標明是「幾何機會」、「已排程」還是「已取得」；並準備一個備案。</p></div>
+<h3>第五步：寫一頁報告</h3>
+<p>新影像還沒有拍，所以用 A7 已有的 2 月 12 日和 17 日示範。兩景同為 X53、升軌右視、條帶 VV，正好是甲案的做法。</p>
+<figure><img src="img-adv/a10_evidence.jpg" width="820" alt="碼頭在兩個日期的影像，黃框標出乙和丙；第二次在乙處有很強的亮點，丙處附近也變亮"><figcaption>圖 A31　報告附圖：兩期同範圍、同亮度範圍。上方是北方。影像：ICEYE Open Data（CC BY 4.0），經裁切與對比調整。</figcaption></figure>
+<div class="box" id="report"><b>判讀報告範例</b>
+<p><b>問題：</b>2026 年 2 月 12 日和 17 日拍攝時，乙、丙兩處碼頭邊有沒有 30 公尺以上的目標？</p>
+<p><b>結論：</b>12 日兩處都沒有明顯的強回波；17 日兩處都有，可能是靠泊的船（這是推論，沒有船名或 AIS 佐證）。沒有量目標的長度，所以「是否超過 30 公尺」<b>尚未回答</b>。</p>
+<p><b>信心：</b>回波有變化：高。是船：中。</p>
+<table><thead><tr><th>證據</th><th>1：乙處</th><th>2：丙處</th></tr></thead><tbody>
+<tr><th>景號</th><td colspan="2">12 日 <code>ETH0SV…8807573</code>，02:13:07 UTC；17 日 <code>ETH0ST…8858968</code>，02:13:21 UTC</td></tr>
+<tr><th>位置</th><td>列 505、行 476</td><td>列 479、行 448</td></tr>
+<tr><th>觀察</th><td>17 日比 12 日亮 25.8 dB</td><td>17 日比 12 日亮 8.9 dB</td></tr>
+<tr><th>規則檢查</th><td>通過（門檻 4.5 dB；4,881 平方公尺）</td><td>通過（門檻相同；3,650 平方公尺）</td></tr>
+<tr><th>可能解釋</th><td>靠泊的船；碼頭機具</td><td>靠泊的船；碼頭機具</td></tr>
+<tr><th>什麼會改變結論</th><td colspan="2">當時的 AIS 或靠泊紀錄；更高解析度、能量出長度的影像</td></tr></tbody></table>
+<p><b>可比性：</b>同衛星、同視向、同模式；全景檢查塊的殘差中位數在 0.7 公尺以內；已扣除陸地的整體亮度差。</p>
+<p><b>不能回答：</b>12 日到 17 日之間有幾艘船；17 日是一艘還是多艘；船名和用途。</p>
+<p><b>來源：</b>ICEYE Open Data，CC BY 4.0，經裁切與對比調整。位置是看過變化圖後選的。</p></div>
+<p>「4,881 平方公尺」是<b>超過門檻的範圍</b>，不是船的面積。很亮的目標會有旁瓣，看起來比實際大（A3）。</p>
+<p>注意這份報告坦白寫了「尚未回答」。使用者問的是 30 公尺，我們只能說有強回波，就不能順手把「有目標」寫成「有大船」。</p>
+<h3>第六步：讓別人追查</h3>
+<p>把報告交給另一組，由他們<b>隨便挑一項結論</b>往回追：從結論找到證據，從證據找到景號，再自己打開影像，看能不能得到同樣的數字。追不回去的句子就刪掉或改寫。</p>
+<ul><li>景號、日期、時區、單位對不對？</li><li>圖上看得到所寫的觀察嗎？</li><li>「觀察」和「解釋」有沒有分開？</li><li>信心等級有沒有理由？什麼資料會推翻它？</li><li>來源、授權和修改說明有沒有寫？</li></ul>
+<p>空白表格和複核清單在 <code>a10_report_template.md</code>。</p>
+<div class="box"><b>期末作業（約 90 分鐘，不需要電腦）</b><p>替兩種需求各選一個方案：一種要滿 24 小時，一種可以少 60 秒以內。再用 2 月 12 日和 18 日的影像，完成一頁報告、一張附註影像和一份證據表，最後交換追查、修訂。學生用 <a href="A10-worksheet.pdf">A10_期末作業單.pdf</a>；參考答案和評分表由教師保管，不隨教材公開。</p></div>
+<div class="box"><b>選修：用 STK 再算一次</b><p>有 STK 授權的單位，可以匯入同一份軌道資料，用同樣的入射角條件計算時間窗，再和 <code>a10_out.csv</code> 比較。兩套工具對得上，才比較有把握。我們還沒有做這項比較。</p></div>
+<div class="box"><b>實作 A10</b><ol><li>執行 <code>python a10_windows.py 28.047 -16.717 spot 7</code>，在 <code>a10_out.csv</code> 找出 X53 的七次通過，確認時間和角度幾乎不變。</li><li>改成高雄港：<code>python a10_windows.py 22.61 120.28 strip 7</code>。替「兩天內、白天、可以互相比較」的需求挑一個方案，並寫一個備案。</li><li>用範本把 A7 的丁處寫成一頁報告，交換後各追查一項結論。</li></ol></div>
+<div class="box"><b>練習 A10</b><ol><li>主管看了圖 A29，說：「一週有 215 次機會，那我們每天可以拍 30 張。」哪裡不對？<details><summary>看解答</summary><p>215 次是「幾何上看得到」，不是已排程。衛星可能有別的任務，也可能不能轉向那一側。而且很多次的角度和視向都不同，彼此不能直接相減。應該寫「幾何機會的上限約每天 30 次，實際數量要由業者確認」。</p></details></li><li>一台 20 公尺高的起重機，頂部的影像會往雷達方向偏移「高度 ÷ tan 入射角」。乙案的兩次（23.1 度和 32.6 度）各偏多少？對變化圖有什麼影響？<details><summary>看解答</summary><p>20 ÷ tan 23.1° ≈ <b>47 公尺</b>；20 ÷ tan 32.6° ≈ <b>31 公尺</b>。同一台起重機在兩張影像上差了約 16 公尺，會出現一亮一暗的假變化。</p></details></li><li>同事用四個月前的軌道檔排下週的時間表。你會提醒什麼？<details><summary>看解答</summary><p>四個月的誤差可能達到十幾分鐘，衛星經過的位置和角度都會不同。請重新下載軌道資料，並在表上註明資料日期。</p></details></li><li>找出這段報告的問題，至少五個：「2 月 12 日到 17 日，港口新到兩艘 100 公尺的貨船，活動明顯增加。準確率 95%。資料來源：ICEYE。」<details><summary>看解答</summary><p>可以指出：(1) 只有兩個時刻，不能說「12 日到 17 日」之間的事；(2)「新到」沒有依據，也可能中間來來去去；(3) 是不是船、是不是貨船都沒有證實；(4) 沒有量長度，「100 公尺」沒有來源；(5) 兩處強回波不等於「活動增加」；(6)「準確率 95%」沒有驗證資料；(7) 沒有景號、時間和時區；(8) 沒有寫授權（CC BY 4.0）和修改說明。</p></details></li><li>使用者改問：「每天平均有幾艘船靠泊？」用這套方法答得出來嗎？你會建議什麼？<details><summary>看解答</summary><p>答不出來。每天拍一兩張，看不到兩次之間的船。建議用 AIS 或港口的靠泊紀錄計數，再用影像抽查沒有 AIS 的目標。</p></details></li></ol></div>
+</div></section>
+
+<section id="answers"><div class="wrap">
+<h2>練習解答</h2>
+<h3>A1</h3><ol><li>GRD 沒有相位，不能量變形。需要同一軌道、相近角度、不同時間的兩張以上 SLC，還要確認地表的相干性足夠。</li><li>高塔頂部的影像偏向 299.2 − 18.2 = 281 度，大約正西。陰影朝 299.2 + 180，也就是 119 度（東南東）。這一景是斜看，所以兩者不在同一條線上。</li><li>不能。左視、降軌只說明大致方向，斜視角不同，實際方向可以差十幾度，甚至超過 30 度。應查 <code>view:azimuth</code>。</li><li>衛星在上方，陰影朝下，飛行方向大致由右往左。如果是斜看，飛行方向會再偏一個 <code>iceye:layover_angle</code> 的角度。</li></ol>
+<h3>A2</h3><ol><li>舉例：入射角不同（<code>view:incidence_angle</code>）；下過雨，土壤變濕（氣象資料）；校正或處理版本不同（校正係數、<code>processing:software</code>）；空地上多了車輛或貨櫃（放大影像看形狀）。還可以檢查附近不該改變的地面是否也差 3 dB。</li><li>不能。Dwell 的 NESZ 是 −26.7 到 −15.6 dB，差別很大。如果這一景接近最差的一端，兩個數值都低於雜訊，1 dB 的差別可能只是雜訊；如果接近最好的一端，訊號比雜訊強約 10 dB，雜訊的影響就小。不知道這一景的 NESZ，就不能排除前一種情形。即使雜訊不是問題，也要先確認兩處的入射角和風向相近，才能談風浪。</li><li>σ⁰ = γ⁰ × cos θ，所以是 −6 + 10 × log₁₀(cos 30°) = −6 − 0.6 = <b>−6.6 dB</b>。</li></ol>
+<h3>A3</h3><ol><li>GRD 的 95 公尺比較可信，但也不是準確值。SLC 沒有加窗，旁瓣約 −13 dB；GRD 加了窗，旁瓣約 −20 dB。船上最亮的點，旁瓣可能超過門檻，把 SLC 上的長度拉長。應該檢查多出來的 25 公尺是不是沿著影像的軸，並用幾個不同的門檻各量一次。</li><li>0.031 × 650,000 × 5,000 ÷（2 × 7,600）≈ <b>6.6 公里</b>，在同樣距離、沿飛行方向的前後兩側。</li><li>16 個像素不一定彼此獨立。像素比解析度小時，相鄰像素有一部分內容相同，等效視數就會小於 16。應該在均勻的區域直接算：平均值的平方 ÷ 變異數。</li><li>不能。指數分布裡，有 5% 的像素會超過平均的 3 倍；實測也是 5%。一百萬個像素就有五萬個。要看相鄰像素是否一起變亮、範圍是否像船，平均之後是否仍然突出。</li></ol>
+<h3>A4</h3><ol><li>至少四個：這張影像的雜訊有多高，−20 dB 是不是已經碰到底？波段是什麼？入射角多少？季節和植物狀況如何？X 波段的樹林，交叉極化可以很弱，所以光憑 VH 弱不能排除植物。</li><li>不一定。牆面方向歪斜的建築也會產生交叉極化。應該對照光學影像或形狀，並檢查三個顏色的顯示範圍。</li><li>不能。H 接近 1 表示幾乎完全雜亂，α 就沒有意義。純雜訊的水面也有 H = 1.00、α = 59 度。先查這一區是不是接近雜訊。</li><li>做不到。Pauli 需要 HH、HV、VH、VV 四個頻道和相位；ICEYE 開放資料只有 VV，GRD 也沒有相位。可以改提供 VV 影像和依形狀做的判讀，並寫明沒有極化證據；如果一定要極化分析，就要另找全極化的 SLC。</li></ol>
+<h3>A5</h3><ol><li>400 平方公里是 1 億個像素，乘以百萬分之一是 <b>100 個</b>。這是假設背景均勻。真實海面有碎浪、湧浪和風紋，我們量到的比例是設計值的 4 到 330 倍，陸地沒遮乾淨也會增加。</li><li>船比保護區長，船身會落進背景環，把背景平均和門檻拉高。結果可能只剩最亮的一段，或整艘漏掉。保護區應該接近要找的最大目標。</li><li>沒有 AIS 的候選不一定是假的：小船不必裝 AIS，也可能是停泊船、平台或收訊不良。所以精確率算不出來。可以寫：「20 個候選中，12 個與 AIS 關聯，8 個未關聯，性質待查。」</li><li>至少要有：減少的 35 個候選裡，有多少是真的假目標（需要人工標註）；同一門檻下的召回率，依船長分組；用的是什麼海況。圖 A12 顯示，門檻加倍時，亮 12 dB 的植入目標從找到 83% 降到 42%。</li></ol>
+<h3>A6</h3><ol><li>沿視線的速度是 5 × sin 30° = 2.5 公尺／秒。位移 = 700,000 × 2.5 ÷ 7,600 ≈ <b>230 公尺</b>。船正在接近雷達，所以偏向衛星飛行的前方。</li><li>改成「20 個目標中，15 個與 AIS 關聯，5 個未關聯」。接著列出未關聯的可能原因、已經檢查過哪些，以及還需要什麼資料。</li><li>圈子夠大時，任何地方都找得到亮點。還要看：對照位置找到同樣亮度目標的機率、目標的大小和航向是否符合、附近有沒有其他船也能配對，以及前後的航跡是否合理。</li><li>不行。規則是看到結果之後才改的，等於先射箭再畫靶。可以把它寫成新規則，拿到第三組資料再檢驗；這一次的主要結果仍然是 10／22，並且說明大船不吻合的可能原因。</li></ol>
+<h3>A7</h3><ol><li>先懷疑沒對準。碼頭不太可能整座移動，而且所有碼頭都往同一邊偏，正是錯位的樣子。先用陸地上的固定地物對位，再用另一批檢查點量殘差，然後重做比較。</li><li>亮 20 dB 是 100 倍。平均是（100 ＋ 7）÷ 8 ≈ 13.4 倍，也就是約 <b>11 dB</b>，仍然會超過門檻。中位數等於背景，也就是 <b>0 dB</b>。</li><li>海面變亮最常見的原因是風浪，和港口活動沒有直接關係。要談活動，應該數泊位上的目標，而且要有白天的影像；這批影像都是凌晨拍的。</li><li>兩張影像只看到兩個時刻。中間的 13 到 18 日，碼頭邊其實有強目標。可以改寫成：「11 日和 26 日的 02:13 UTC，這兩處泊位沒有看到大型目標；期間的情形需要其他影像。」</li></ol>
+<h3>A8</h3><ol><li>10 × cos 25° ≈ <b>9.1 公釐</b>，方向是遠離雷達。一圈是 15.5 公釐，所以約 <b>0.58 圈</b>。這裡假設完全沒有水平移動。</li><li>不提供位移。可以寫：「該處相干性 0.12，相位不可信，無法量測。」軟體對任何格子都會給出數字。</li><li>兩者相差約 15.5 公釐，正好一圈，比較像圈數接錯，不是量測變準。先查台地和參考區是否還在同一塊；如果被門檻切開，−8 就沒有依據。+7 有連通的路，但也不算證明。應該寫「結果對遮罩敏感，圈數未能確認」，再用其他影像對或地面測量檢查。</li><li>不能。每一天的大氣在三對影像相加減時會抵消，所以大氣再大，閉合誤差也可以很小。要看大氣，應該比較不同日期、檢查與海拔的關係，或用氣象資料。</li><li>10 ÷ 1,000 × 15.5 ≈ <b>0.16 公釐</b>；10 ÷ 50 × 15.5 ≈ <b>3.1 公釐</b>。量變形選模糊高度 1,000 公尺的那一對，因為它對高程誤差不敏感。</li></ol>
+<h3>A9</h3><ol><li>甲、乙、丙、戊放在同一邊，丁可以放另一邊。甲和乙出自同一景；戊和甲的像素相同；丙的日期不同，但碼頭、防波堤都一樣，所以也綁在一起。</li><li>召回率 16 ÷ 20 = <b>80%</b>；精確率 16 ÷ 24 ≈ <b>67%</b>；誤報 8 ÷ 50 × 100 = 每 100 平方公里 <b>16 個</b>。</li><li>不能當成測試成績。門檻是看過答案才選的，等於拿考題練習。要保留 0.5 的結果，再用另一批沒看過的影像測 0.62。</li><li>寫「無法計算」，因為沒有船可以找。這一景不能刪：3 個候選都是誤報，它的面積也要算進誤報密度。</li><li>例如：信心分數有沒有用有答案的資料校正過？測試影像和訓練影像是不是同一批地點？召回率、誤報密度和小船的結果各是多少？</li></ol>
+<h3>A10</h3><ol><li>215 次是「幾何上看得到」，不是已排程。衛星可能有別的任務，也可能不能轉向那一側。而且很多次的角度和視向都不同，彼此不能直接相減。應該寫「幾何機會的上限約每天 30 次，實際數量要由業者確認」。</li><li>20 ÷ tan 23.1° ≈ <b>47 公尺</b>；20 ÷ tan 32.6° ≈ <b>31 公尺</b>。同一台起重機在兩張影像上差了約 16 公尺，會出現一亮一暗的假變化。</li><li>四個月的誤差可能達到十幾分鐘，衛星經過的位置和角度都會不同。請重新下載軌道資料，並在表上註明資料日期。</li><li>可以指出：(1) 只有兩個時刻，不能說「12 日到 17 日」之間的事；(2)「新到」沒有依據，也可能中間來來去去；(3) 是不是船、是不是貨船都沒有證實；(4) 沒有量長度，「100 公尺」沒有來源；(5) 兩處強回波不等於「活動增加」；(6)「準確率 95%」沒有驗證資料；(7) 沒有景號、時間和時區；(8) 沒有寫授權（CC BY 4.0）和修改說明。</li><li>答不出來。每天拍一兩張，看不到兩次之間的船。建議用 AIS 或港口的靠泊紀錄計數，再用影像抽查沒有 AIS 的目標。</li></ol>
+<h3>實作的參考答案</h3><ul><li>A2：中位數分別是 −5.2 dB（2024 年）和 −1.4 dB（2026 年）。</li><li>A3：加 −20 dB 窗後，斜距方向由 0.111 變成 0.125 公尺，寬約 12%；方位方向由 0.233 變成 0.261 公尺，也是約 12%。改成 25 時，寬度和旁瓣都會落在 −20 和 −30 dB 的結果之間。</li><li>A4：貨櫃場幾乎不變（二次反射從 66% 變 67%），因為訊號比雜訊強很多。樹林的奇次反射從 51% 變 69%，因為原本的數字有一大部分是雜訊。異常的水面：HH 與 HV 亮度相同而且高度相干、HH 與 VV 相干性 0.97、H 只有 0.40；乾淨的水面 H 是 1.00。</li><li>A5：有亮紋的那一塊在 1e-4、1e-6、1e-9 時，分別有 8,021、5,560、3,511 個像素超過門檻，設計值是 36、0、0 個。就算設計成十億分之一，亮紋還是在，因為這片海面本來就不符合「均勻海面」的假設。錨地那一塊以 1e-4 計算有 18,118 個像素超過，其中約八成在右上角的陸地。</li><li>A6：S08 的沿視線速度是每秒 0.44 公尺，位移約 401,000 × 0.44 ÷ 7,770 ≈ 23 公尺。目標正在遠離，所以是 −23 公尺，與檔案相符。自訂判定線得到的數字不能當證據，因為線是看過資料才畫的。</li><li>A7：11 日對 12 日有 54 處；多移一行後，同一個門檻下有 196 處；11 日對 26 日有 47 處，門檻是 4.3 dB。可以寫「無法判定」的例子是沙灘：變暗很清楚，但沒有雨量、潮位或現地紀錄可以說明原因。</li><li>A8：門檻 0.5、參考區乙時，甲、丙、丁分別是 −3.9、+7.1、−8.6 公釐。門檻改成 0.7，甲幾乎不變（−3.8），丙變成 −8.3，差一圈，因為它和乙被切成不同的塊；所以丙相對於乙的圈數未能確認。參考區改成丁，四處都加上 8.6 公釐，彼此的差距不變。閉合檢查中，甲、丙相差約 0.1 公釐，丁相差 12.9 公釐，不能使用。</li><li>A9：信心 0.5 時，左邊 AI 和 CFAR 都是 4 個，而且是同樣的 4 個；右邊 AI 有 7 個、CFAR 沒有。降到 0.3，左邊仍是 4 個，右邊增加到 21 個。計分的虛構例子：AI 命中 3、漏檢 2、誤報 2，另有 1 個落在不確定目標；CFAR 命中 4、漏檢 1、誤報 1。</li><li>A10：X53 的七次都在 02:25:18 到 02:25:22，入射角 24.5 到 24.8 度。高雄港可以選 X59，12-29 和 12-30 的 02:18 UTC（台灣時間 10:18），降軌左視、29.2 度；備案是 X71，同樣兩天的 06:27 UTC（台灣時間 14:27），升軌左視、22.6 度。選其他組合也可以，只要兩次的衛星、視向和角度一致，並換算成當地時間。這是用 12 月 28 日的軌道資料算的，換新資料後答案會不同。丁處的報告應該寫明亮點位置相距約 17 公尺，而且「是否同一個物體」無法判定。</li></ul>
+</div></section>
+
+<section id="notes"><div class="wrap">
+<h2>參考資料與待辦</h2>
+<ol class="refs" style="list-style:none;padding-left:0">
+<li>〔一〕ICEYE，<i>Data Product Specification</i>，6.0.8 版，2026 年 9 月 24 日。<a href="https://sar.iceye.com/6.0.8/">網頁版與 PDF</a>。頁碼是 PDF 頁次。沒有寫頁碼的，指同一版網站的<a href="https://sar.iceye.com/6.0.8/foundations/radiometric/">輻射校正</a>與<a href="https://sar.iceye.com/6.0.8/productFormats/metadata/">中繼資料欄位</a>。文中 6.0.7 版的 NESZ 出自<a href="https://sar.iceye.com/6.0.7/productspecification/imagingmodes/">舊版網頁</a>。</li>
+<li>〔二〕ICEYE Open Data，CC BY 4.0。使用的影像：W22PB8（2026-02-04）、WST0V2（2025-11-07）、U33DB2（2025-11-05）、GFH1JM（2024 年 5 月與 2026 年 4 月，51 景）、DJ0X82（2025-08-13）、U1ZFF1（2026-08-17）。A7 用特內里費島 19 景（場景名以 <code>ETH0</code> 開頭，2026-02-11 到 03-01）；A8 用其中 2 月 11、12、13、23 日的 SLC，以及 11–12 日的相干圖與干涉圖成品。A5 另外用了 24 景，編號列在 <code>a5_far.json</code>；A9 的兩塊影像取自其中的 SXK972（2026-09-04）和 B39UN2（2026-08-05）。圖經裁切與對比調整。</li>
+<li>〔三〕MarineCadastre，2025 年 AIS 逐日檔（NOAA、BOEM、美國海岸防衛隊）。<code>a6_ais.csv</code> 是摘錄，船名與識別碼已改成編號。</li>
+<li>〔四〕<a href="https://github.com/RhynoW/SARSIM">本專案的 GitHub 儲存庫</a>，內有基本版教材。</li>
+<li>〔五〕丹麥海事局（Danish Maritime Authority），<a href="http://aisdata.ais.dk/">歷史 AIS 資料</a>，2026-08-17 逐日檔。船名與識別碼未使用。摘錄程式是 <code>make_ais_dk.py</code>。</li>
+<li>〔六〕ICEYE，<i>SAR Product Guide</i>，4.1 版，2021 年 5 月。頁碼是頁面上印的數字。內容比〔一〕舊，規格以〔一〕為準。</li>
+<li>〔七〕T. P. Ager, An introduction to synthetic aperture radar imaging, <i>Oceanography</i> 26(2):20–33, 2013。<a href="https://doi.org/10.5670/oceanog.2013.28">doi:10.5670/oceanog.2013.28</a>。</li>
+<li>〔八〕C. Andreoli，ICEYE 影像物件偵測碩士論文，帕維亞大學，2023/24 學年。本版未引用。</li>
+<li>〔九〕<i>The SAR Handbook</i>，SERVIR／NASA，2019。<a href="https://doi.org/10.25966/nr2c-s697">doi:10.25966/nr2c-s697</a>。頁碼是各章 PDF 檔的頁次。</li>
+<li>〔十〕SpaceNet 6: Multi-Sensor All-Weather Mapping，SpaceNet Partners，CC BY-SA 4.0；雷達影像由 Capella Space 提供。<a href="https://spacenet.ai/sn6-challenge/">說明網頁</a>。使用 2019-08-04 的兩條四極化 SLC（143846–144102、111224–111453）與光學影像。圖 A6、圖 A7、<code>a4_fig.npz</code> 和 <code>a4_matrices.json</code> 由此衍生，同樣以 CC BY-SA 4.0 授權。</li>
+<li>〔十一〕ESA，SNAP 9.0 說明文件，<a href="https://step.esa.int/main/wp-content/help/versions/9.0.0/snap-toolboxes/org.esa.s1tbx.s1tbx.op.feature.extraction.ui/operators/ObjectDetection.html">Object Detection</a>。用於 CFAR 的定義，以及三個視窗的大小原則。</li>
+<li>〔十二〕Copernicus DEM GLO-30。© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. 用於扣除地形；<code>a8_samples.npz</code> 內的高程由此重新取樣。</li>
+<li>〔十三〕CelesTrak，<a href="https://celestrak.org/NORAD/elements/">ICEYE 衛星的軌道根數</a>，2026-12-28 下載，存在 <code>a10_orbits.json</code>。推算使用 Python 套件 <a href="https://pypi.org/project/sgp4/">sgp4</a> 2.25。</li>
+<li>〔十四〕Y. Li 等，SARDet-100K: Towards Open-Source Benchmark and ToolKit for Large-Scale SAR Object Detection，2024。<a href="https://arxiv.org/abs/2403.06534">arXiv:2403.06534</a>。資料集授權 CC BY-NC 4.0。重疊檢查是我們自己做的。</li>
+<li>〔十五〕Y. Peng 等，D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement，2024。<a href="https://arxiv.org/abs/2410.13842">arXiv:2410.13842</a>。A9 的偵測器採用這個架構，再用〔十四〕訓練。</li>
+</ol>
+<h3>課前影片（延伸觀看，不作為引用依據）</h3>
+<ul><li>A1、A2 之前：<a href="https://youtu.be/HUgOdwD9k00">SAR Basics Part 1</a>（英文，約 24 分鐘）：側視幾何、脈衝壓縮、NESZ。</li><li>A3 之前：<a href="https://youtu.be/s9lhCKm-jic">SAR Basics Part 2</a>（英文，約 21 分鐘）：合成孔徑、模糊、斑點。</li><li>整體複習：<a href="https://www.youtube.com/watch?v=zMsCyEAOrh0">How Radar Satellites See through Clouds</a>（英文，約 23 分鐘）。</li></ul>
+<h3>這一版還缺什麼</h3>
+<ul><li>標示〔補充〕的段落還沒有附文獻，主要是 A2 的 β⁰ 定義和平地換算式，以及 A6 的駕駛室位置。</li><li>A2 的量測範圍是看影像選定的，沒有現地資料說明兩塊空地是什麼地面，也沒有當時的風速和雨量；空地的海拔是假設的 8 公尺。</li><li>A3 沒有找到方位模糊的實例。點目標只量了一景的 16 個點；水面只量了一塊。</li><li>A4 只用一條影像、每種地物一到兩個區域，地物由光學影像判讀。H/α 的定義和相位差的解釋還沒有附文獻。</li><li>A5 的偵測器參數是在同樣 24 景上調出來的，所以圖 A10 和圖 A12 是開發時的診斷，不能當成換了影像也成立的表現。這兩項用的海岸距離，是以較早版本的海面修正算的。海面沒有人工標註，還不能算精確率；圖 A11 的研判沒有現地資料。也還沒有依海況、入射角分組，極化只有 VV。</li><li>A6 有兩景、32 艘船，都是條帶模式。快艇與尾跡的解釋，以及「依船長放寬判定線」，都需要第三組資料檢驗。</li><li>被拖的目標只是研判，沒有其他影像或紀錄可以確認。</li><li>丹麥海事局提供免費下載，但 Codex 查閱官方頁面後，沒有找到可否再散布的明確說明，所以教材不附 AIS 摘錄，只附不含經緯度的結果。</li><li>A9 的正式測試還沒有成績；標註規則、容許距離和計分方式還在審查，之後可能調整。圖 A28 只是兩塊挑出來的例子。</li><li>還沒有給實際學員試讀。</li><li>A7 只有一個港、19 天，都是凌晨拍攝；沒有 AIS、潮位、雨量或現地紀錄，所以每處變化是什麼都沒有證實。對位只修正整張平移，沒有處理地形造成的局部偏差。海陸分界原用 19 天的中位數，看到有風的海面被當成陸地後，改用第 20 百分位；這是看過資料才調整的，會影響各區的處數。</li><li>A8 沒有地面測量或氣象資料，條紋的成因沒有證實；沒有示範長時間序列，也沒有真實的變形案例。甲、乙、丙、丁四處是看過影像才選的。和官方相干圖的相關係數沒有達到事先訂的標準。</li><li>A10 的時間窗只算正側視的幾何條件，沒有考慮斜視、電力、任務衝突和轉向限制，也沒有和 STK 比較。軌道誤差是往回推的，沒有驗證往前推的七天。報告範例沿用 A7 的影像，沒有 AIS 或靠泊紀錄可以證實。</li></ul>
+</div></section>
+</main>
+<script src="course.js"></script>
+</body>
+</html>

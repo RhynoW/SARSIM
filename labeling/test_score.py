@@ -1,4 +1,5 @@
-import itertools, math, random
+import itertools, json, math, random
+from pathlib import Path
 import pytest
 import scan_agreement as sa, score as sc
 LON, LAT = 10.0, 0.0; KX, KY = 111320.0, 110574.0
@@ -62,6 +63,13 @@ def test_totals_missing_scenes_and_freeze():
     for bad in (RULES, dict(RULES, status="frozen")):
         with pytest.raises(ValueError, match="凍結"): sc.score(t, refs, f, bad)
     sc.score(t, refs, f, dict(RULES, status="frozen", frozen_at="2027-02-01"))
+
+
+@pytest.mark.parametrize("case", json.loads((Path(__file__).parent / "score_examples.json").read_text(encoding="utf-8")), ids=lambda c: c["name"])
+def test_hand_worked_examples(case):
+    """預期值由手算得出，和輸入一起放在 score_examples.json，供審查者獨立核對。"""
+    s = case["task"]["scene"]; r = sc.score([case["task"]], {s: case["reference"]}, dict(name="虛構", scenes={s: case["detections"]}), RULES)["各景"][s]
+    assert {k: r[k] for k in case["expected"]} == pytest.approx(case["expected"], rel=1e-6)
 
 
 # ---- 掃描一致性 ----
