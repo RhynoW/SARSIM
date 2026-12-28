@@ -5,7 +5,7 @@ const COLOR = { ship: "#ff4fa8", other: "#ffd400", ignore: "#49b7ff" };
 const HINT = { ship: "點船身的一端。", other: "點目標的一端。", ignore: "點要略過區域的一邊。" };
 // 掃描模式解析度太粗，看不出船身：task.point 為真時，船和「不是船」只點中心（point），corners 只是佔位的小方塊
 const dot = () => !!task?.point && kind() !== "ignore";
-const hint = () => (dot() ? "點目標的中心，點一下就完成。" : HINT[kind()]);
+const hint = () => (dot() ? "先放大到看得清楚，再點目標的中心，點一下就完成。" : HINT[kind()]);
 // 影像只有一種灰階（task.image.view，涵蓋三種明暗），明暗由瀏覽器換算；所有標註者因此看到相同的影像
 const TONE = { auto: [0, 1], sea: [-0.05, 0.5], bright: [0.4, 1.25] };
 const portable = window.PORTABLE; // 線上版與離線版：標註存在瀏覽器，見 portable.js
@@ -56,7 +56,9 @@ async function open(scene) {
   const v = info.view, address = portable?.offline ? "{file}" : `/api/scenes/${scene}/image/GRD/{z}/{x}/{y}.png?size=512&v=${info.version}&low=${v.low}&high=${v.high}&calibrated=${+info.calibrated}`;
   tiles = L.tileLayer(address,
     { tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 22, maxNativeZoom: v.zoom, bounds: [[w[1], w[0]], [w[3], w[2]]], keepBuffer: 1, file: portable?.offline ? portable.url(scene) : null });
-  tiles.on("tileerror", (e) => { const t = e.tile; if (!t.tried) { t.tried = 1; setTimeout(() => { t.src = t.src; }, 3000); } else say("部分影像無法讀取。請移動地圖重試，確認整格影像都出現後再標完。"); });
+  // 讀不到的圖磚記為 bad：自動重試 4 次（3、6、12、24 秒），補齊以前不能按「標完」，免得把空白當成沒有船
+  tiles.on("tileerror", (e) => { const t = e.tile; t.bad = true; t.tried = (t.tried || 0) + 1; if (t.tried <= 4) setTimeout(() => { if (t.isConnected) t.src = t.src; }, 1500 * 2 ** t.tried); say(t.tried <= 4 ? "部分影像沒讀到，正在重試，請稍候。" : "部分影像無法讀取。請檢查網路，再按「回到這格」重試；也可以先跳過。"); });
+  tiles.on("tileload", (e) => { if (!e.tile.bad) return; e.tile.bad = false; if (!missing()) say(hint()); });
   $("title").textContent = task.title; $("how-box").hidden = !!task.point; $("how-dot").hidden = !task.point;
   if (portable?.offline) $("viewer").hidden = true; else $("viewer").href = "/#" + new URLSearchParams({ scene, view: 1, base: "esri" });
   const next = task.cells.findIndex((c) => !doc.cells[c.id]?.done);
@@ -69,6 +71,7 @@ function tone() {
 $("tone").onchange = tone;
 
 // ---- 格子 ----
+function missing() { const m = $("map").getBoundingClientRect(); return [...document.querySelectorAll("#map img.leaflet-tile")].some((t) => { const r = t.getBoundingClientRect(); return t.bad && r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom; }); }
 const area = (c) => L.latLngBounds([c.bounds[1], c.bounds[0]], [c.bounds[3], c.bounds[2]]);
 function fit() { map.fitBounds(area(task.cells[at]), { animate: false, padding: [10, 10] }); }
 function go(i) {
@@ -85,12 +88,13 @@ function progress() {
 $("done").onclick = () => {
   if (drawing.length) { say("還有一個框沒畫完。請完成或取消。"); return; }
   if (tiles.isLoading()) { say("影像還在載入，請看完整格再標完。"); return; }
+  if (missing()) { say("這格還有影像沒讀到，不能標完。請等影像出現，或先跳過這格。"); return; }
   tick(); const c = doc.cells[task.cells[at].id] ??= { seconds: 0 };
   c.done = true; change();
   const later = task.cells.findIndex((x, k) => k > at && !doc.cells[x.id]?.done), any = task.cells.findIndex((x) => !doc.cells[x.id]?.done);
   if (any < 0) { progress(); say("這個場景已全部完成，可以回場景清單。"); } else go(later < 0 ? any : later);
 };
-$("skip").onclick = () => go(at + 1); $("prev").onclick = () => go(at - 1); $("fit").onclick = fit;
+$("skip").onclick = () => go(at + 1); $("prev").onclick = () => go(at - 1); $("fit").onclick = () => { fit(); for (const t of document.querySelectorAll("#map img.leaflet-tile")) if (t.bad) t.src = t.src; }; // 立即重讀失敗的圖磚；不可用 redraw()，半級縮放時會要求不存在的層級
 
 // ---- 工時：60 秒沒有動作就不計 ----
 let start = Date.now(), last = Date.now();

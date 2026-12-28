@@ -9,7 +9,9 @@ H = Path(__file__).resolve().parent
 
 def load(path, tasks=H / "tasks.json", store=H / "labels"):
     tasks = {t["scene"]: t for t in json.loads(Path(tasks).read_text(encoding="utf-8"))}
-    j = json.loads(Path(path).read_text(encoding="utf-8")); who = str(j.get("who", "")).upper(); docs = j.get("scenes") or [j]
+    try: j = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError): raise SystemExit("檔案無法讀取或不完整，請對方重新下載並寄回")
+    who = str(j.get("who", "")).upper(); docs = j.get("scenes") or [j]
     if not WHO.fullmatch(who): raise SystemExit("檔案沒有有效的標註代號")
     plan = []
     for d in docs:  # 先全部檢查，再寫入

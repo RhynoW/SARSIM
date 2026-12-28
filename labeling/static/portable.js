@@ -31,7 +31,7 @@ window.PORTABLE = (() => {
     el("transfer").hidden = false;
     const now = revs(who), sent = localStorage.getItem(sentKey(who)), any = /[1-9]/.test(now), due = any && now !== sent;
     el("sent").className = due ? "due" : "";
-    el("sent").textContent = !any ? "尚無標註。" : due ? "有尚未下載的標註。" : list.every((t) => t.done === t.total) ? "全部標完並已下載，請把檔案寄回。" : "目前的標註都已下載。";
+    el("sent").textContent = !any ? "尚無標註。" : due ? "有尚未下載的標註。" : list.every((t) => t.done === t.total) ? "全部標完並已下載，請把檔案寄回。" : `目前的標註都已下載，但還有 ${list.reduce((n, t) => n + t.total - t.done, 0)} 格沒標完。`;
     el("send").disabled = !any;
     el("send").onclick = () => {
       const scenes = D.tasks.map((t) => read(who, t.scene)).filter(Boolean), a = document.createElement("a");

@@ -6,6 +6,7 @@
 可能配對：10 個名義解析單元內所有跨標註者的點對，不限最近。半徑外的可人工補提，須寫理由。原始標點不得更改。
 容許距離的第 95 百分位與 20 對門檻，都只用雙方標為「確定的船」的配對；含「不確定」的配對保留在稽核紀錄，只列數量。"""
 import base64, hashlib, json, math, sys, time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 H = Path(__file__).resolve().parent
@@ -95,20 +96,27 @@ const msg=document.getElementById("msg");draw();document.getElementById("lock").
 const x=document.createElement("a"),u=URL.createObjectURL(new Blob([JSON.stringify({format:"scan-review/1",who:D.who,digest:D.digest,locked:new Date().toISOString(),decisions:out},null,1)],{type:"application/json"}));x.href=u;x.download=`掃描判定_${D.who.join("_")}.json`;x.click();setTimeout(()=>URL.revokeObjectURL(u),10000);msg.textContent="已下載。接著執行 scan_agreement.py report。"}</script></body></html>"""
 
 
+def load_tile(scene, task, z, x, y, viewer):
+    """先用掃描離線版裡的無損圖磚（與標註者看到的相同），沒有才由遠端讀取。"""
+    import cv2
+    from build_portable import fetch
+    f = next(H.glob(f"dist/ICEYE掃描練習_*/tiles/{task['scene']}/{z}/{x}_{y}.webp"), None); return cv2.imdecode(np.fromfile(f, "uint8") if f else np.frombuffer(fetch(viewer, scene, task, z, x, y), "uint8"), cv2.IMREAD_COLOR)
+
+
 def picture(scene, task, cell, viewer):
     """一格的影像（四周多留 15%），以及經緯度 → 圖上像素的換算。使用和標註時相同的灰階。"""
     import cv2
-    from build_portable import PAD, fetch, tile
+    from build_portable import PAD, tile
     v = task["image"]["view"]; z = v["zoom"] - 1; w, s, e, n = cell["bounds"]; a, b = (e - w) * PAD, (n - s) * PAD; (x0, y0), (x1, y1) = tile(w - a, n + b, z), tile(e + a, s - b, z); X, Y = range(int(x0), int(x1) + 1), range(int(y0), int(y1) + 1)
-    big = np.vstack([np.hstack([cv2.imdecode(np.frombuffer(fetch(viewer, scene, task, z, x, y), "uint8"), cv2.IMREAD_COLOR) for x in X]) for y in Y]); at = lambda lon, lat: tuple(512 * (p - q[0]) for p, q in zip(tile(lon, lat, z), (X, Y)))
+    big = np.vstack([np.hstack([load_tile(scene, task, z, x, y, viewer) for x in X]) for y in Y]); at = lambda lon, lat: tuple(512 * (p - q[0]) for p, q in zip(tile(lon, lat, z), (X, Y)))
     l, t, r, d = (round(512 * q) for q in (x0 - X[0], y0 - Y[0], x1 - X[0], y1 - Y[0])); png = cv2.imencode(".png", cv2.cvtColor(big[t:d, l:r], cv2.COLOR_BGR2GRAY))[1].tobytes(); c0, c1 = at(w, n), at(e, s)
     return dict(src="data:image/png;base64," + base64.b64encode(png).decode(), x=0, y=0, w=r - l, h=d - t, cell=[c0[0] - l, c0[1] - t, c1[0] - c0[0], c1[1] - c0[1]]), lambda p: (lambda q: (q[0] - l, q[1] - t))(at(*p))
 
 
 def review(S, who, out, viewer=None, scenes=None):
-    data = []
+    data, pool = [], ThreadPoolExecutor(6)  # 影像由遠端讀取，逐格等待太慢
     for s in S:
-        t = s["task"]; cells = {c["id"]: c for c in t["cells"] if c["id"] in s["both"]}; P = {k: picture(scenes[t["scene"]], t, c, viewer) for k, c in cells.items()}; off = {}; y = 0
+        t = s["task"]; cells = {c["id"]: c for c in t["cells"] if c["id"] in s["both"]}; P = dict(zip(cells, pool.map(lambda c: picture(scenes[t["scene"]], t, c, viewer), cells.values()))); print(t["title"], len(P), "格影像完成", flush=True); off = {}; y = 0
         for k, (im, _) in P.items(): off[k] = y; im["y"] = y; im["cell"][1] += y; y += im["h"] + 200  # 各格上下錯開，共用一個座標系
         put = lambda q: dict(kind=q["kind"], sure=q["sure"], **dict(zip("xy", (lambda u: (round(u[0], 2), round(u[1] + off[q["cell"]], 2)))(P[q["cell"]][1](q["lonlat"]))))); A, B = [put(q) for q in s["A"]], [put(q) for q in s["B"]]; groups = []
         for g in s["groups"]:

@@ -105,6 +105,10 @@ def create_app(catalog=None, viewer=None):
     def index():
         return render_template("index.html", simulator="simulator" in app.blueprints, providers="・".join(["ICEYE", *sorted({s["provider"] for s in extra.values()}, reverse=True)]) if extra else "ICEYE Open Data")
 
+    @app.get("/google0c97d983b6e0d700.html")  # Google Search Console 擁有權驗證，通過後也不能移除
+    def google_verification():
+        return app.send_static_file("google0c97d983b6e0d700.html")
+
     @app.get("/report")
     def report():
         return render_template("report.html")

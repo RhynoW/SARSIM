@@ -222,3 +222,10 @@ def test_public_simulator_mode(monkeypatch):
     assert page.status_code == 200 and b"compare.js" in page.data and c.get("/api/sim/options").json["public"]
     assert c.get("/api/sim/examples").json == [] and c.get("/api/sim/examples/liaoning/1.png").status_code == 404
     assert c.post("/api/sim/models").status_code == 403
+
+
+def test_google_verification_file_stays_at_root(client):
+    name = "google0c97d983b6e0d700.html"
+    r = client.get("/" + name)
+    assert r.status_code == 200 and r.mimetype == "text/html"
+    assert r.get_data(as_text=True).strip() == "google-site-verification: " + name
