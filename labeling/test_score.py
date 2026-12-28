@@ -46,7 +46,8 @@ def test_points_outside_the_image_never_count():
 def test_duplicate_of_a_hit_ship_beats_unsure_and_outer():
     """同時符合已命中的船、不確定目標與格外的船：先列為重複誤報。"""
     t = task("scan", code="SC"); r = ref(dot(990, 500), dot(995, 520, sure=False), dot(1010, 500), done=("c0",)); q = run(r, [dict(point=ll(*p)) for p in ((990, 500), (993, 508), (985, 545))], t)
-    assert [q[k] for k in ("命中", "漏檢", "誤報", "誤報中屬於重複偵測", "重複偵測中也靠近不確定目標", "落在不確定目標", "配到格外的船")] == [1, 0, 1, 1, 1, 1, 0]
+    assert [q[k] for k in ("命中", "漏檢", "誤報", "誤報中屬於重複偵測", "其中也靠近不確定目標", "落在不確定目標", "配到格外的船")] == [1, 0, 1, 1, 1, 1, 0]
+    assert "誤報中屬於重複偵測 1（其中也靠近不確定目標 1）" in sc.text(dict(q, **sc.rates(q)))
 
 
 def test_scan_uses_centres_per_scene_type():

@@ -19,7 +19,8 @@ from shapely.geometry import Point, Polygon, box, shape
 from shapely.ops import unary_union
 import shapely
 H = Path(__file__).resolve().parent; MODES = {"spotlight": "聚束", "stripmap": "條帶", "scan": "掃描（只看位置）"}
-COUNTS = "命中", "漏檢", "誤報", "落在不確定目標", "落在不評分區", "配到格外的船", "誤報中屬於已標的非船", "誤報中屬於重複偵測", "重複偵測中也靠近不確定目標", "落在影像外"
+COUNTS = "命中", "漏檢", "誤報", "落在不確定目標", "落在不評分區", "配到格外的船", "誤報中屬於已標的非船", "誤報中屬於重複偵測", "其中也靠近不確定目標", "落在影像外"
+SUB = "其中也靠近不確定目標"  # 重複偵測的子集，不可再加總
 
 
 def planar(origin):
@@ -60,7 +61,7 @@ def scene_score(task, ref, found, rules, footprint=None):
     unsure, outer, other = [r for r in R if r["kind"] == "ship" and not r["sure"]], [r for r in R if r["kind"] == "ship" and r["sure"] and not inside(r)], [r for r in R if r["kind"] == "other"]; near = lambda d, L: any(fits(r, d, rule, scan) is not None for r in L)
     for k, d in enumerate(D):
         if k in used or not inside(d): continue
-        if near(d, [ships[a] for a in hit]): n["誤報"] += 1; n["誤報中屬於重複偵測"] += 1; n["重複偵測中也靠近不確定目標"] += near(d, unsure); n["誤報中屬於已標的非船"] += near(d, other)
+        if near(d, [ships[a] for a in hit]): n["誤報"] += 1; n["誤報中屬於重複偵測"] += 1; n["其中也靠近不確定目標"] += near(d, unsure); n["誤報中屬於已標的非船"] += near(d, other)
         elif near(d, unsure): n["落在不確定目標"] += 1
         elif near(d, outer): n["配到格外的船"] += 1
         else: n["誤報"] += 1; n["誤報中屬於已標的非船"] += near(d, other)
@@ -86,7 +87,7 @@ def score(tasks, refs, found, rules, footprints={}):
 
 
 def text(r):
-    pc = lambda v: "無法計算" if v is None else f"{v:.0%}"; return f"{r['完成格']}/{r['抽到格']} 格，{r['面積']:.1f} 平方公里，確定的船 {r['確定的船']}｜命中 {r['命中']}　漏檢 {r['漏檢']}　誤報 {r['誤報']}｜召回率 {pc(r['召回率'])}　精確率 {pc(r['精確率'])}　每百平方公里誤報 " + ("無法計算" if r["每百平方公里誤報"] is None else f"{r['每百平方公里誤報']:.1f}") + "".join(f"｜{k} {a}/{b}" for k, (a, b) in r["依長度"].items()) + "".join(f"｜{k} {r[k]}" for k in COUNTS[3:] if r[k])
+    pc = lambda v: "無法計算" if v is None else f"{v:.0%}"; return f"{r['完成格']}/{r['抽到格']} 格，{r['面積']:.1f} 平方公里，確定的船 {r['確定的船']}｜命中 {r['命中']}　漏檢 {r['漏檢']}　誤報 {r['誤報']}｜召回率 {pc(r['召回率'])}　精確率 {pc(r['精確率'])}　每百平方公里誤報 " + ("無法計算" if r["每百平方公里誤報"] is None else f"{r['每百平方公里誤報']:.1f}") + "".join(f"｜{k} {a}/{b}" for k, (a, b) in r["依長度"].items()) + "".join(f"｜{k} {r[k]}" + (f"（{SUB} {r[SUB]}）" if k == "誤報中屬於重複偵測" else "") for k in COUNTS[3:] if r[k] and k != SUB)
 
 
 def main():
