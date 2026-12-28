@@ -112,6 +112,7 @@ class Scene:
         with rasterio.Env(**GDAL_OPTIONS), rasterio.open(q.path) as d: self.meta = json.loads(d.tags().get("ICEYE_PROPERTIES", "{}"))
         # 影像以整景平均高度定位；海面較低，實際位置較靠近雷達（列較小）
         if self.meta.get("iceye:orientation") != "shadows-down": raise ValueError("影像方向不是 shadows-down，無法修正海面位置")
+        if not self.meta.get("iceye:rpc"): raise ValueError(f"{self.id} 的檔頭沒有 RPC，無法修正海面位置，請跳過這一景")
         self.height, self.stripmap = L.gcp_height - geoid(*L.center), record["mode"] == "stripmap"
 
     def lift(self, row):
@@ -170,7 +171,7 @@ class Scene:
         t = self.tiles(); t = t[:limit] if limit else t
         with ThreadPoolExecutor(workers) as pool: found = [d for r in pool.map(lambda k: self.tile(*k), t) for d in r]
         found.sort(key=lambda d: -d["z"]); shift = self.ghosts(found) if self.stripmap else None
-        return found, dict(scene=self.id, version=VERSION, params=asdict(self.p), pixel_m=round(self.px, 3), tiles=len(t), sea_shift_m=round(float(self.lift(self.product.shape[0] / 2) * self.row_m)), ghost_shift_m=shift and round(shift), image_version=self.product.info()["version"])
+        return found, dict(scene=self.id, version=VERSION, params=asdict(self.p), pixel_m=round(self.px, 3), tiles=len(t), sea_shift_range_m=round(float(self.lift(self.product.shape[0] / 2) * self.row_m)), ghost_shift_m=shift and round(shift), image_version=self.product.info()["version"])
 
     def geojson(self, found, info):
         F = []
@@ -188,7 +189,7 @@ def resources():
 def main():
     a = argparse.ArgumentParser(description=__doc__); a.add_argument("scene"); a.add_argument("--out"); a = a.parse_args(); S, v, o = resources(); t = time.time()
     s = Scene(next(r for k, r in S.items() if f"_{a.scene}_" in k or k == a.scene), v, o); found, info = s.run(); g = s.geojson(found, info)
-    print(f"{s.id}：{len(found)} 個候選，其中 {sum(not d['flag'] and d.get('ghost_of') is None for d in found)} 個未被標記為可疑（≥50 m {sum(d['length_m'] >= 50 and not d['flag'] and d.get('ghost_of') is None for d in found)}）；海面位移 {info['sea_shift_m']} m，像素 {s.px:.2f} m，{info['tiles']} 塊，{time.time() - t:.0f} 秒")
+    print(f"{s.id}：{len(found)} 個候選，其中 {sum(not d['flag'] and d.get('ghost_of') is None for d in found)} 個未被標記為可疑（≥50 m {sum(d['length_m'] >= 50 and not d['flag'] and d.get('ghost_of') is None for d in found)}）；海面位移 {info['sea_shift_range_m']} m（距離方向），像素 {s.px:.2f} m，{info['tiles']} 塊，{time.time() - t:.0f} 秒")
     if a.out: Path(a.out).write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
 
 

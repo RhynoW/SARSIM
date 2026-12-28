@@ -1,4 +1,7 @@
+import json
 import numpy as np
+import pytest
+import detect
 from detect import Scene, find
 from score import evaluate
 PX = 2.0
@@ -54,6 +57,21 @@ def test_sea_lonlat_solves_the_rpc_at_sea_height():
     s.product = type("P", (), dict(locator=type("L", (), dict(gcp_height=80., to_lonlat=staticmethod(lambda r, c: (10 + (c - 72) / 1e5, 50 - (r + 160) / 1e5))))()))
     lon, lat = s.sea_lonlat(np.array([500.]), np.array([700.])); L = s.product.locator.to_lonlat(500 - 60, 700 + 27)  # 高 30 m：列減 60、行加 27
     assert abs(lon[0] - L[0]) < 1e-8 and abs(lat[0] - L[1]) < 1e-8
+
+
+@pytest.mark.parametrize("meta, message", [({"iceye:orientation": "shadows-down"}, "RPC"), ({"iceye:rpc": {"line_off": 0}}, "shadows-down")])
+def test_scene_without_usable_metadata_is_refused_with_a_reason(monkeypatch, meta, message):
+    class File:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def tags(self): return {"ICEYE_PROPERTIES": json.dumps(meta)}
+    monkeypatch.setattr(detect.rasterio, "open", lambda *a, **k: File())
+    monkeypatch.setattr(detect.screen, "surface", lambda *a: (None,) * 6)
+    L = type("L", (), dict(center=(10., 50.), gcp_height=80., to_lonlat=staticmethod(lambda r, c: (10 + np.asarray(c) / 1e5, 50 - np.asarray(r) / 1e5))))()
+    q = type("P", (), dict(locator=L, shape=(1000, 1000), levels=[1], level_shapes=[(1000, 1000)], path="x"))(); viewer = type("V", (), dict(product=lambda self, r, k: q))()
+    box = dict(type="Polygon", coordinates=[[[10, 49.9], [10.1, 49.9], [10.1, 50], [10, 49.9]]])
+    with pytest.raises(ValueError, match=message):
+        Scene(dict(id="A", footprint=box, mode="stripmap"), viewer, None)
 
 
 def test_very_bright_ship_with_uneven_body_stays_in_one_box():

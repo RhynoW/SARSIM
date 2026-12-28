@@ -59,6 +59,15 @@ def test_sea_position_inverts_the_rpc_and_crosses_the_antimeridian():
     assert abs((a - b) - 360) < 1e-9
 
 
+def test_degenerate_rpc_raises_instead_of_returning_a_wrong_position():
+    flat, bad = make_rpc(), make_rpc()
+    flat["samp_num_coeff"] = flat["line_num_coeff"]  # 列、行同向，無法求解
+    bad["line_den_coeff"] = [0.0] * 20
+    for rpc in (flat, bad):
+        with pytest.raises(ValueError, match="收斂"):
+            sea_position(rpc, np.array([121.001, 121.002]), np.array([22.999, 22.998]), 50, 20)
+
+
 def test_shift_changes_sign_and_shrinks_with_range():
     assert ground_shift(100, 15, 30, 0) > ground_shift(100, 15, 30, 1) > 0 > ground_shift(-5, 15, 30, .5)
 

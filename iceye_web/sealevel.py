@@ -47,15 +47,21 @@ def rpc_pixel(rpc, lon, lat, height):
 def sea_position(rpc, lon, lat, shown, sea):
     """影像以橢球高 shown 定位在 (lon, lat) 的點，如果實際在橢球高 sea，真正的經緯度是多少。
 
-    斜看的影像，高度造成的偏移不只沿距離方向，所以直接解 RPC，不用 高度差 / tan(入射角)。"""
+    斜看的影像，高度造成的偏移不只沿距離方向，所以直接解 RPC，不用 高度差 / tan(入射角)。
+    RPC 退化或沒有收斂時丟出 ValueError，不回傳錯誤的位置。"""
     lon, lat = np.asarray(lon, float), np.asarray(lat, float)
-    row, col = rpc_pixel(rpc, lon, lat, shown)
     x, y, e = lon, lat, 1e-5
-    for _ in range(3):  # 牛頓法；偏移對經緯度近似線性，通常兩次就收斂
-        (r, c), (rx, cx), (ry, cy) = (rpc_pixel(rpc, x + dx, y + dy, sea) for dx, dy in ((0, 0), (e, 0), (0, e)))
-        a, b, p, q = (rx - r) / e, (ry - r) / e, (cx - c) / e, (cy - c) / e
-        d = a * q - b * p
-        x, y = x + (q * (row - r) - b * (col - c)) / d, y + (a * (col - c) - p * (row - r)) / d
+    with np.errstate(all="ignore"):  # 退化的 RPC 由下面的殘差檢查處理
+        row, col = rpc_pixel(rpc, lon, lat, shown)
+        for _ in range(3):  # 牛頓法；偏移對經緯度近似線性，通常兩次就收斂
+            (r, c), (rx, cx), (ry, cy) = (rpc_pixel(rpc, x + dx, y + dy, sea) for dx, dy in ((0, 0), (e, 0), (0, e)))
+            a, b, p, q = (rx - r) / e, (ry - r) / e, (cx - c) / e, (cy - c) / e
+            d = a * q - b * p
+            x, y = x + (q * (row - r) - b * (col - c)) / d, y + (a * (col - c) - p * (row - r)) / d
+        r, c = rpc_pixel(rpc, x, y, sea)
+        solved = np.hypot(r - row, c - col) < 0.1  # 像素；nan 與無限大也算沒有收斂
+    if not np.all(solved):
+        raise ValueError("RPC 求解沒有收斂，無法修正海面位置")
     return x, y
 
 
