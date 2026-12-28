@@ -63,6 +63,16 @@ def write(folder, kind, who, tasks, tiles=None, tag=""):
     for f in ("label.js", "label.css", "portable.js"): shutil.copyfile(H / "static" / f, folder / f)
 
 
+def fetch(viewer, scene, t, z, x, y):
+    """一張圖磚（PNG）。影像由公開資料庫即時讀取，連線偶爾中斷；重試仍失敗才停止，不留空白圖磚。"""
+    v = t["image"]["view"]
+    for k in range(4):
+        try: return viewer.tile(scene, "GRD", z, x, y, v["low"], v["high"], calibrated=t["image"]["calibrated"], size=512)
+        except (OSError, TimeoutError):
+            if k == 3: raise
+            time.sleep(2 * 2 ** k)
+
+
 def main():
     who = next((a.upper() for a in sys.argv[1:] if not a.startswith("-")), "B")
     scan = "--scan" in sys.argv; tasks = json.loads((H / ("tasks_scan.json" if scan else "tasks.json")).read_text(encoding="utf-8"))
@@ -74,13 +84,9 @@ def main():
     jobs = [(t, k) for t in tasks for k in needed(t)]
 
     def one(job):
-        t, (z, x, y) = job; v = t["image"]["view"]; f = root / "tiles" / t["scene"] / str(z) / f"{x}_{y}.webp"
+        t, (z, x, y) = job; f = root / "tiles" / t["scene"] / str(z) / f"{x}_{y}.webp"
         if not f.exists():
-            for k in range(4):  # 影像由公開資料庫即時讀取，連線偶爾中斷；重試仍失敗才停止，不留空白圖磚
-                try: png = viewer.tile(scenes[t["scene"]], "GRD", z, x, y, v["low"], v["high"], calibrated=t["image"]["calibrated"], size=512); break
-                except (OSError, TimeoutError):
-                    if k == 3: raise
-                    time.sleep(2 * 2 ** k)
+            png = fetch(viewer, scenes[t["scene"]], t, z, x, y)
             a = cv2.imdecode(np.frombuffer(png, "uint8"), cv2.IMREAD_UNCHANGED)
             a[a[..., 3] == 0] = 0
             ok, b = cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, 101])  # 101：無損

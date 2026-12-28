@@ -1,0 +1,11 @@
+{
+ "status": "draft",
+ "note": "試標結束、容許距離算出後才改成 frozen，並寫下 frozen_at。draft 狀態只能算虛構或試標資料，不能算 A9 測試景。",
+ "frozen_at": null,
+ "iou": 0.3,
+ "centre_m": 10,
+ "scan_tolerance_m": {"SC": 30, "SCW": 54},
+ "bands_m": [["50 公尺以下", 0, 50], ["50 公尺以上", 50, 1000000000]],
+ "duplicate_on_ship": "誤報",
+ "near_unsure": "不論幾個都不計分"
+}

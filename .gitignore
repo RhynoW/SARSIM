@@ -23,3 +23,6 @@ labeling/tasks_a9.json
 labeling/labels_a9/
 labeling/tasks_scan.json
 labeling/labels_scan/
+labeling/scan_review_*.html
+labeling/scan_agreement.json
+*.score.json

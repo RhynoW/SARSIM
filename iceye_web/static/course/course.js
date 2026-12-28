@@ -1,0 +1,2 @@
+const pick=document.getElementById('pick'),S=[...pick.options].map(o=>document.getElementById(o.value));pick.onchange=()=>{const id=pick.value;history.pushState(null,'','#'+id);document.getElementById(id).scrollIntoView()};
+let wait=0;addEventListener('scroll',()=>{if(!wait)wait=requestAnimationFrame(()=>{wait=0;let k=0;S.forEach((e,i)=>{if(e.getBoundingClientRect().top<innerHeight*.35)k=i});pick.selectedIndex=k})},{passive:true});
