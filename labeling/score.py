@@ -1,6 +1,6 @@
 """偵測器正式計分：python score.py 工作清單.json 參考標註資料夾 偵測結果.json [偵測結果2.json …]
 
-參考標註：每景一個 <景號>.json，格式和標註工具相同（兩人整理分歧後的定稿）。
+參考標註：每景一個 <景號>.json，格式和標註工具相同（兩人整理分歧後的定稿，由 finalize.py 產生）。
 偵測結果：{"name": "AI", "scenes": {"<景號>": [{"corners": [[經, 緯] × 4], "length_m": 80} 或 {"point": [經, 緯]}, …]}}；門檻須事先套用，沒有偵測的景也要列出空清單。
 規則在 score_rules.json，所有方法共用。狀態不是 frozen 時，拒絕計算測試景。
 
@@ -80,6 +80,7 @@ def total(L):
 def score(tasks, refs, found, rules, footprints={}):
     """找不到某景的偵測結果時報錯，不當成零個偵測。各模式分開，不合計。"""
     if any(t.get("use") == "test" for t in tasks) and (rules["status"] != "frozen" or not rules.get("frozen_at")): raise ValueError("計分規則還沒凍結，不能計算測試景")
+    if any(t.get("use") == "test" and not refs[t["scene"]].get("final") for t in tasks): raise ValueError("測試景只能用 finalize.py 產生的定稿計分，不能用單一標註者的結果")
     if miss := [t["scene"] for t in tasks if t["scene"] not in found["scenes"]]: raise ValueError(f"{found['name']} 缺少 {len(miss)} 景的結果：{miss[0]}")
     if miss := [t["scene"] for t in tasks if t.get("use") != "example" and not footprints.get(t["scene"])]: raise ValueError(f"{len(miss)} 景缺少影像範圍：{miss[0]}")
     S = {t["scene"]: dict(標題=t["title"], 模式=t["mode"], **(lambda r: dict(r, **rates(r)))(scene_score(t, refs[t["scene"]], found["scenes"][t["scene"]], rules, footprints.get(t["scene"])))) for t in tasks}

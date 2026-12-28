@@ -99,4 +99,14 @@ python label_app.py --scan   # 掃描試行兩景
 <pre><code>python scan_agreement.py review A B
 python scan_agreement.py report 下載的判定檔.json
 </code></pre>
+<p>接著整理分歧，產生計分用的定稿：</p>
+<pre><code>python finalize.py review A B
+python finalize.py build 下載的判定檔.json
+</code></pre>
+<ul>
+<li>兩人一致的目標自動採用，兩個框取平均。只有不一致的才需要一起看圖決定。</li>
+<li>談不攏就選「船，不確定」，計分時不算對也不算錯。</li>
+<li>複核時不新增兩人都沒標的目標，也不參考任何偵測結果。</li>
+<li>原始標註不會被修改。定稿放在 <code>labels_final</code>；掃描加上 <code>--scan</code>，A9 測試景加上 <code>--a9</code>。</li>
+</ul>
 <p>兩人的框重疊達三成，或中心相距 10 公尺以內，視為同一艘船。「不確定」與「不評分區」不計分。</p></body></html>

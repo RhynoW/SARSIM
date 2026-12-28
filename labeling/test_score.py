@@ -75,7 +75,7 @@ def test_totals_missing_scenes_and_freeze():
     t = [dict(a, use="test")]
     for bad in (RULES, dict(RULES, status="frozen")):
         with pytest.raises(ValueError, match="凍結"): sc.score(t, refs, f, bad)
-    ok = dict(RULES, status="frozen", frozen_at="2027-02-01"); sc.score(t, refs, f, ok, fp)
+    ok = dict(RULES, status="frozen", frozen_at="2027-02-01"); refs = {k: dict(v, final=True) for k, v in refs.items()}; sc.score(t, refs, f, ok, fp)
     with pytest.raises(ValueError, match="影像範圍"): sc.score(t, refs, f, ok)
     with pytest.raises(ValueError, match="影像範圍"): sc.score([a, b], refs, f, RULES, {a["scene"]: fp[a["scene"]]})
 

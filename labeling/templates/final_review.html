@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>整理標註分歧</title><style>
+body{font:18px/1.6 "Microsoft JhengHei",sans-serif;max-width:1000px;margin:auto;padding:20px 20px 120px;color:#14222a}
+.g{border:1px solid #9fb3ba;border-radius:8px;padding:14px;margin:14px 0}.g.ok{border-color:#2f7d4f;background:#f3faf5}.g svg{width:100%;max-width:640px;background:#000;display:block;margin:8px 0}
+button,select{font:inherit;padding:5px 12px;border:1px solid #0b5f73;border-radius:6px;background:#fff;color:#0b5f73;cursor:pointer;margin:3px 6px 3px 0}button[aria-pressed=true]{background:#0b5f73;color:#fff}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#eaf2f4;border-top:1px solid #9fb3ba;padding:10px 20px}#msg{color:#a40000;font-weight:bold;margin-left:12px}.a{color:#b34700;font-weight:bold}.b{color:#1a5fb4;font-weight:bold}</style></head><body>
+<h1>整理標註分歧</h1><p>兩人一起看圖，逐項決定。<b>談不攏就選「船，不確定」</b>，計分時不算對也不算錯。不要新增兩人都沒標的目標，也不要參考任何偵測結果。原始標註不會被修改。</p>
+<p>橘色 <span class="a">A</span> 是 <span id="wa"></span>，藍色 <span class="b">B</span> 是 <span id="wb"></span>。實線是確定的船，虛線是不確定，點線是「不是船」，半透明是不評分區。粗線是這一項要決定的框，細線是附近的其他標註。</p>
+<div id="app"></div><div id="bar"><span id="left"></span> <button id="next">下一個未決定</button><button id="lock">鎖定並下載判定檔</button><span id="msg" role="status"></span></div>
+<svg width="0" height="0" style="position:absolute" id="filters"></svg>
+<script id="data" type="application/json">__DATA__</script><script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent), $ = (i) => document.getElementById(i), NS = "http://www.w3.org/2000/svg", store = "final-review/" + D.digest;
+const SAY = { ship: "船，確定", unsure: "船，不確定", other: "不是船", drop: "不標", split: "其實是兩個不同目標", keep: "保留不評分區" }, SINGLE = ["ship", "unsure", "other", "drop"];
+let V = {}; try { V = JSON.parse(localStorage.getItem(store) || "{}"); } catch { /* 從頭開始 */ }
+const el = (t, h) => { const e = document.createElement(t); if (h != null) e.textContent = h; return e; }, sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const got = (s, k) => ((V[s.scene] ??= {})[k] ??= {});
+const covered = (s, q) => q.cover.some((k) => V[s.scene]?.[k]?.verdict === "keep");
+function ready(s, q) {
+  if (covered(s, q)) return true;
+  const v = V[s.scene]?.[q.key]; if (!v?.verdict) return false;
+  if (v.verdict === "split") return q.names.every((k) => V[s.scene][k]?.verdict);
+  return q.same || v.verdict === "drop" || !!v.shape;
+}
+function keep() { try { localStorage.setItem(store, JSON.stringify(V)); } catch { $("msg").textContent = "瀏覽器無法記住進度，請不要關閉這一頁。"; } }
+const cards = [];
+function count() {
+  let left = 0; for (const c of cards) { const ok = ready(c.s, c.q); c.box.classList.toggle("ok", ok); left += !ok; const h = covered(c.s, c.q); c.note.hidden = !h; c.pick.hidden = h; }
+  $("left").textContent = left ? `還有 ${left} 項，共 ${cards.length} 項` : `${cards.length} 項全部決定完成`; return left;
+}
+D.scenes.forEach((s, n) => { for (const [k, [a, b]] of Object.entries(s.tone)) { const f = sv("filter", { id: `t${n}${k}`, "color-interpolation-filters": "sRGB" }), c = sv("feComponentTransfer", {}); for (const x of "RGB") c.append(sv("feFunc" + x, { type: "linear", slope: 1 / (b - a), intercept: -a / (b - a) })); f.append(c); $("filters").append(f); } });
+function draw(s, n, q, wide, tone) {
+  const p = q.pic, w = wide ? p.w : p.w / 2, h = wide ? p.h : p.h / 2, g = sv("svg", { viewBox: [(p.w - w) / 2, (p.h - h) / 2, w, h].join(" ") }), u = w / 640; g.append(sv("image", { href: p.src, width: p.w, height: p.h, filter: `url(#t${n}${tone})`, style: p.coarse ? "image-rendering:pixelated" : "" }));
+  g.marks = sv("g", {}); g.append(g.marks);
+  for (const m of p.marks) {
+    const c = m.key[0] === "A" ? "#ff8a4c" : "#4da3ff", o = { stroke: c, "stroke-width": u * (m.mine ? 3 : 1.2), fill: m.kind === "ignore" ? c : "none", "fill-opacity": .12, "stroke-dasharray": m.kind === "other" ? `${2 * u} ${4 * u}` : m.sure ? "none" : `${9 * u} ${6 * u}` };
+    g.marks.append(m.pts.length === 1 ? sv("circle", { cx: m.pts[0][0], cy: m.pts[0][1], r: 11 * u, ...o }) : sv("polygon", { points: m.pts.join(" "), ...o }));
+    const x = m.pts.map((v) => v[0]), y = m.pts.map((v) => v[1]), a = m.key[0] === "A", t = sv("text", { x: a ? Math.min(...x) - 6 * u : Math.max(...x) + 6 * u, y: a ? Math.min(...y) - 6 * u : Math.max(...y) + 16 * u, "text-anchor": a ? "end" : "start", "font-size": 17 * u, fill: c, stroke: "#000", "stroke-width": 3 * u, "paint-order": "stroke" }); t.textContent = m.key; g.marks.append(t);
+  }
+  const L = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].filter((v) => v * p.metre < w * .4).pop() || 5, x = (p.w - w) / 2 + 14 * u, y = (p.h + h) / 2 - 14 * u; g.append(sv("path", { d: `M${x} ${y}h${L * p.metre}`, stroke: "#fff", "stroke-width": 4 * u })); const t = sv("text", { x, y: y - 8 * u, fill: "#fff", "font-size": 16 * u, stroke: "#000", "stroke-width": 3 * u, "paint-order": "stroke" }); t.textContent = L + " 公尺"; g.append(t); return g;
+}
+function buttons(label, options, now, set) {
+  const p = el("div"); if (label) p.append(el("b", label + "："));
+  for (const [v, t] of options) { const b = el("button", t); b.setAttribute("aria-pressed", now() === v); b.onclick = () => { set(v); keep(); for (const x of p.querySelectorAll("button")) x.setAttribute("aria-pressed", x === b); count(); $("msg").textContent = ""; }; p.append(b); } return p;
+}
+D.scenes.forEach((s, n) => {
+  $("app").append(el("h2", s.title), el("p", `自動採用 ${s.auto} 項，要決定 ${s.items.length} 項。`));
+  s.items.forEach((q, i) => {
+    const box = el("div"), note = el("p", "在保留的不評分區裡，不必決定。"), pick = el("div"); box.className = "g"; box.tabIndex = -1; box.dataset.key = q.key; box.append(el("b", `${i + 1}. ${q.names.join(" 和 ")}`), el("div", q.why));
+    let wide = false, tone = "auto", bare = false, pic = draw(s, n, q, wide, tone); const again = () => { const x = draw(s, n, q, wide, tone); x.marks.style.display = bare ? "none" : ""; pic.replaceWith(x); pic = x; }, z = el("button", "看周圍"), t = el("select"), hide = el("button", "隱藏標記"); hide.onclick = () => { bare = !bare; hide.textContent = bare ? "顯示標記" : "隱藏標記"; again(); }; z.onclick = () => { wide = !wide; z.textContent = wide ? "看近一點" : "看周圍"; again(); };
+    t.setAttribute("aria-label", "明暗"); for (const [k, v] of [["auto", "明暗：一般"], ["sea", "明暗：海面"], ["bright", "明暗：亮目標"]]) { const o = el("option", v); o.value = k; t.append(o); } t.onchange = () => { tone = t.value; again(); }; box.append(pic, z, hide, t);
+    const extra = el("div"), more = () => { extra.replaceChildren(); const v = got(s, q.key); if (v.verdict === "split") for (const k of q.names) extra.append(buttons(k, SINGLE.map((x) => [x, SAY[x]]), () => got(s, k).verdict, (x) => { got(s, k).verdict = x; })); else if (!q.same && v.verdict && v.verdict !== "drop") extra.append(buttons("採用哪個框", q.names.map((k) => [k, k]), () => v.shape, (x) => { v.shape = x; })); };
+    const list = q.area ? ["keep", "drop"] : q.names.length === 2 ? [...SINGLE, "split"] : SINGLE; pick.append(buttons("", list.map((v) => [v, q.area && v === "drop" ? "取消這個區域" : SAY[v]]), () => got(s, q.key).verdict, (v) => { got(s, q.key).verdict = v; more(); }), extra); more(); box.append(note, pick); $("app").append(box); cards.push({ s, q, box, note, pick });
+  });
+});
+$("wa").textContent = D.who[0]; $("wb").textContent = D.who[1]; count();
+const jump = () => { const c = cards.find((c) => !ready(c.s, c.q)); if (c) { c.box.scrollIntoView({ block: "start" }); c.box.focus({ preventScroll: true }); } return c; };
+$("next").onclick = jump;
+$("lock").onclick = () => {
+  if (count()) { const c = jump(); $("msg").textContent = `${c.s.title}：${c.q.key} 還沒決定。`; return; }
+  const out = {}; for (const s of D.scenes) { out[s.scene] = {}; for (const q of s.items) { if (covered(s, q)) continue; const v = V[s.scene][q.key]; out[s.scene][q.key] = { verdict: v.verdict, ...(!q.same && v.shape && !["split", "drop"].includes(v.verdict) ? { shape: v.shape } : {}) }; if (v.verdict === "split") for (const k of q.names) out[s.scene][k] = { verdict: V[s.scene][k].verdict }; } }
+  const a = el("a"), u = URL.createObjectURL(new Blob([JSON.stringify({ format: "final-review/1", set: D.set, who: D.who, digest: D.digest, locked: new Date().toISOString(), decisions: out }, null, 1)], { type: "application/json" })); a.href = u; a.download = `定稿判定_${D.set ? D.set + "_" : ""}${D.who.join("_")}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000); $("msg").textContent = "已下載。接著執行 finalize.py build。";
+};
+</script></body></html>

@@ -26,3 +26,5 @@ labeling/labels_scan/
 labeling/scan_review_*.html
 labeling/scan_agreement.json
 *.score.json
+labeling/labels_final*/
+labeling/final_review_*.html
