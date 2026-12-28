@@ -1,9 +1,10 @@
-"""產生標註工具的線上版與離線版：python build_portable.py [代號，預設 B] [--online-only]
+"""產生標註工具的線上版與離線版：python build_portable.py [代號，預設 B] [--online-only | --scan]
 
 線上版：../iceye_web/static/label/（影像由網站提供；標註存在對方瀏覽器）
 離線版：dist/ICEYE標註工具_<代號>.zip（含影像，解壓縮後開啟 index.html，不需安裝或連線）
+掃描練習：加上 --scan，只產生離線版 dist/ICEYE掃描練習_<代號>.zip（tasks_scan.json），不動線上版
 兩版與本機工具使用相同的程式、灰階與放大上限，影像像素相同。"""
-import io, json, math, re, shutil, sys, zipfile
+import io, json, math, re, shutil, sys, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import cv2, markdown, numpy as np
@@ -54,9 +55,9 @@ def needed(t):
     return sorted(out)
 
 
-def write(folder, kind, who, tasks, tiles=None):
+def write(folder, kind, who, tasks, tiles=None, tag=""):
     folder.mkdir(parents=True, exist_ok=True)
-    data = dict(who=who, tasks=tasks, tiles=tiles)
+    data = dict(who=who, tasks=tasks, tiles=tiles, set=tag)
     (folder / "data.js").write_text("window.LABEL_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";\n", encoding="utf-8")
     (folder / "index.html").write_text(page(kind), encoding="utf-8"); (folder / "rules.html").write_text(rules(kind), encoding="utf-8")
     for f in ("label.js", "label.css", "portable.js"): shutil.copyfile(H / "static" / f, folder / f)
@@ -64,18 +65,22 @@ def write(folder, kind, who, tasks, tiles=None):
 
 def main():
     who = next((a.upper() for a in sys.argv[1:] if not a.startswith("-")), "B")
-    tasks = json.loads((H / "tasks.json").read_text(encoding="utf-8"))
+    scan = "--scan" in sys.argv; tasks = json.loads((H / ("tasks_scan.json" if scan else "tasks.json")).read_text(encoding="utf-8"))
     (H / "static/rules.html").write_text(rules("local"), encoding="utf-8")
-    write(WEB / "label", "online", who, tasks); print("線上版完成", flush=True)
+    if not scan: write(WEB / "label", "online", who, tasks); print("線上版完成", flush=True)
     if "--online-only" in sys.argv: return
-    name = f"ICEYE標註工具_{who}"; root = H / "dist" / name
+    name = f"ICEYE{'掃描練習' if scan else '標註工具'}_{who}"; root = H / "dist" / name
     scenes, viewer = load_local(DATA), Viewer(DATA + "/iceye"); index = {}
     jobs = [(t, k) for t in tasks for k in needed(t)]
 
     def one(job):
         t, (z, x, y) = job; v = t["image"]["view"]; f = root / "tiles" / t["scene"] / str(z) / f"{x}_{y}.webp"
         if not f.exists():
-            png = viewer.tile(scenes[t["scene"]], "GRD", z, x, y, v["low"], v["high"], calibrated=t["image"]["calibrated"], size=512)
+            for k in range(4):  # 影像由公開資料庫即時讀取，連線偶爾中斷；重試仍失敗才停止，不留空白圖磚
+                try: png = viewer.tile(scenes[t["scene"]], "GRD", z, x, y, v["low"], v["high"], calibrated=t["image"]["calibrated"], size=512); break
+                except (OSError, TimeoutError):
+                    if k == 3: raise
+                    time.sleep(2 * 2 ** k)
             a = cv2.imdecode(np.frombuffer(png, "uint8"), cv2.IMREAD_UNCHANGED)
             a[a[..., 3] == 0] = 0
             ok, b = cv2.imencode(".webp", a, [cv2.IMWRITE_WEBP_QUALITY, 101])  # 101：無損
@@ -85,7 +90,7 @@ def main():
         for n, (s, k, size) in enumerate(pool.map(one, jobs), 1):
             index.setdefault(s, []).append(k)
             if n % 400 == 0: print(f"{n}/{len(jobs)}", flush=True)
-    write(root, "offline", who, tasks, index)
+    write(root, "offline", who, tasks, index, "scan" if scan else "")
     for f in ("leaflet.js", "leaflet.css"): shutil.copyfile(WEB / "vendor" / f, root / f)
     (root / "請先讀我.txt").write_text("1. 把壓縮檔全部解壓縮。\n2. 雙擊 index.html，用 Chrome 或 Edge 開啟。\n3. 先讀 rules.html（標註規則）。\n4. 標完後，在場景清單按「下載全部標註」，把 JSON 檔寄回。\n\n影像：ICEYE Open Data，CC BY 4.0（https://creativecommons.org/licenses/by/4.0/），經灰階與投影處理。\n地圖元件：Leaflet，BSD-2-Clause，© Volodymyr Agafonkin、CloudMade。\n", encoding="utf-8-sig")
     want = {f"{s}/{k}.webp" for s, ks in index.items() for k in ks}

@@ -3,6 +3,9 @@ document.getElementById("broken")?.remove(); // 離線版：程式能執行，�
 const $ = (id) => document.getElementById(id);
 const COLOR = { ship: "#ff4fa8", other: "#ffd400", ignore: "#49b7ff" };
 const HINT = { ship: "點船身的一端。", other: "點目標的一端。", ignore: "點要略過區域的一邊。" };
+// 掃描模式解析度太粗，看不出船身：task.point 為真時，船和「不是船」只點中心（point），corners 只是佔位的小方塊
+const dot = () => !!task?.point && kind() !== "ignore";
+const hint = () => (dot() ? "點目標的中心，點一下就完成。" : HINT[kind()]);
 // 影像只有一種灰階（task.image.view，涵蓋三種明暗），明暗由瀏覽器換算；所有標註者因此看到相同的影像
 const TONE = { auto: [0, 1], sea: [-0.05, 0.5], bright: [0.4, 1.25] };
 const portable = window.PORTABLE; // 線上版與離線版：標註存在瀏覽器，見 portable.js
@@ -54,7 +57,7 @@ async function open(scene) {
   tiles = L.tileLayer(address,
     { tileSize: 512, zoomOffset: -1, minZoom: 1, maxZoom: 22, maxNativeZoom: v.zoom, bounds: [[w[1], w[0]], [w[3], w[2]]], keepBuffer: 1, file: portable?.offline ? portable.url(scene) : null });
   tiles.on("tileerror", (e) => { const t = e.tile; if (!t.tried) { t.tried = 1; setTimeout(() => { t.src = t.src; }, 3000); } else say("部分影像無法讀取。請移動地圖重試，確認整格影像都出現後再標完。"); });
-  $("title").textContent = task.title;
+  $("title").textContent = task.title; $("how-box").hidden = !!task.point; $("how-dot").hidden = !task.point;
   if (portable?.offline) $("viewer").hidden = true; else $("viewer").href = "/#" + new URLSearchParams({ scene, view: 1, base: "esri" });
   const next = task.cells.findIndex((c) => !doc.cells[c.id]?.done);
   go(next < 0 ? 0 : next); tone(); tiles.addTo(map); paint(); status("");
@@ -111,23 +114,28 @@ const ring = (b) => b.corners.map(([lng, lat]) => [lat, lng]);
 function paint() {
   boxes.clearLayers();
   for (const b of doc.boxes) {
-    const p = L.polygon(ring(b), { color: COLOR[b.kind], weight: b === picked ? 5 : 2.5, dashArray: b.sure ? null : "5 5", fillOpacity: b.kind === "ignore" ? .18 : .01, bubblingMouseEvents: false }).addTo(boxes);
+    const p = b.point ? L.circleMarker([b.point[1], b.point[0]], { radius: b === picked ? 13 : 10, color: COLOR[b.kind], weight: b === picked ? 5 : 2.5, dashArray: b.sure ? null : "5 5", fillOpacity: .01, bubblingMouseEvents: false }).addTo(boxes) : L.polygon(ring(b), { color: COLOR[b.kind], weight: b === picked ? 5 : 2.5, dashArray: b.sure ? null : "5 5", fillOpacity: b.kind === "ignore" ? .18 : .01, bubblingMouseEvents: false }).addTo(boxes);
     p.on("click", (e) => { if (drawing.length) return click(e); pick(b); });
   }
 }
 function say(t) { $("hint").textContent = t; }
-function cancel() { drawing = []; draft.clearLayers(); $("cancel").hidden = true; if (doc) say(HINT[kind()]); }
+function cancel() { drawing = []; draft.clearLayers(); $("cancel").hidden = true; if (doc) say(hint()); }
 const kind = () => document.querySelector("[name=kind]:checked").value;
 function click(e) {
   if (!doc || blocked) return;
   if (picked) pick(null); // 直接接著畫下一個，不必先取消選取
   const p = e.latlng;
+  if (dot()) return add(rect(p, plane(p).from([2, 0]), plane(p).from([1, 1])), p);
   if (drawing.length === 1 && map.distance(drawing[0], p) < 2) { say("兩點太近。請點船身的另一端。"); return; }
   drawing.push(p); $("cancel").hidden = false;
   if (drawing.length === 1) { L.circleMarker(p, { radius: 5, color: COLOR[kind()], interactive: false }).addTo(draft); say("再點另一端。"); return; }
   if (drawing.length === 2) { say("移動滑鼠拉出寬度，再點一下完成。"); return; }
-  const r = rect(...drawing), k = kind();
+  add(rect(...drawing));
+}
+function add(r, point) {
+  const k = kind();
   const b = { id: crypto.randomUUID?.() || String(Date.now() + Math.random()), kind: k, sure: true, corners: r.corners.map((q) => [+q.lng.toFixed(8), +q.lat.toFixed(8)]), length_m: +r.length.toFixed(1), width_m: +r.width.toFixed(1), cell: task.cells[at].id, made: new Date().toISOString() };
+  if (point) Object.assign(b, { point: [+point.lng.toFixed(8), +point.lat.toFixed(8)], length_m: null, width_m: null });
   remember(); doc.boxes.push(b); cancel(); change(); paint(); pick(b);
 }
 map.on("click", click);
@@ -138,8 +146,8 @@ map.on("mousemove", (e) => {
 });
 function pick(b) {
   picked = b; $("picked").hidden = !b; if (doc) paint();
-  if (b) { $("size").textContent = `${{ ship: "船", other: "不是船", ignore: "不評分區" }[b.kind]}｜亮區約 ${b.length_m.toFixed(0)} × ${b.width_m.toFixed(0)} 公尺｜${b.sure ? "確定" : "不確定"}`; $("sure").textContent = b.sure ? "改為不確定（U）" : "改為確定（U）"; say("已選取這個框，可修改或刪除。要畫下一個，直接點即可。"); }
-  else if (doc && !drawing.length) say(HINT[kind()]);
+  if (b) { $("size").textContent = `${{ ship: "船", other: "不是船", ignore: "不評分區" }[b.kind]}｜${b.point ? "只標中心" : `亮區約 ${b.length_m.toFixed(0)} × ${b.width_m.toFixed(0)} 公尺`}｜${b.sure ? "確定" : "不確定"}`; $("sure").textContent = b.sure ? "改為不確定（U）" : "改為確定（U）"; say("已選取這個框，可修改或刪除。要畫下一個，直接點即可。"); }
+  else if (doc && !drawing.length) say(hint());
 }
 const remember = () => { history.push(JSON.stringify(doc.boxes)); if (history.length > 100) history.shift(); };
 $("sure").onclick = () => { remember(); picked.sure = !picked.sure; change(); pick(picked); };

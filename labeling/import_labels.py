@@ -1,6 +1,6 @@
-"""匯入寄回的標註檔：python import_labels.py 檔案.json
+"""匯入寄回的標註檔：python import_labels.py 檔案.json [--scan]
 
-檢查後寫入 labels/<代號>/。不會覆蓋在本機標註的結果，也不會以舊檔蓋掉新檔。"""
+檢查後寫入 labels/<代號>/；掃描練習加上 --scan，寫入 labels_scan/<代號>/。不會覆蓋在本機標註的結果，也不會以舊檔蓋掉新檔。"""
 import json, os, sys
 from pathlib import Path
 from label_app import WHO, check
@@ -28,4 +28,4 @@ def load(path, tasks=H / "tasks.json", store=H / "labels"):
         f.write_text(json.dumps({**d, "who": who, "imported": True}, ensure_ascii=False, indent=1), encoding="utf-8"); print(f"{t['title']}：已匯入，{done}")
 
 
-if __name__ == "__main__": load(sys.argv[1])
+if __name__ == "__main__": load(sys.argv[1], **(dict(tasks=H / "tasks_scan.json", store=H / "labels_scan") if "--scan" in sys.argv else {}))

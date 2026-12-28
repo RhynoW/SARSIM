@@ -5,6 +5,7 @@ window.PORTABLE = (() => {
   const read = (who, scene) => JSON.parse(localStorage.getItem(key(who, scene)) || "null");
   const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
   const has = D.tiles && Object.fromEntries(Object.entries(D.tiles).map(([s, t]) => [s, new Set(t)]));
+  const sentKey = (who) => `iceye-label/${who}/sent${D.set ? "-" + D.set : ""}`; // 兩種離線版可能共用瀏覽器儲存空間，下載紀錄要分開
   const revs = (who) => JSON.stringify(D.tasks.map((t) => read(who, t.scene)?.rev || 0));
 
   async function api(url, options) {
@@ -28,15 +29,15 @@ window.PORTABLE = (() => {
 
   function home(who, list, refresh) {
     el("transfer").hidden = false;
-    const now = revs(who), sent = localStorage.getItem(`iceye-label/${who}/sent`), any = /[1-9]/.test(now), due = any && now !== sent;
+    const now = revs(who), sent = localStorage.getItem(sentKey(who)), any = /[1-9]/.test(now), due = any && now !== sent;
     el("sent").className = due ? "due" : "";
     el("sent").textContent = !any ? "尚無標註。" : due ? "有尚未下載的標註。" : list.every((t) => t.done === t.total) ? "全部標完並已下載，請把檔案寄回。" : "目前的標註都已下載。";
     el("send").disabled = !any;
     el("send").onclick = () => {
       const scenes = D.tasks.map((t) => read(who, t.scene)).filter(Boolean), a = document.createElement("a");
       const u = URL.createObjectURL(new Blob([JSON.stringify({ format: "iceye-label/1", who, made: new Date().toISOString(), scenes }, null, 1)], { type: "application/json" }));
-      a.href = u; a.download = `標註_${who}_${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
-      localStorage.setItem(`iceye-label/${who}/sent`, now); home(who, list, refresh);
+      a.href = u; a.download = `${D.set === "scan" ? "掃描標註" : "標註"}_${who}_${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+      localStorage.setItem(sentKey(who), now); home(who, list, refresh);
     };
     el("restore").onclick = () => el("file").click();
     el("file").onchange = async () => {

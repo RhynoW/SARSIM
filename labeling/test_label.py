@@ -71,3 +71,12 @@ def test_import_checks_and_never_overwrites_local_labels(tmp_path):
         with pytest.raises(SystemExit): send(9, **bad)
     with pytest.raises(ValueError): send(9, box=[ship(.1, .1, kind="tank")])
     assert saved()["rev"] == 3 and "imported" not in saved("A")
+
+
+def test_point_scenes_accept_centres_only():
+    import pytest
+    from label_app import check
+    cells = [dict(id="r0c0"), dict(id="r0c1")]; dot = dict(ship(0, 0), point=[0.001, 0.001], length_m=None, width_m=None); task = lambda p: dict(scene="ICEYE_T", cells=cells, point=p)
+    check(doc(dot), task(True)); check(doc(ship(0, 0, kind="ignore")), task(True)); check(doc(ship(0, 0)), task(False))
+    for bad, p in ((ship(0, 0), True), (dot, False), (dict(dot, point=[200, 0]), True), (dict(dot, kind="ignore"), True)):
+        with pytest.raises(ValueError): check(doc(bad), task(p))

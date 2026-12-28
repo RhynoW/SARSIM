@@ -19,3 +19,7 @@ simulator/examples/
 
 # 來源授權不明的 STL 產生的影像，只留本機
 experiments/stl_liaoning/*.png
+labeling/tasks_a9.json
+labeling/labels_a9/
+labeling/tasks_scan.json
+labeling/labels_scan/

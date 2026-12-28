@@ -35,6 +35,11 @@ def check(doc, task):
         for p in ring:
             if len(p) != 2 or not all(isinstance(v, (int, float)) for v in p) or abs(p[0]) > 180 or abs(p[1]) > 90:
                 raise ValueError("標註框座標錯誤")
+        c = b.get("point")
+        if c is not None and (not task.get("point") or b["kind"] == "ignore" or not isinstance(c, list) or len(c) != 2 or not all(isinstance(v, (int, float)) for v in c) or abs(c[0]) > 180 or abs(c[1]) > 90):
+            raise ValueError("中心點格式錯誤")
+        if task.get("point") and b["kind"] != "ignore" and c is None:
+            raise ValueError("這個場景只標中心點")
 
 
 def make(tasks=H / "tasks.json", store=H / "labels", **kw):
@@ -98,6 +103,8 @@ def make(tasks=H / "tasks.json", store=H / "labels", **kw):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--port", type=int, default=8010)
+    a.add_argument("--a9", action="store_true", help="標註 A9 測試景（tasks_a9.json），結果另存 labels_a9")
+    a.add_argument("--scan", action="store_true", help="掃描模式試行（tasks_scan.json），結果另存 labels_scan")
     a = a.parse_args()
     os.environ.setdefault("ICEYE_TILE_CACHE_DIR", str(H / "tile_cache"))
-    make().run(port=a.port, threaded=True)
+    make(**(dict(tasks=H / "tasks_a9.json", store=H / "labels_a9") if a.a9 else dict(tasks=H / "tasks_scan.json", store=H / "labels_scan") if a.scan else {})).run(port=a.port, threaded=True)
