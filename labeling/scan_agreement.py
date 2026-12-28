@@ -3,7 +3,8 @@
 1. python scan_agreement.py review A B    產生複核頁 scan_review_A_B.html。兩人一起看圖逐對判定，頁面不顯示距離；完成後按「鎖定並下載」
 2. python scan_agreement.py report 判定檔.json    檢查標註沒有被改過，再揭示距離、計算容許距離，寫入 scan_agreement.json
 
-可能配對：10 個名義解析單元內所有跨標註者的點對，不限最近。半徑外的可人工補提，須寫理由。原始標點不得更改。"""
+可能配對：10 個名義解析單元內所有跨標註者的點對，不限最近。半徑外的可人工補提，須寫理由。原始標點不得更改。
+容許距離的第 95 百分位與 20 對門檻，都只用雙方標為「確定的船」的配對；含「不確定」的配對保留在稽核紀錄，只列數量。"""
 import base64, hashlib, json, math, sys, time
 from pathlib import Path
 import numpy as np
@@ -71,13 +72,13 @@ def evaluate(S, decisions):
         if any(v["verdict"] not in SAY for v in V) or any(not (0 <= a < len(A) and 0 <= b < len(B)) for a, b in got): raise ValueError("判定內容錯誤")
         if any(not str(got[q].get("reason", "")).strip() for q in extra): raise ValueError("補提的配對要寫理由")
         if len({a for a, _ in same}) != len(same) or len({b for _, b in same}) != len(same): raise ValueError("同一個點只能確認一次（一對一）")
-        ship = [q for q in same if A[q[0]]["kind"] == B[q[1]]["kind"] == "ship"]; vague = [q for q, v in got.items() if v["verdict"] == "unclear"]; D = {q: math.dist(A[q[0]]["xy"], B[q[1]]["xy"]) for q in got}; dist[k] = [D[q] for q in ship]
+        ship = [q for q in same if A[q[0]]["kind"] == B[q[1]]["kind"] == "ship"]; vague = [q for q, v in got.items() if v["verdict"] == "unclear"]; D = {q: math.dist(A[q[0]]["xy"], B[q[1]]["xy"]) for q in got}; firm = [q for q in ship if A[q[0]]["sure"] and B[q[1]]["sure"]]; dist[k] = [D[q] for q in firm]
         used = [{q[n] for q in same} for n in (0, 1)]; dim = [{q[n] for q in vague} - used[n] for n in (0, 1)]; lone = [sum(p["kind"] == "ship" and i not in used[n] | dim[n] for i, p in enumerate(P)) for n, P in enumerate((A, B))]
-        rows.append(dict(scene=k, 標題=s["task"]["title"], 名義解析度=nominal(k), 共同格數=len(s["both"]), 標點數=[len(A), len(B)], 船=[sum(p["kind"] == "ship" for p in P) for P in (A, B)], 確認對數=len(ship), 含不確定的對數=sum(not (A[a]["sure"] and B[b]["sure"]) for a, b in ship), 類別分歧=len([q for q in same if A[q[0]]["kind"] != B[q[1]]["kind"]]), 未配對的船=lone, 歧義對數=len(vague), 歧義點數=[len(x) for x in dim], 補提=len(extra),
-                         中心差=sorted(round(D[q], 1) for q in ship), 稽核=[dict(a=a, b=b, 判定=SAY[v["verdict"]], 距離=round(D[a, b], 1), 理由=v.get("reason", "")) for (a, b), v in sorted(got.items())]))
+        rows.append(dict(scene=k, 標題=s["task"]["title"], 名義解析度=nominal(k), 共同格數=len(s["both"]), 標點數=[len(A), len(B)], 船=[sum(p["kind"] == "ship" for p in P) for P in (A, B)], 確認對數=len(ship), 用於容差的對數=len(firm), 含不確定的對數=len(ship) - len(firm), 類別分歧=len([q for q in same if A[q[0]]["kind"] != B[q[1]]["kind"]]), 未配對的船=lone, 歧義對數=len(vague), 歧義點數=[len(x) for x in dim], 補提=len(extra),
+                         中心差=sorted(round(D[q], 1) for q in firm), 含不確定的中心差=sorted(round(D[q], 1) for q in ship if q not in firm), 稽核=[dict(a=a, b=b, 判定=SAY[v["verdict"]], 距離=round(D[a, b], 1), 理由=v.get("reason", "")) for (a, b), v in sorted(got.items())]))
     how, p, tol = tolerance(dist)
     for r in rows: r["容許距離"], r["碰到界限"] = tol[r["scene"]]
-    return dict(方法=how, 正規化第95百分位=None if p is None else round(p, 3), 合計對數=sum(map(len, dist.values())), 景=rows)
+    return dict(方法=how, 正規化第95百分位=None if p is None else round(p, 3), 合計用於容差的對數=sum(map(len, dist.values())), 合計確認對數=sum(r["確認對數"] for r in rows), 景=rows)
 
 
 PAGE = """<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>掃描標註複核</title><style>body{font:18px/1.6 "Microsoft JhengHei",sans-serif;max-width:1100px;margin:auto;padding:20px;color:#14222a}svg{width:100%;max-width:640px;background:#000;display:block}h2{margin-top:36px}.g{border:1px solid #9fb3ba;border-radius:8px;padding:14px;margin:14px 0}select,input,button{font:inherit;padding:4px 8px}button{background:#0b5f73;color:#fff;border:0;border-radius:6px;padding:10px 18px}.bad{color:#a40000;font-weight:bold}summary{cursor:pointer}</style></head><body>
@@ -132,7 +133,7 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["report"] and len(sys.argv) == 3:
         try: r = report(sys.argv[2], tasks, store)
         except ValueError as e: raise SystemExit(str(e))
-        (H / "scan_agreement.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8"); print(f"{r['方法']}；合計 {r['合計對數']} 對；正規化第 95 百分位 {r['正規化第95百分位']}")
+        (H / "scan_agreement.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8"); print(f"{r['方法']}；用於容差 {r['合計用於容差的對數']} 對（雙方都確定），確認為同一艘 {r['合計確認對數']} 對；正規化第 95 百分位 {r['正規化第95百分位']}")
         for q in r["景"]: print(*(f"{k}：{v}" for k, v in q.items() if k not in ("scene", "稽核")), sep="\n  ")
         print("百分位只描述兩人都認出的目標；漏標與分歧看「未配對的船」。")
     else: raise SystemExit(__doc__)

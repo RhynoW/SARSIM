@@ -6,6 +6,6 @@
  "centre_m": 10,
  "scan_tolerance_m": {"SC": 30, "SCW": 54},
  "bands_m": [["50 公尺以下", 0, 50], ["50 公尺以上", 50, 1000000000]],
- "duplicate_on_ship": "誤報",
- "near_unsure": "不論幾個都不計分"
+ "duplicate_on_ship": "誤報，優先於不確定目標",
+ "near_unsure": "不符合已命中的船時，不論幾個都不計分"
 }
